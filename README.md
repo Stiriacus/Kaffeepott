@@ -183,7 +183,8 @@ KAFFEEPOTT_KIOSK=1 /custom/kaffeepott/bundle/kaffeepott
 ## CI/CD
 
 - `.github/workflows/build.yml` runs analysis and tests, then builds Linux, Windows, macOS and Android on every push.
-- `.github/workflows/release.yml` builds all four platforms for a release tag and attaches the files to the GitHub release. It runs automatically when a release is published, or manually with a tag (*Actions → Release → Run workflow*).
+- `.github/workflows/publish-releases.yml` turns every `release-notes/vX.Y.Z.md` into a GitHub release (tag, title and notes from the file) and marks the highest version as latest. **To publish a new version:** bump `version` in `pubspec.yaml`, add `release-notes/vX.Y.Z.md` with `commit: current`, push.
+- `.github/workflows/release.yml` builds all four platforms for a release tag and attaches the files to the release. It is called by the workflow above, runs when a release is published by hand, or manually with a tag (*Actions → Release → Run workflow*).
 - `.github/workflows/pages.yml` publishes the website in `site/` to GitHub Pages.
 
 ## License

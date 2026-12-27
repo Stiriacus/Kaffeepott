@@ -1,11 +1,17 @@
 name: Release
 
 # Builds all platforms for a release tag and attaches the files to the
-# GitHub release. Runs when a release is published, or manually for an
-# existing release (Actions → Release → Run workflow).
+# GitHub release. Runs when a release is published, when called from
+# publish-releases.yml, or manually for an existing release
+# (Actions → Release → Run workflow).
 on:
   release:
     types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       tag:

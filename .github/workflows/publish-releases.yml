@@ -1,0 +1,75 @@
+name: Publish releases
+
+# Every file release-notes/vX.Y.Z.md describes one release:
+#
+#   ---
+#   commit: <full commit SHA, or "current" for the pushed commit>
+#   title: Kaffeepott X.Y.Z – short summary
+#   ---
+#   Release notes in Markdown …
+#
+# On push, missing releases (and their tags) are created; the highest version
+# is marked as latest. Releases without files are then built for all platforms
+# by release.yml.
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['release-notes/**', '.github/workflows/publish-releases.yml', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-releases
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.plan.outputs.tags }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        name: Create missing releases
+        run: |
+          set -euo pipefail
+          files=$(ls release-notes/v*.md | sort -V)
+          newest=$(echo "$files" | tail -1)
+          build=()
+          for f in $files; do
+            tag=$(basename "$f" .md)
+            commit=$(awk -F': *' '/^commit:/ {print $2; exit}' "$f")
+            title=$(awk '/^title:/ {sub(/^title: */, ""); print; exit}' "$f")
+            [ "$commit" = current ] && commit="$GITHUB_SHA"
+            awk 'BEGIN{n=0} /^---$/ && n<2 {n++; next} n>=2' "$f" > notes.md
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "$tag exists"
+            else
+              latest=false; [ "$f" = "$newest" ] && latest=true
+              gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$commit" \
+                --title "$title" --notes-file notes.md --latest="$latest"
+              echo "$tag created at $commit (latest=$latest)"
+            fi
+            count=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')
+            [ "$count" -eq 0 ] && build+=("$tag")
+          done
+          json=$(printf '%s\n' "${build[@]:-}" | jq -R . | jq -sc 'map(select(length > 0))')
+          echo "tags=$json" >> "$GITHUB_OUTPUT"
+          echo "To build: $json"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.tags != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJson(needs.plan.outputs.tags) }}
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ matrix.tag }}
+    permissions:
+      contents: write
