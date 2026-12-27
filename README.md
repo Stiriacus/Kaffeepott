@@ -2,15 +2,15 @@
 
 <h1 align="center">Kaffeepott</h1>
 
-[![Build & Test](https://github.com/stiriacus/kaffeepott/actions/workflows/build.yml/badge.svg)](https://github.com/stiriacus/kaffeepott/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/stiriacus/kaffeepott)](https://github.com/stiriacus/kaffeepott/releases/latest)
+[![Build & Test](https://github.com/Stiriacus/Kaffeepott/actions/workflows/build.yml/badge.svg)](https://github.com/Stiriacus/Kaffeepott/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/Stiriacus/Kaffeepott)](https://github.com/Stiriacus/Kaffeepott/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **An offline kiosk app for the office coffee fund.** Kaffeepott replaces the paper tally sheet next to the coffee machine with a touch interface built for 11" displays in landscape.
 
 The main target is **IGEL OS** (read-only Linux, local SQLite database). The same Flutter code base also builds for Linux, Windows, macOS and Android.
 
-**Website & preview:** <https://stiriacus.github.io/kaffeepott/> · **Download:** [latest release](https://github.com/stiriacus/kaffeepott/releases/latest) · *[Deutsche Version](README.de.md)*
+**Website & preview:** <https://stiriacus.github.io/Kaffeepott/> · **Download:** [latest release](https://github.com/Stiriacus/Kaffeepott/releases/latest) · *[Deutsche Version](README.de.md)*
 
 | Tally | Balances |
 |---|---|
@@ -31,7 +31,7 @@ In portrait, the navigation moves to the bottom and the drinks wrap into several
 | macOS | `kaffeepott-macos.zip` | Unsigned: right-click → *Open* on first launch |
 | Android | `kaffeepott-android.apk` | Sideload. Each build is signed with a fresh debug key: uninstall the old version before updating (export a backup first) |
 
-All files are attached to each [release](https://github.com/stiriacus/kaffeepott/releases).
+All files are attached to each [release](https://github.com/Stiriacus/Kaffeepott/releases).
 
 ## Features
 
