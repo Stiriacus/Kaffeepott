@@ -10,29 +10,33 @@ abstract final class KTouch {
 }
 
 /// Zentrale Farbpalette – alle Farben der App kommen von hier.
+/// Leitidee: helle, warmweiße Flächen, gerahmt von dunklem Espresso-Braun
+/// (wie eine Siebträgermaschine). Kupfer nur für echte Hauptaktionen,
+/// Messing für Akzente (Karten-Icons, Favoriten, Auswahl, Fokus).
 abstract final class KColors {
-  static const primary = Color(0xFFC05D3B);
-  static const primaryTint = Color(0xFFF0DFD5);
-  static const negative = Color(0xFFB53D2A);
+  // Neutral & Flächen
+  static const background = Color(0xFFF6F5F2);
+  static const surface = Color(0xFFFDFCFB);
+  static const surfaceAlt = Color(0xFFECE8E1);
+  static const border = Color(0xFFDCD5CB);
 
-  static const background = Color(0xFFF5EFE6);
-  static const surface = Color(0xFFFAF6F0);
-  static const surfaceAlt = Color(0xFFEFE7DC);
-  static const border = Color(0xFFDFD6C9);
+  // Braun
+  static const espressoDark = Color(0xFF231B17);
+  static const text = Color(0xFF1E1714);
+  static const muted = Color(0xFF6B5F57);
+  static const onDark = Color(0xFFC8BFB5);
 
-  static const text = Color(0xFF1F1A17);
-  static const muted = Color(0xFF6E645E);
-  static const snackbar = Color(0xFF7D4E38);
+  // Metalle
+  static const copper = Color(0xFF9E4B2F);
+  static const brass = Color(0xFFB08D57);
+  static const brassTint = Color(0xFFF3EFE8);
 
-  // Abgeleitete Töne.
+  // Status
+  static const negative = Color(0xFF9B2C2C);
   static const positive = Color(0xFF3E7D4A);
-  static const warning = Color(0xFFF8E4DC);
 
-  // Bisherige Namen als Aliase, damit der übrige Code unverändert bleibt.
-  static const copper = primary;
-  static const copperLight = primaryTint;
-  static const sidebar = surfaceAlt;
-  static const avatar = primaryTint;
+  /// Hintergrund für Kacheln unter der Warnschwelle (dezent, kein Rosa).
+  static const warning = Color(0xFFF5EDEA);
 }
 
 ThemeData buildTheme() {
@@ -40,8 +44,21 @@ ThemeData buildTheme() {
     seedColor: KColors.copper,
     primary: KColors.copper,
     onPrimary: Colors.white,
+    // Container-Töne explizit setzen, sonst erzeugt der Seed Rosatöne.
+    primaryContainer: KColors.brassTint,
+    onPrimaryContainer: KColors.text,
+    secondary: KColors.brass,
+    onSecondary: Colors.white,
+    secondaryContainer: KColors.surfaceAlt,
+    onSecondaryContainer: KColors.text,
+    tertiary: KColors.brass,
     surface: KColors.surface,
     onSurface: KColors.text,
+    onSurfaceVariant: KColors.muted,
+    surfaceContainerHighest: KColors.surfaceAlt,
+    outline: KColors.border,
+    outlineVariant: KColors.border,
+    surfaceTint: Colors.transparent,
     error: KColors.negative,
   );
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
@@ -122,10 +139,17 @@ ThemeData buildTheme() {
         borderRadius: BorderRadius.circular(8),
         borderSide: const BorderSide(color: KColors.border),
       ),
+      // Aktives Eingabefeld: Messing-Rahmen.
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: KColors.brass, width: 2),
+      ),
+      floatingLabelStyle: const TextStyle(color: KColors.brass),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: KColors.surface,
-      selectedColor: KColors.copperLight,
+      selectedColor: KColors.brassTint,
+      checkmarkColor: KColors.brass,
       side: const BorderSide(color: KColors.border),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       labelStyle: const TextStyle(fontSize: 16, color: KColors.text),
@@ -133,17 +157,32 @@ ThemeData buildTheme() {
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: KColors.snackbar,
+      backgroundColor: KColors.espressoDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      actionTextColor: Colors.white,
+      actionTextColor: KColors.brass,
       contentTextStyle: const TextStyle(fontSize: 17, color: Colors.white),
     ),
-    switchTheme: const SwitchThemeData(materialTapTargetSize: MaterialTapTargetSize.padded),
+    switchTheme: SwitchThemeData(
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? KColors.brass : KColors.surfaceAlt,
+      ),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? Colors.white : KColors.muted,
+      ),
+      trackOutlineColor: const WidgetStatePropertyAll(KColors.border),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? KColors.brass : null),
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: KColors.brass),
+    textSelectionTheme: const TextSelectionThemeData(cursorColor: KColors.brass, selectionHandleColor: KColors.brass),
     dialogTheme: DialogThemeData(
       backgroundColor: KColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       titleTextStyle: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: KColors.text),
     ),
     dividerColor: KColors.border,
+    dividerTheme: const DividerThemeData(color: KColors.border),
   );
 }

@@ -43,8 +43,16 @@ IconData beverageIcon(String key) => (beverageIconChoices[key] ?? beverageIconCh
 /// Icon-Schaltfläche mit leicht getönter Fläche, damit sie auf Touch-
 /// Bildschirmen klar als Button erkennbar ist (mind. 48 dp).
 class TonalIconButton extends StatelessWidget {
-  const TonalIconButton({super.key, required this.icon, required this.onPressed, this.tooltip, this.size = 48});
+  const TonalIconButton({
+    super.key,
+    required this.icon,
+    required this.onPressed,
+    this.tooltip,
+    this.size = 48,
+    this.color = KColors.text,
+  });
   final IconData icon;
+  final Color color;
   final VoidCallback? onPressed;
   final String? tooltip;
   final double size;
@@ -58,8 +66,8 @@ class TonalIconButton extends StatelessWidget {
       icon: Icon(icon),
       style: IconButton.styleFrom(
         minimumSize: Size(size, size),
-        backgroundColor: KColors.copperLight,
-        foregroundColor: KColors.copper,
+        backgroundColor: KColors.surfaceAlt,
+        foregroundColor: color,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     ),
@@ -76,7 +84,7 @@ class InitialsAvatar extends StatelessWidget {
     width: size,
     height: size,
     alignment: Alignment.center,
-    decoration: const BoxDecoration(color: KColors.avatar, shape: BoxShape.circle),
+    decoration: const BoxDecoration(color: KColors.surfaceAlt, shape: BoxShape.circle),
     child: Text(
       initials,
       style: TextStyle(fontSize: size * 0.36, fontWeight: FontWeight.w600, color: KColors.text),
@@ -152,8 +160,8 @@ class SectionCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: KColors.copperLight, borderRadius: BorderRadius.circular(8)),
-                child: Icon(icon, size: 20, color: KColors.copper),
+                decoration: BoxDecoration(color: KColors.brassTint, borderRadius: BorderRadius.circular(8)),
+                child: Icon(icon, size: 22, color: KColors.brass),
               ),
               const SizedBox(width: 10),
               Expanded(

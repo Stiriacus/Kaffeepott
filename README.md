@@ -51,7 +51,7 @@ Hochformat: Die Navigation liegt unten, und die Getränke brechen in mehrere Zei
 - **Hoch- und Querformat**: Im Hochformat liegt die Navigation unten, und die Spalten der Seiten stehen untereinander.
 - **Scrollen per Ziehen** klappt mit Finger, Stift *und* Maus. Viele Linux-Touchscreens melden sich als Maus.
 - **Icons**: Die Getränke-Icons stammen aus [Phosphor Icons](https://phosphoricons.com) (MIT), 24 Motive zur Auswahl.
-- **Farben**: Die Palette steht zentral in `KColors` (`lib/presentation/theme.dart`).
+- **Farben**: Die Palette steht zentral in `KColors` (`lib/presentation/theme.dart`). Helle, warmweiße Flächen, die Navigation in dunklem Espresso-Braun. Kupfer steht nur auf Hauptaktionen (Buchen, Speichern, Export), Messing auf Akzenten (Karten-Icons, Favoriten, Auswahl, aktives Eingabefeld).
 
 ## Architektur
 

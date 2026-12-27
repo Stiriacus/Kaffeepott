@@ -104,7 +104,6 @@ class _AppShellState extends ConsumerState<AppShell> {
               : Row(
                   children: [
                     _Sidebar(current: section, onSelect: _go, modeLabel: modeLabel),
-                    const VerticalDivider(width: 1),
                     Expanded(child: page),
                   ],
                 ),
@@ -141,9 +140,9 @@ class _NavButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 28, color: selected ? Colors.white : KColors.text),
+            Icon(icon, size: 28, color: selected ? Colors.white : KColors.onDark),
             const SizedBox(height: 4),
-            Text(label, style: TextStyle(fontSize: 13, color: selected ? Colors.white : KColors.text)),
+            Text(label, style: TextStyle(fontSize: 13, color: selected ? Colors.white : KColors.onDark)),
           ],
         ),
       ),
@@ -159,11 +158,10 @@ class _ModeBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
-      color: KColors.surface,
-      border: Border.all(color: KColors.border),
+      border: Border.all(color: KColors.onDark.withValues(alpha: 0.4)),
       borderRadius: BorderRadius.circular(4),
     ),
-    child: Text(label, style: const TextStyle(fontSize: 13)),
+    child: Text(label, style: const TextStyle(fontSize: 13, color: KColors.onDark)),
   );
 }
 
@@ -175,7 +173,7 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    color: KColors.sidebar,
+    color: KColors.espressoDark,
     padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
     child: Row(
       children: [
@@ -200,13 +198,16 @@ class _Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: 116,
-    color: KColors.sidebar,
+    color: KColors.espressoDark,
     child: Column(
       children: [
         const SizedBox(height: 18),
-        const Icon(Icons.coffee, size: 44, color: KColors.copper),
+        const Icon(Icons.coffee, size: 44, color: KColors.brass),
         const SizedBox(height: 4),
-        const Text('Kaffeepott', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+        const Text(
+          'Kaffeepott',
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Colors.white),
+        ),
         const SizedBox(height: 24),
         for (final (section, icon, label) in _navItems)
           Padding(

@@ -105,7 +105,7 @@ class _BeveragesCard extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(
                     children: [
-                      Icon(beverageIcon(b.icon), color: KColors.copper),
+                      Icon(beverageIcon(b.icon), color: KColors.brass, size: 28),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -119,7 +119,7 @@ class _BeveragesCard extends ConsumerWidget {
                                 if (b.id == defaultId)
                                   const Padding(
                                     padding: EdgeInsets.only(left: 4),
-                                    child: Icon(Icons.star, size: 14, color: KColors.copper),
+                                    child: Icon(Icons.star, size: 18, color: KColors.brass),
                                   ),
                               ],
                             ),
@@ -235,7 +235,7 @@ class _CashCardState extends ConsumerState<_CashCard> {
                   style: status.countedCents == null ? const TextStyle(color: KColors.muted, fontSize: 18) : big,
                 ),
                 const SizedBox(width: 6),
-                const Icon(Icons.edit_outlined, size: 18, color: KColors.copper),
+                const Icon(Icons.edit_outlined, size: 20, color: KColors.brass),
               ],
             ),
           ),
@@ -245,7 +245,7 @@ class _CashCardState extends ConsumerState<_CashCard> {
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(color: KColors.avatar, borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(color: KColors.surfaceAlt, borderRadius: BorderRadius.circular(4)),
                   child: MoneyText(status.differenceCents!, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
                 const SizedBox(width: 8),

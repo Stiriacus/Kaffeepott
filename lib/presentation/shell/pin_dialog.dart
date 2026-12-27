@@ -69,8 +69,8 @@ class _PinDialogState extends State<_PinDialog> {
                   height: 16,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: i < _pin.length ? KColors.copper : Colors.transparent,
-                    border: Border.all(color: _error ? KColors.negative : KColors.copper, width: 2),
+                    color: i < _pin.length ? KColors.brass : Colors.transparent,
+                    border: Border.all(color: _error ? KColors.negative : KColors.brass, width: 2),
                   ),
                 ),
             ],

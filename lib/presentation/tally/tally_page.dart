@@ -114,10 +114,10 @@ class _BeverageChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = selected ? Colors.white : KColors.text;
     return Material(
-      color: selected ? KColors.copper : KColors.surface,
+      color: selected ? KColors.espressoDark : KColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: selected ? KColors.copper : KColors.border),
+        side: BorderSide(color: selected ? KColors.espressoDark : KColors.border),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
@@ -127,7 +127,7 @@ class _BeverageChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(beverageIcon(beverage.icon), color: fg, size: 28),
+              Icon(beverageIcon(beverage.icon), color: selected ? KColors.brass : fg, size: 28),
               const SizedBox(width: 2),
               const SizedBox(width: 8),
               Column(
@@ -260,12 +260,13 @@ class _MemberTile extends ConsumerWidget {
                     ? const SizedBox.shrink()
                     : FilledButton.tonalIcon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: KColors.copperLight,
-                          foregroundColor: KColors.copper,
+                          backgroundColor: KColors.brassTint,
+                          foregroundColor: KColors.text,
+                          side: const BorderSide(color: KColors.brass),
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                         ),
                         onPressed: () => _book(context, ref, fav),
-                        icon: Icon(beverageIcon(fav.icon), size: 24),
+                        icon: Icon(beverageIcon(fav.icon), size: 24, color: KColors.brass),
                         label: Flexible(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,

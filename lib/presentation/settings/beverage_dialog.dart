@@ -98,7 +98,7 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
               children: [
                 for (final e in beverageIconChoices.entries)
                   Material(
-                    color: _icon == e.key ? KColors.copper : KColors.copperLight,
+                    color: _icon == e.key ? KColors.espressoDark : KColors.surfaceAlt,
                     borderRadius: BorderRadius.circular(10),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(10),
@@ -106,7 +106,7 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(e.value.$1, size: 28, color: _icon == e.key ? Colors.white : KColors.copper),
+                          Icon(e.value.$1, size: 28, color: _icon == e.key ? KColors.brass : KColors.text),
                           const SizedBox(height: 2),
                           Text(
                             e.value.$2,

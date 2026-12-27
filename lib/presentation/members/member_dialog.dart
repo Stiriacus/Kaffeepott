@@ -158,7 +158,7 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
               const Padding(
                 padding: EdgeInsets.only(top: 4),
                 child: Text(
-                  'Wird beim Tippen auf die Kachel automatisch gebucht',
+                  'Erscheint als eigener Button auf der Kachel in der Strichliste',
                   style: TextStyle(fontSize: 14, color: KColors.muted),
                 ),
               ),

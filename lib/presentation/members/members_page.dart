@@ -129,7 +129,7 @@ class _MembersPageState extends ConsumerState<MembersPage> {
               child: Column(
                 children: [
                   Container(
-                    color: KColors.sidebar,
+                    color: KColors.surfaceAlt,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     child: const Row(
                       children: [
@@ -205,6 +205,7 @@ class _MembersPageState extends ConsumerState<MembersPage> {
                                           TonalIconButton(
                                             tooltip: 'Bearbeiten',
                                             icon: Icons.edit_outlined,
+                                            color: KColors.brass,
                                             onPressed: () => showMemberDialog(context, existing: s.member),
                                           ),
                                           TonalIconButton(

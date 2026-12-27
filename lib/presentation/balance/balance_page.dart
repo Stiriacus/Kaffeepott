@@ -80,10 +80,10 @@ class _BalancePageState extends ConsumerState<BalancePage> {
                           final s = list[i];
                           final isSel = s.member.id == selectedId;
                           return Material(
-                            color: isSel ? KColors.copperLight : KColors.surface,
+                            color: isSel ? KColors.brassTint : KColors.surface,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
-                              side: BorderSide(color: isSel ? KColors.copper : KColors.border),
+                              side: BorderSide(color: isSel ? KColors.brass : KColors.border, width: isSel ? 2 : 1),
                             ),
                             child: ListTile(
                               leading: InitialsAvatar(s.member.initials),
@@ -225,7 +225,7 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                       const Text('Aktueller Kontostand: ', style: TextStyle(color: KColors.muted)),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: KColors.avatar, borderRadius: BorderRadius.circular(4)),
+                        decoration: BoxDecoration(color: KColors.surfaceAlt, borderRadius: BorderRadius.circular(4)),
                         child: MoneyText(s.balanceCents, style: const TextStyle(fontWeight: FontWeight.w600)),
                       ),
                     ],
