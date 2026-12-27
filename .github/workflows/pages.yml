@@ -30,6 +30,7 @@ jobs:
           mkdir -p _site/screenshots
           cp -r site/* _site/
           cp docs/screenshots/*.webp _site/screenshots/
+          cp docs/social-preview.png _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

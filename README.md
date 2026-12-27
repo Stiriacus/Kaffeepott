@@ -1,4 +1,6 @@
-# Kaffeepott
+<p align="center"><img src="assets/branding/logo.png" width="112" alt="Kaffeepott logo"></p>
+
+<h1 align="center">Kaffeepott</h1>
 
 [![Build & Test](https://github.com/stiriacus/kaffeepott/actions/workflows/build.yml/badge.svg)](https://github.com/stiriacus/kaffeepott/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/stiriacus/kaffeepott)](https://github.com/stiriacus/kaffeepott/releases/latest)

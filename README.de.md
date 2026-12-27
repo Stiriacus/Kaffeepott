@@ -1,4 +1,6 @@
-# Kaffeepott
+<p align="center"><img src="assets/branding/logo.png" width="112" alt="Kaffeepott-Logo"></p>
+
+<h1 align="center">Kaffeepott</h1>
 
 *[English version](README.md)*
 
