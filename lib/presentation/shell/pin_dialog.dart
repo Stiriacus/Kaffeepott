@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../common/l10n.dart';
+
 import '../common/numpad.dart';
 import '../theme.dart';
 
 /// Fragt eine 4-stellige PIN ab. Mit [expected] wird geprüft und `true`
 /// geliefert; ohne wird die eingegebene PIN über [showPinEntry] zurückgegeben.
 Future<bool> showPinDialog(BuildContext context, {required String expected}) async {
-  final pin = await showPinEntry(context, title: 'Admin-PIN eingeben', verify: (p) => p == expected);
+  final pin = await showPinEntry(context, title: context.l10n.pinEnter, verify: (p) => p == expected);
   return pin != null;
 }
 
@@ -77,12 +79,12 @@ class _PinDialogState extends State<_PinDialog> {
           ),
           SizedBox(
             height: 20,
-            child: _error ? const Text('Falsche PIN', style: TextStyle(color: KColors.negative)) : null,
+            child: _error ? Text(context.l10n.pinWrong, style: TextStyle(color: KColors.negative)) : null,
           ),
           SizedBox(height: 220, child: NumPad(onKey: _key, showComma: false)),
         ],
       ),
     ),
-    actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Abbrechen'))],
+    actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel))],
   );
 }

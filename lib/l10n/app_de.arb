@@ -1,0 +1,474 @@
+{
+  "@@locale": "de",
+  "appTitle": "Kaffeepott",
+  "navTally": "Strichliste",
+  "navBalance": "Guthaben",
+  "navMembers": "Mitglieder",
+  "navSettings": "Einstellungen",
+  "modeKiosk": "Kiosk-Modus",
+  "modeAdmin": "Admin-Modus",
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+  "close": "Schließen",
+  "remove": "Entfernen",
+  "edit": "Bearbeiten",
+  "apply": "Übernehmen",
+  "errorGeneric": "Fehler: {error}",
+  "@errorGeneric": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "defaultKioskName": "Kaffeemaschine",
+  "pinEnter": "Admin-PIN eingeben",
+  "pinWrong": "Falsche PIN",
+  "pinNew": "Neue Admin-PIN",
+  "pinRepeat": "PIN wiederholen",
+  "pinMismatch": "PINs stimmen nicht überein",
+  "pinSet": "Admin-PIN gesetzt",
+  "dateToday": "Heute, {time}",
+  "@dateToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dateYesterday": "Gestern, {time}",
+  "@dateYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeSuffix": "{time} Uhr",
+  "@timeSuffix": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryBeverage": "Getränk",
+  "entryDeposit": "Einzahlung",
+  "entryDepositNote": "Einzahlung ({note})",
+  "@entryDepositNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "entryCorrection": "Korrektur",
+  "entryCorrectionNote": "Korrektur ({note})",
+  "@entryCorrectionNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "entryReversal": "Storno",
+  "entryReversalOf": "Storno {beverage}",
+  "@entryReversalOf": {
+    "placeholders": {
+      "beverage": {
+        "type": "String"
+      }
+    }
+  },
+  "entryOpening": "Startguthaben",
+  "errMemberNotFound": "Mitglied nicht gefunden",
+  "errMemberInactive": "{name} ist inaktiv",
+  "@errMemberInactive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errBeverageUnavailable": "Getränk nicht verfügbar",
+  "errEntryNotFound": "Buchung nicht gefunden",
+  "errReverseReversal": "Ein Storno kann nicht storniert werden",
+  "errDepositPositive": "Einzahlungen müssen größer als 0 sein",
+  "errAmountZero": "Betrag darf nicht 0 sein",
+  "errNameRequired": "Bitte einen Namen angeben",
+  "tallyTitle": "Strichliste & Schnellbuchung",
+  "tallySubtitle": "Kiosk-Modus • {location}",
+  "@tallySubtitle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "tallySubtitleSingle": "Kiosk-Modus • {location} • {beverage} {price}",
+  "@tallySubtitleSingle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "beverage": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "tallyEmpty": "Noch keine aktiven Mitglieder – unter „Mitglieder“ anlegen.",
+  "tallyBooked": "{name}: {amount} ({beverage})",
+  "@tallyBooked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "beverage": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Rückgängig",
+  "tallyNothingToReverse": "Keine Buchung zum Stornieren",
+  "tallyReversed": "Storniert: {name} {amount} ({beverage})",
+  "@tallyReversed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "beverage": {
+        "type": "String"
+      }
+    }
+  },
+  "today": "Heute: {count}",
+  "@today": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "balanceTitle": "Guthaben verwalten & Einzahlungen",
+  "balanceSubtitle": "Kontoaufladung & Kassenbuchung",
+  "filterAll": "Alle",
+  "filterNegative": "Im Minus  {count}",
+  "@filterNegative": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchName": "Name suchen…",
+  "selectPerson": "Person auswählen",
+  "currentBalance": "Aktueller Kontostand: ",
+  "quickDeposit": "Schnell-Einzahlung",
+  "modeDeposit": "Einzahlung",
+  "modeCorrection": "Korrektur",
+  "correctionCredit": "+ Gutschrift",
+  "correctionDebit": "− Abzug/Auszahlung",
+  "inputLabel": "Eingabe:",
+  "bookAmount": "Betrag verbuchen",
+  "recentTransactions": "Letzte Transaktionen ({name})",
+  "@recentTransactions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "depositDone": "{name}: {amount} eingezahlt",
+  "@depositDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "correctionDone": "{name}: {amount} korrigiert",
+  "@correctionDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "showPaypalQr": "PayPal-QR anzeigen",
+  "cashlessTitle": "Bargeldlos einzahlen",
+  "cashlessHint": "Nach Zahlungseingang bucht der Kassenwart die Einzahlung.",
+  "membersTitle": "Mitgliederliste & Statistik",
+  "membersSubtitle": "Verwaltung des Teams & Kaffeeverbrauch",
+  "searchMember": "Mitglied suchen…",
+  "sortLabel": "Sortieren",
+  "sortAlpha": "Alphabetisch",
+  "sortBalance": "Guthaben",
+  "sortMonth": "Verbrauch (Monat)",
+  "sortTotal": "Verbrauch (Gesamt)",
+  "addMember": "Mitglied anlegen",
+  "colName": "Name",
+  "colActions": "Aktionen",
+  "noMembers": "Keine Mitglieder",
+  "inactive": "inaktiv",
+  "actionDeposit": "Einzahlung",
+  "actionRemove": "Archivieren / Löschen",
+  "removeTitle": "{name} entfernen?",
+  "@removeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeBalanceWarning": "Achtung: Das Konto hat noch {amount}. Bitte vorher auszahlen bzw. ausgleichen.",
+  "@removeBalanceWarning": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "removeArchiveHint": "Mitglieder mit Buchungen werden archiviert – die Historie bleibt für die Kassenprüfung erhalten.",
+  "memberArchived": "{name} archiviert",
+  "@memberArchived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberDeleted": "{name} gelöscht",
+  "@memberDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editMember": "Mitglied bearbeiten",
+  "firstName": "Vorname",
+  "lastName": "Nachname",
+  "shortName": "Kürzel (optional)",
+  "openingBalance": "Startguthaben ({currency})",
+  "@openingBalance": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "openingBalanceInvalid": "Startguthaben ungültig",
+  "openingBalanceViaBalance": "Änderungen über „Guthaben“",
+  "favoriteBeverage": "Lieblingsgetränk (optional)",
+  "favoriteNone": "– keins –",
+  "favoriteHint": "Erscheint als eigener Button auf der Kachel in der Strichliste",
+  "activeInactive": "Aktiv / Inaktiv",
+  "activeHint": "Für Urlaub oder ausgeschiedene Kollegen, ohne Historie zu löschen",
+  "settingsTitle": "Preise, Getränke & Kassen-Einstellungen",
+  "settingsSubtitle": "Admin-Bereich • Kassenführung & Systemsteuerung",
+  "pinLock": "PIN-geschützt • Sperren",
+  "beveragesCard": "Getränke & Preise",
+  "beveragesCardHint": "Produkte verwalten & Preise anpassen (Schritte à 10 ct)",
+  "priceDown": "−10 ct",
+  "priceUp": "+10 ct",
+  "addBeverage": "Neues Getränk hinzufügen",
+  "cashCard": "Kassenbestand & Einkäufe",
+  "cashCardHint": "Bargeldabgleich & Kassenbuch",
+  "cashCounted": "Bargeld gezählt",
+  "cashExample": "z. B. 248,00",
+  "expectedCash": "Soll-Kasse (Nutzerguthaben):",
+  "realCash": "Realer Bargeldbestand:",
+  "notCounted": "nicht gezählt",
+  "differenceSurplus": "Differenz (Überschuss)",
+  "differenceShortfall": "Differenz (Fehlbetrag)",
+  "bookExpense": "Ausgabe verbuchen",
+  "bookExpenseHint": "Einkäufe wie Bohnen, Milch, Entkalker",
+  "expensePurpose": "Zweck / Artikel",
+  "expensePurposeExample": "Kaffeebohnen",
+  "expenseAmount": "Betrag ({currency})",
+  "@expenseAmount": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseAmountExample": "18,50",
+  "expenseMissing": "Bitte Zweck und Betrag angeben",
+  "expenseBooked": "Ausgabe verbucht: {purpose} {amount}",
+  "@expenseBooked": {
+    "placeholders": {
+      "purpose": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recentExpenses": "Letzte Ausgaben:",
+  "systemCard": "System & Export",
+  "systemCardHint": "Schwellenwerte, Berichte & Display",
+  "balanceWarning": "Guthaben-Warnung",
+  "balanceWarningHint": "Warnung bei Kontostand:",
+  "balanceWarningValue": "< {amount}",
+  "@balanceWarningValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceWarningTile": "Kachel in Strichliste rot/warnend markieren",
+  "dataExport": "Daten-Export",
+  "dataExportHint": "Monatsabrechnung als CSV (USB-Stick, sonst lokaler Ordner)",
+  "csvExport": "CSV-Export {month}",
+  "@csvExport": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "csvExportPrevious": "Vormonat {month} exportieren",
+  "@csvExportPrevious": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "savedTo": "Gespeichert: {path}",
+  "@savedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "Export fehlgeschlagen: {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNow": "Datenbank-Backup jetzt",
+  "backupDone": "Backup: {path}",
+  "@backupDone": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "backupFailed": "Backup fehlgeschlagen",
+  "displayOptions": "Display-Optionen",
+  "displaySize": "Anzeigegröße (passt sich automatisch an die Bildschirmgröße an):",
+  "smaller": "Kleiner",
+  "larger": "Größer",
+  "automatic": "Automatisch",
+  "automaticTimes": "Automatisch × {percent} %",
+  "@automaticTimes": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "keepScreenOn": "Bildschirm dauerhaft an lassen (Kiosk-Modus)",
+  "autoReturn": "Auto-Rückkehr zur Strichliste nach Inaktivität:",
+  "timeoutOff": "Aus",
+  "timeoutSeconds": "{count} Sekunden",
+  "@timeoutSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeoutMinutes": "{count, plural, =1{1 Minute} other{{count} Minuten}}",
+  "@timeoutMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accessKiosk": "Zugang & Kiosk",
+  "pinChange": "Admin-PIN ändern",
+  "pinDefine": "Admin-PIN festlegen",
+  "pinProtects": "Schützt Mitglieder & Einstellungen",
+  "paypalLink": "PayPal-Link für QR-Code",
+  "paypalLinkDialog": "PayPal-Link (z. B. https://paypal.me/name)",
+  "notSet": "nicht hinterlegt",
+  "locationName": "Standortname",
+  "language": "Sprache",
+  "languageSystem": "Systemsprache",
+  "newBeverage": "Neues Getränk",
+  "editBeverage": "Getränk bearbeiten",
+  "beverageName": "Name",
+  "beveragePrice": "Preis",
+  "beveragePriceExample": "0,50",
+  "beveragePriceInvalid": "Preis ungültig",
+  "beverageIcon": "Icon",
+  "defaultBeverage": "Standardgetränk (in der Strichliste vorausgewählt)",
+  "iconCoffee": "Kaffee",
+  "iconEspresso": "Espresso",
+  "iconCappuccino": "Cappuccino",
+  "iconBean": "Bohne",
+  "iconLatte": "Latte / Glas",
+  "iconTea": "Tee",
+  "iconHerbal": "Kräutertee",
+  "iconChocolate": "Kakao",
+  "iconMilk": "Milch",
+  "iconIced": "Eiskaffee",
+  "iconHot": "Heiß",
+  "iconWater": "Wasser",
+  "iconJuice": "Saft",
+  "iconSoda": "Flasche",
+  "iconBeer": "Bier",
+  "iconWine": "Wein",
+  "iconSparkling": "Sekt",
+  "iconOther": "Cocktail",
+  "iconCookie": "Keks",
+  "iconCake": "Kuchen",
+  "iconBread": "Brot",
+  "iconIcecream": "Eis",
+  "iconPopcorn": "Snack",
+  "iconStar": "Spezial",
+  "csvTitle": "Kaffeepott Monatsabrechnung",
+  "csvMember": "Mitglied",
+  "csvInitials": "Kürzel",
+  "csvActive": "Aktiv",
+  "csvDrinksMonth": "Getränke im Monat",
+  "csvDepositsMonth": "Einzahlungen im Monat",
+  "csvSpentMonth": "Verbrauch im Monat",
+  "csvBalance": "Kontostand",
+  "csvBookings": "Buchungen",
+  "csvTime": "Zeitpunkt",
+  "csvType": "Art",
+  "csvDescription": "Beschreibung",
+  "csvAmount": "Betrag",
+  "csvReversed": "Storniert",
+  "csvExpenses": "Ausgaben",
+  "csvPurpose": "Zweck",
+  "csvYes": "ja",
+  "csvNo": "nein"
+}

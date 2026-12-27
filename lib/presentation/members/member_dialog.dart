@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../common/l10n.dart';
+
 import '../../core/money.dart';
 import '../../domain/entities/member.dart';
 import '../../domain/usecases/booking.dart';
@@ -25,7 +27,7 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
   late final _first = TextEditingController(text: widget.existing?.firstName);
   late final _last = TextEditingController(text: widget.existing?.lastName);
   late final _short = TextEditingController(text: widget.existing?.shortName);
-  final _opening = TextEditingController(text: '0,00');
+  final _opening = TextEditingController(text: formatCentsPlain(0));
   late int? _favorite = widget.existing?.favoriteBeverageId;
   late bool _active = widget.existing?.active ?? true;
   String? _error;
@@ -42,14 +44,14 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
 
   Future<void> _save() async {
     if (_first.text.trim().isEmpty && _last.text.trim().isEmpty) {
-      setState(() => _error = 'Bitte einen Namen angeben');
+      setState(() => _error = context.l10n.errNameRequired);
       return;
     }
     try {
       if (_isNew) {
         final opening = parseCents(_opening.text);
         if (opening == null) {
-          setState(() => _error = 'Startguthaben ungültig');
+          setState(() => _error = context.l10n.openingBalanceInvalid);
           return;
         }
         await ref.read(createMemberProvider)(
@@ -79,7 +81,7 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
       }
       if (mounted) Navigator.of(context).pop();
     } on BookingException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = bookingErrorText(context.l10n, e));
     }
   }
 
@@ -96,7 +98,7 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
     );
 
     return AlertDialog(
-      title: Text(_isNew ? 'Mitglied anlegen' : 'Mitglied bearbeiten'),
+      title: Text(_isNew ? context.l10n.addMember : context.l10n.editMember),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -106,9 +108,9 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
             children: [
               Row(
                 children: [
-                  Expanded(child: field('Vorname', TextField(controller: _first, autofocus: true))),
+                  Expanded(child: field(context.l10n.firstName, TextField(controller: _first, autofocus: true))),
                   const SizedBox(width: 12),
-                  Expanded(child: field('Nachname', TextField(controller: _last))),
+                  Expanded(child: field(context.l10n.lastName, TextField(controller: _last))),
                 ],
               ),
               const SizedBox(height: 12),
@@ -116,7 +118,7 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
                 children: [
                   Expanded(
                     child: field(
-                      'Kürzel (optional)',
+                      context.l10n.shortName,
                       TextField(controller: _short, maxLength: 3, buildCounter: _noCounter),
                     ),
                   ),
@@ -124,14 +126,17 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
                   Expanded(
                     child: _isNew
                         ? field(
-                            'Startguthaben (€)',
+                            context.l10n.openingBalance(currencySymbol),
                             TextField(controller: _opening, keyboardType: TextInputType.number),
                           )
                         : field(
-                            'Startguthaben (€)',
-                            const Padding(
+                            context.l10n.openingBalance(currencySymbol),
+                            Padding(
                               padding: EdgeInsets.symmetric(vertical: 12),
-                              child: Text('Änderungen über „Guthaben“', style: TextStyle(color: KColors.muted)),
+                              child: Text(
+                                context.l10n.openingBalanceViaBalance,
+                                style: TextStyle(color: KColors.muted),
+                              ),
                             ),
                           ),
                   ),
@@ -139,11 +144,11 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
               ),
               const SizedBox(height: 12),
               field(
-                'Lieblingsgetränk (optional)',
+                context.l10n.favoriteBeverage,
                 DropdownButtonFormField<int?>(
                   initialValue: beverages.any((b) => b.id == _favorite) ? _favorite : null,
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('– keins –')),
+                    DropdownMenuItem(value: null, child: Text(context.l10n.favoriteNone)),
                     for (final b in beverages)
                       DropdownMenuItem(
                         value: b.id,
@@ -155,21 +160,15 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
                   onChanged: (v) => setState(() => _favorite = v),
                 ),
               ),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 4),
-                child: Text(
-                  'Erscheint als eigener Button auf der Kachel in der Strichliste',
-                  style: TextStyle(fontSize: 14, color: KColors.muted),
-                ),
+                child: Text(context.l10n.favoriteHint, style: TextStyle(fontSize: 14, color: KColors.muted)),
               ),
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Aktiv / Inaktiv'),
-                subtitle: const Text(
-                  'Für Urlaub oder ausgeschiedene Kollegen, ohne Historie zu löschen',
-                  style: TextStyle(fontSize: 14),
-                ),
+                title: Text(context.l10n.activeInactive),
+                subtitle: Text(context.l10n.activeHint, style: TextStyle(fontSize: 14)),
                 value: _active,
                 onChanged: (v) => setState(() => _active = v),
               ),
@@ -179,8 +178,8 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
         ),
       ),
       actions: [
-        OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Abbrechen')),
-        FilledButton(onPressed: _save, child: const Text('Speichern')),
+        OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
+        FilledButton(onPressed: _save, child: Text(context.l10n.save)),
       ],
     );
   }

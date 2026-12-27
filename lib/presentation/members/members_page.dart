@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../common/l10n.dart';
+
 import '../../core/money.dart';
 import '../../domain/entities/member.dart';
 import '../common/widgets.dart';
@@ -10,11 +12,11 @@ import 'member_dialog.dart';
 
 enum _Sort { alpha, balance, month, total }
 
-const _sortLabels = {
-  _Sort.alpha: 'Alphabetisch',
-  _Sort.balance: 'Guthaben',
-  _Sort.month: 'Verbrauch (Monat)',
-  _Sort.total: 'Verbrauch (Gesamt)',
+String _sortLabel(AppLocalizations l, _Sort s) => switch (s) {
+  _Sort.alpha => l.sortAlpha,
+  _Sort.balance => l.sortBalance,
+  _Sort.month => l.sortMonth,
+  _Sort.total => l.sortTotal,
 };
 
 /// Bild 3: Mitgliederliste & Statistik.
@@ -50,24 +52,26 @@ class _MembersPageState extends ConsumerState<MembersPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('${s.member.fullName} entfernen?'),
+        title: Text(context.l10n.removeTitle(s.member.fullName)),
         content: Text(
-          '${hasBalance ? 'Achtung: Das Konto hat noch ${formatCents(s.balanceCents, signed: true)}. Bitte vorher auszahlen bzw. ausgleichen.\n\n' : ''}'
-          'Mitglieder mit Buchungen werden archiviert – die Historie bleibt für die Kassenprüfung erhalten.',
+          '${hasBalance ? '${context.l10n.removeBalanceWarning(formatCents(s.balanceCents, signed: true))}\n\n' : ''}'
+          '${context.l10n.removeArchiveHint}',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Abbrechen')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: KColors.negative),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Entfernen'),
+            child: Text(context.l10n.remove),
           ),
         ],
       ),
     );
     if (ok != true) return;
     final archived = await ref.read(removeMemberProvider)(s.member.id);
-    if (mounted) showMessage(context, '${s.member.fullName} ${archived ? 'archiviert' : 'gelöscht'}');
+    if (!mounted) return;
+    final l = context.l10n;
+    showMessage(context, archived ? l.memberArchived(s.member.fullName) : l.memberDeleted(s.member.fullName));
   }
 
   void _deposit(MemberSummary s) {
@@ -82,7 +86,7 @@ class _MembersPageState extends ConsumerState<MembersPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeader(title: 'Mitgliederliste & Statistik', subtitle: 'Verwaltung des Teams & Kaffeeverbrauch'),
+        PageHeader(title: context.l10n.membersTitle, subtitle: context.l10n.membersSubtitle),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Wrap(
@@ -94,7 +98,7 @@ class _MembersPageState extends ConsumerState<MembersPage> {
               SizedBox(
                 width: 300,
                 child: TextField(
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Mitglied suchen…'),
+                  decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: context.l10n.searchMember),
                   onChanged: (v) => setState(() => _query = v),
                 ),
               ),
@@ -104,16 +108,16 @@ class _MembersPageState extends ConsumerState<MembersPage> {
                 children: [
                   DropdownMenu<_Sort>(
                     initialSelection: _sort,
-                    label: const Text('Sortieren'),
+                    label: Text(context.l10n.sortLabel),
                     onSelected: (v) => setState(() => _sort = v ?? _Sort.alpha),
                     dropdownMenuEntries: [
-                      for (final e in _sortLabels.entries) DropdownMenuEntry(value: e.key, label: e.value),
+                      for (final v in _Sort.values) DropdownMenuEntry(value: v, label: _sortLabel(context.l10n, v)),
                     ],
                   ),
                   FilledButton.icon(
                     onPressed: () => showMemberDialog(context),
                     icon: const Icon(Icons.add),
-                    label: const Text('Mitglied anlegen'),
+                    label: Text(context.l10n.addMember),
                   ),
                 ],
               ),
@@ -131,32 +135,32 @@ class _MembersPageState extends ConsumerState<MembersPage> {
                   Container(
                     color: KColors.surfaceAlt,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        Expanded(flex: 4, child: Text('Name', style: head)),
+                        Expanded(flex: 4, child: Text(context.l10n.colName, style: head)),
                         Expanded(
                           flex: 2,
-                          child: Text('Guthaben', style: head, textAlign: TextAlign.right),
+                          child: Text(context.l10n.navBalance, style: head, textAlign: TextAlign.right),
                         ),
                         Expanded(
                           flex: 2,
-                          child: Text('Verbrauch (Monat)', style: head, textAlign: TextAlign.right),
+                          child: Text(context.l10n.sortMonth, style: head, textAlign: TextAlign.right),
                         ),
                         Expanded(
                           flex: 2,
-                          child: Text('Verbrauch (Gesamt)', style: head, textAlign: TextAlign.right),
+                          child: Text(context.l10n.sortTotal, style: head, textAlign: TextAlign.right),
                         ),
                         SizedBox(
                           width: 172,
-                          child: Text('Aktionen', style: head, textAlign: TextAlign.right),
+                          child: Text(context.l10n.colActions, style: head, textAlign: TextAlign.right),
                         ),
                       ],
                     ),
                   ),
                   Expanded(
                     child: list.isEmpty
-                        ? const Center(
-                            child: Text('Keine Mitglieder', style: TextStyle(color: KColors.muted)),
+                        ? Center(
+                            child: Text(context.l10n.noMembers, style: TextStyle(color: KColors.muted)),
                           )
                         : ListView.separated(
                             itemCount: list.length,
@@ -182,8 +186,8 @@ class _MembersPageState extends ConsumerState<MembersPage> {
                                           ),
                                           if (!s.member.active) ...[
                                             const SizedBox(width: 8),
-                                            const Chip(
-                                              label: Text('inaktiv', style: TextStyle(fontSize: 13)),
+                                            Chip(
+                                              label: Text(context.l10n.inactive, style: TextStyle(fontSize: 13)),
                                               visualDensity: VisualDensity.compact,
                                               padding: EdgeInsets.zero,
                                             ),
@@ -203,18 +207,18 @@ class _MembersPageState extends ConsumerState<MembersPage> {
                                         mainAxisAlignment: MainAxisAlignment.end,
                                         children: [
                                           TonalIconButton(
-                                            tooltip: 'Bearbeiten',
+                                            tooltip: context.l10n.edit,
                                             icon: Icons.edit_outlined,
                                             color: KColors.brass,
                                             onPressed: () => showMemberDialog(context, existing: s.member),
                                           ),
                                           TonalIconButton(
-                                            tooltip: 'Einzahlung',
+                                            tooltip: context.l10n.entryDeposit,
                                             icon: Icons.savings_outlined,
                                             onPressed: () => _deposit(s),
                                           ),
                                           TonalIconButton(
-                                            tooltip: 'Archivieren / Löschen',
+                                            tooltip: context.l10n.actionRemove,
                                             icon: Icons.delete_outline,
                                             onPressed: () => _delete(s),
                                           ),

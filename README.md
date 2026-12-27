@@ -51,6 +51,7 @@ Hochformat: Die Navigation liegt unten, und die Getränke brechen in mehrere Zei
 - **Hoch- und Querformat**: Im Hochformat liegt die Navigation unten, und die Spalten der Seiten stehen untereinander.
 - **Scrollen per Ziehen** klappt mit Finger, Stift *und* Maus. Viele Linux-Touchscreens melden sich als Maus.
 - **Icons**: Die Getränke-Icons stammen aus [Phosphor Icons](https://phosphoricons.com) (MIT), 24 Motive zur Auswahl.
+- **Sprache**: Deutsch und Englisch, umschaltbar unter *Einstellungen → Display-Optionen → Sprache* (Deutsch, English oder Systemsprache). Beträge, Datum und CSV-Export folgen der gewählten Sprache: Deutsch mit `12,50 €` und `;` als Trennzeichen, Englisch mit `€12.50` und `,`.
 - **Farben**: Die Palette steht zentral in `KColors` (`lib/presentation/theme.dart`). Helle, warmweiße Flächen, die Navigation in dunklem Espresso-Braun. Kupfer steht nur auf Hauptaktionen (Buchen, Speichern, Export), Messing auf Akzenten (Karten-Icons, Favoriten, Auswahl, aktives Eingabefeld).
 
 ## Architektur
@@ -59,7 +60,8 @@ Clean Architecture in drei Schichten. Die Geschäftslogik ist reines Dart und we
 
 ```
 lib/
-├── core/money.dart              Cent-Formatierung/-Parsing (keine doubles)
+├── core/money.dart              Cent-Formatierung/-Parsing je Sprache (keine doubles)
+├── l10n/                        Übersetzungen (app_de.arb = Vorlage, app_en.arb)
 ├── domain/                      ← plattformunabhängig
 │   ├── entities/                Member, Beverage, LedgerEntry, Expense, AppSettings
 │   ├── repositories/            Interfaces (MemberRepository, LedgerRepository, …)
@@ -82,6 +84,7 @@ lib/
 - **Ledger-Prinzip**: Kontostände werden nie gespeichert oder überschrieben. Jede Bewegung ist eine unveränderliche Zeile in `ledger_entries` (`purchase`, `deposit`, `correction`, `reversal`, `opening`), und der Kontostand ist `SUM(amount_cents)`. Ein Storno ist eine Gegenbuchung mit Verweis auf das Original. Ein bedingtes Update in einer Transaktion verhindert doppelte Stornos.
 - **Geld als Integer-Cent**: Alle Beträge sind `int`, auch beim Parsen der Eingaben.
 - **Reaktive UI**: drift-`watch()`-Streams halten jede Ansicht automatisch aktuell.
+- **Lokalisierung**: Texte stehen in ARB-Dateien (`lib/l10n`), Flutters `gen-l10n` erzeugt daraus typsichere Zugriffe (`context.l10n.…`). Die Domäne liefert Fehlercodes statt Texte (`BookingError`), übersetzt wird erst in der UI.
 - **Hardware abstrahiert**: Wakelock, Dateiablage und Backup liegen hinter Interfaces. Was eine Plattform nicht kann, wird ausgeblendet (z. B. der Wakelock-Schalter ohne D-Bus-Bildschirmschoner).
 
 ## Entwicklung
@@ -103,6 +106,8 @@ flutter test
 ```bash
 flutter run -d linux
 ```
+
+**Neue Sprache hinzufügen:** `lib/l10n/app_de.arb` nach `app_<code>.arb` kopieren, übersetzen und den Code in `supportedLanguages` (`lib/presentation/common/l10n.dart`) eintragen. Die Übersetzungsklassen erzeugt `flutter pub get` bzw. jeder Build automatisch.
 
 Nach Änderungen am Schema (`lib/data/db/database.dart`) muss `build_runner` neu laufen. Außerdem `schemaVersion` erhöhen und eine Migration ergänzen.
 

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart';
 import '../theme.dart';
 
-/// Ziffernfeld wie im Mockup (1–9, Komma, 0, Löschen).
+/// Ziffernfeld wie im Mockup (1–9, Komma, 0, Löschen). Die Kommataste
+/// meldet immer `,`, beschriftet ist sie mit dem Trennzeichen der Sprache.
 class NumPad extends StatelessWidget {
   const NumPad({super.key, required this.onKey, this.showComma = true});
   static const backspace = '⌫';
@@ -46,7 +48,10 @@ class NumPad extends StatelessWidget {
             child: Center(
               child: k == backspace
                   ? const Icon(Icons.backspace_outlined, size: 20)
-                  : Text(k, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
+                  : Text(
+                      k == ',' ? decimalSeparator() : k,
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                    ),
             ),
           ),
   );

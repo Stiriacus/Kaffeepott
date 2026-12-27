@@ -1,11 +1,27 @@
 import '../entities/ledger_entry.dart';
 import '../repositories/repositories.dart';
 
+/// Fachliche Fehler als Codes – die Präsentationsschicht übersetzt sie.
+enum BookingError {
+  memberNotFound,
+  memberInactive,
+  beverageUnavailable,
+  entryNotFound,
+  reverseReversal,
+  depositMustBePositive,
+  amountZero,
+  nameRequired,
+}
+
 class BookingException implements Exception {
-  BookingException(this.message);
-  final String message;
+  BookingException(this.error, {this.subject});
+  final BookingError error;
+
+  /// Optionaler Bezug für die Meldung, z. B. der Name eines Mitglieds.
+  final String? subject;
+
   @override
-  String toString() => message;
+  String toString() => subject == null ? error.name : '${error.name}: $subject';
 }
 
 /// Bucht ein Getränk für ein Mitglied (negativer Betrag in Höhe des Preises).
@@ -18,12 +34,12 @@ class BookBeverage {
   Future<LedgerEntry> call({required int memberId, required int beverageId, DateTime? at}) async {
     final member = await _members.findById(memberId);
     if (member == null || member.archived) {
-      throw BookingException('Mitglied nicht gefunden');
+      throw BookingException(BookingError.memberNotFound);
     }
-    if (!member.active) throw BookingException('${member.fullName} ist inaktiv');
+    if (!member.active) throw BookingException(BookingError.memberInactive, subject: member.fullName);
     final beverage = await _beverages.findById(beverageId);
     if (beverage == null || !beverage.active) {
-      throw BookingException('Getränk nicht verfügbar');
+      throw BookingException(BookingError.beverageUnavailable);
     }
     return _ledger.append(
       memberId: memberId,
@@ -43,9 +59,9 @@ class ReverseEntry {
 
   Future<LedgerEntry?> call(int entryId, {DateTime? at}) async {
     final entry = await _ledger.findById(entryId);
-    if (entry == null) throw BookingException('Buchung nicht gefunden');
+    if (entry == null) throw BookingException(BookingError.entryNotFound);
     if (entry.type == EntryType.reversal) {
-      throw BookingException('Ein Storno kann nicht storniert werden');
+      throw BookingException(BookingError.reverseReversal);
     }
     return _ledger.reverse(entry, at: at);
   }
@@ -70,7 +86,7 @@ class DepositMoney {
 
   Future<LedgerEntry> call({required int memberId, required int amountCents, String? note, DateTime? at}) {
     if (amountCents <= 0) {
-      throw BookingException('Einzahlungen müssen größer als 0 sein');
+      throw BookingException(BookingError.depositMustBePositive);
     }
     return _ledger.append(memberId: memberId, amountCents: amountCents, type: EntryType.deposit, note: note, at: at);
   }
@@ -82,7 +98,7 @@ class CorrectBalance {
   final LedgerRepository _ledger;
 
   Future<LedgerEntry> call({required int memberId, required int amountCents, String? note, DateTime? at}) {
-    if (amountCents == 0) throw BookingException('Betrag darf nicht 0 sein');
+    if (amountCents == 0) throw BookingException(BookingError.amountZero);
     return _ledger.append(memberId: memberId, amountCents: amountCents, type: EntryType.correction, note: note, at: at);
   }
 }
@@ -102,7 +118,7 @@ class CreateMember {
     bool active = true,
   }) async {
     if (firstName.trim().isEmpty && lastName.trim().isEmpty) {
-      throw BookingException('Bitte einen Namen angeben');
+      throw BookingException(BookingError.nameRequired);
     }
     final id = await _members.insert(
       firstName: firstName.trim(),

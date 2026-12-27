@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../common/l10n.dart';
+
 import '../../core/money.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/beverage.dart';
@@ -28,10 +30,14 @@ class TallyPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PageHeader(
-          title: 'Strichliste & Schnellbuchung',
+          title: context.l10n.tallyTitle,
           subtitle: single
-              ? 'Kiosk-Modus • ${settings.kioskName} • ${beverages.first.name} ${formatCents(beverages.first.priceCents)}'
-              : 'Kiosk-Modus • ${settings.kioskName}',
+              ? context.l10n.tallySubtitleSingle(
+                  kioskNameOf(context.l10n, settings),
+                  beverages.first.name,
+                  formatCents(beverages.first.priceCents),
+                )
+              : context.l10n.tallySubtitle(kioskNameOf(context.l10n, settings)),
         ),
         if (!single)
           Padding(
@@ -55,17 +61,14 @@ class TallyPage extends ConsumerWidget {
         Expanded(
           child: summaries.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('Fehler: $e')),
+            error: (e, _) => Center(child: Text(context.l10n.errorGeneric('$e'))),
             data: (list) {
               final active = list.where((s) => s.member.active).toList();
               final showFavorites =
                   !single && active.any((s) => beverages.any((b) => b.id == s.member.favoriteBeverageId));
               if (active.isEmpty) {
-                return const Center(
-                  child: Text(
-                    'Noch keine aktiven Mitglieder – unter „Mitglieder“ anlegen.',
-                    style: TextStyle(color: KColors.muted),
-                  ),
+                return Center(
+                  child: Text(context.l10n.tallyEmpty, style: TextStyle(color: KColors.muted)),
                 );
               }
               return GridView.builder(
@@ -178,6 +181,7 @@ class _MemberTile extends ConsumerWidget {
   Future<void> _book(BuildContext context, WidgetRef ref, Beverage? beverage) async {
     if (beverage == null) return;
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     try {
       final entry = await ref.read(bookBeverageProvider)(memberId: summary.member.id, beverageId: beverage.id);
       messenger
@@ -187,12 +191,12 @@ class _MemberTile extends ConsumerWidget {
             width: 520,
             duration: Duration(seconds: settings.undoSeconds),
             persist: false, // Undo-Fenster läuft nach X Sekunden ab
-            content: Text('${summary.member.fullName}: ${formatCents(entry.amountCents)} (${beverage.name})'),
-            action: SnackBarAction(label: 'Rückgängig', onPressed: () => ref.read(reverseEntryProvider)(entry.id)),
+            content: Text(l.tallyBooked(summary.member.fullName, formatCents(entry.amountCents), beverage.name)),
+            action: SnackBarAction(label: l.undo, onPressed: () => ref.read(reverseEntryProvider)(entry.id)),
           ),
         );
     } on BookingException catch (e) {
-      if (context.mounted) showMessage(context, e.message);
+      if (context.mounted) showMessage(context, bookingErrorText(context.l10n, e));
     }
   }
 
@@ -202,9 +206,12 @@ class _MemberTile extends ConsumerWidget {
     showMessage(
       context,
       reversal == null
-          ? 'Keine Buchung zum Stornieren'
-          : 'Storniert: ${summary.member.fullName} ${formatCents(reversal.amountCents, signed: true)} '
-                '(${reversal.beverageName ?? 'Getränk'})',
+          ? context.l10n.tallyNothingToReverse
+          : context.l10n.tallyReversed(
+              summary.member.fullName,
+              formatCents(reversal.amountCents, signed: true),
+              reversal.beverageName ?? context.l10n.entryBeverage,
+            ),
     );
   }
 
@@ -249,7 +256,10 @@ class _MemberTile extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text('Heute: ${summary.todayCount}', style: const TextStyle(fontSize: 15, color: KColors.muted)),
+                Text(
+                  context.l10n.today(summary.todayCount),
+                  style: const TextStyle(fontSize: 15, color: KColors.muted),
+                ),
               ],
             ),
             const Spacer(),

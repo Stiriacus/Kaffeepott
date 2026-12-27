@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../common/l10n.dart';
+
 import '../../core/money.dart';
 import '../../domain/entities/beverage.dart';
 import '../common/widgets.dart';
@@ -24,7 +26,7 @@ class _BeverageDialog extends ConsumerStatefulWidget {
 class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
   late final _name = TextEditingController(text: widget.existing?.name);
   late final _price = TextEditingController(
-    text: widget.existing == null ? '' : formatCents(widget.existing!.priceCents).replaceAll(' €', ''),
+    text: widget.existing == null ? '' : formatCentsPlain(widget.existing!.priceCents),
   );
   late String _icon = widget.existing?.icon ?? 'coffee';
   late bool _default = widget.isDefault;
@@ -46,8 +48,8 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
   Future<void> _save() async {
     final name = _name.text.trim();
     final price = parseCents(_price.text);
-    if (name.isEmpty) return setState(() => _error = 'Bitte einen Namen angeben');
-    if (price == null || price < 0) return setState(() => _error = 'Preis ungültig');
+    if (name.isEmpty) return setState(() => _error = context.l10n.errNameRequired);
+    if (price == null || price < 0) return setState(() => _error = context.l10n.beveragePriceInvalid);
     final repo = ref.read(beverageRepoProvider);
     final e = widget.existing;
     int id;
@@ -68,7 +70,7 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.existing == null ? 'Neues Getränk' : 'Getränk bearbeiten'),
+    title: Text(widget.existing == null ? context.l10n.newBeverage : context.l10n.editBeverage),
     content: SizedBox(
       width: 460,
       child: Column(
@@ -78,15 +80,19 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
           TextField(
             controller: _name,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'Name'),
+            decoration: InputDecoration(labelText: context.l10n.colName),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _price,
-            decoration: const InputDecoration(labelText: 'Preis', suffixText: '€', hintText: '0,50'),
+            decoration: InputDecoration(
+              labelText: context.l10n.beveragePrice,
+              suffixText: currencySymbol,
+              hintText: context.l10n.beveragePriceExample,
+            ),
           ),
           const SizedBox(height: 12),
-          const Text('Icon', style: TextStyle(fontSize: 15)),
+          Text(context.l10n.beverageIcon, style: TextStyle(fontSize: 15)),
           const SizedBox(height: 6),
           SizedBox(
             height: 260,
@@ -106,10 +112,10 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(e.value.$1, size: 28, color: _icon == e.key ? KColors.brass : KColors.text),
+                          Icon(e.value, size: 28, color: _icon == e.key ? KColors.brass : KColors.text),
                           const SizedBox(height: 2),
                           Text(
-                            e.value.$2,
+                            iconLabel(context.l10n, e.key),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 11, color: _icon == e.key ? Colors.white : KColors.text),
@@ -123,7 +129,7 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
           ),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Standardgetränk (in der Strichliste vorausgewählt)'),
+            title: Text(context.l10n.defaultBeverage),
             value: _default,
             onChanged: widget.isDefault ? null : (v) => setState(() => _default = v ?? false),
           ),
@@ -136,10 +142,10 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
         TextButton(
           onPressed: _remove,
           style: TextButton.styleFrom(foregroundColor: KColors.negative),
-          child: const Text('Entfernen'),
+          child: Text(context.l10n.remove),
         ),
-      OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Abbrechen')),
-      FilledButton(onPressed: _save, child: const Text('Speichern')),
+      OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
+      FilledButton(onPressed: _save, child: Text(context.l10n.save)),
     ],
   );
 }

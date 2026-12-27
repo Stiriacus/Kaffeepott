@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaffeepott/presentation/common/l10n.dart';
 import 'package:kaffeepott/data/db/connection.dart';
 import 'package:kaffeepott/data/db/database.dart';
 import 'package:kaffeepott/data/repositories/drift_repositories.dart';
@@ -72,7 +74,9 @@ void main() {
 
   test('Inaktive Mitglieder können nicht buchen', () async {
     final m = await members.findById(maxId);
-    await members.update(Member(id: m!.id, firstName: m.firstName, lastName: m.lastName, active: false, createdAt: m.createdAt));
+    await members.update(
+      Member(id: m!.id, firstName: m.firstName, lastName: m.lastName, active: false, createdAt: m.createdAt),
+    );
     expect(() => book(memberId: maxId, beverageId: kaffeeId), throwsA(isA<BookingException>()));
   });
 
@@ -123,7 +127,8 @@ void main() {
     final expenses = DriftExpenseRepository(db);
     await expenses.insert(purpose: 'Kaffeebohnen; 1kg', amountCents: 1850, at: DateTime(2026, 3, 3));
     final summaries = await members.watchSummaries(now: DateTime(2026, 3, 20)).first;
-    final csv = MonthlyCsvBuilder().build(
+    final l10n = lookupAppLocalizations(const Locale('de'));
+    final csv = MonthlyCsvBuilder(labels: csvLabels(l10n), describe: (e) => entryLabel(l10n, e)).build(
       month: DateTime(2026, 3),
       members: summaries,
       entries: await ledger.entriesBetween(DateTime(2026, 3), DateTime(2026, 4)),
@@ -132,5 +137,26 @@ void main() {
     );
     expect(csv, contains('Max Mustermann;MM;ja;1;0,00;0,50;9,50'));
     expect(csv, contains('"Kaffeebohnen; 1kg";-18,50'));
+  });
+
+  test('CSV-Export auf Englisch nutzt Komma und Punkt', () async {
+    await book(memberId: maxId, beverageId: kaffeeId, at: DateTime(2026, 3, 2));
+    final summaries = await members.watchSummaries(now: DateTime(2026, 3, 20)).first;
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final csv =
+        MonthlyCsvBuilder(
+          labels: csvLabels(l10n),
+          describe: (e) => entryLabel(l10n, e),
+          fieldSeparator: ',',
+          decimalSeparator: '.',
+        ).build(
+          month: DateTime(2026, 3),
+          members: summaries,
+          entries: await ledger.entriesBetween(DateTime(2026, 3), DateTime(2026, 4)),
+          expenses: const [],
+          memberNames: {maxId: 'Max Mustermann'},
+        );
+    expect(csv, contains('Member,Initials,Active'));
+    expect(csv, contains('Max Mustermann,MM,yes,1,0.00,0.50,9.50'));
   });
 }

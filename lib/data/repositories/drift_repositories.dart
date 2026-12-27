@@ -343,6 +343,7 @@ class DriftSettingsRepository implements SettingsRepository {
       undoSeconds: i('undoSeconds') ?? d.undoSeconds,
       kioskName: m['kioskName'] ?? d.kioskName,
       uiScalePercent: i('uiScalePercent') ?? d.uiScalePercent,
+      localeCode: m['localeCode'] ?? d.localeCode,
     );
   }
 
@@ -357,6 +358,7 @@ class DriftSettingsRepository implements SettingsRepository {
     'undoSeconds': '${s.undoSeconds}',
     'kioskName': s.kioskName,
     'uiScalePercent': '${s.uiScalePercent}',
+    'localeCode': s.localeCode,
   };
 
   @override

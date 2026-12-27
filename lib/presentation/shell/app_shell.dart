@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../common/l10n.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -85,7 +87,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.settings => const SettingsPage(),
     };
 
-    final modeLabel = pinEnabled && unlocked ? 'Admin-Modus' : 'Kiosk-Modus';
+    final modeLabel = pinEnabled && unlocked ? context.l10n.modeAdmin : context.l10n.modeKiosk;
     final portrait = isPortrait(context);
 
     return Listener(
@@ -113,11 +115,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 }
 
-const _navItems = [
-  (AppSection.tally, Icons.format_list_numbered, 'Strichliste'),
-  (AppSection.balance, Icons.account_balance_wallet_outlined, 'Guthaben'),
-  (AppSection.members, Icons.people_outline, 'Mitglieder'),
-  (AppSection.settings, Icons.settings_outlined, 'Einstellungen'),
+List<(AppSection, IconData, String)> _navItems(AppLocalizations l) => [
+  (AppSection.tally, Icons.format_list_numbered, l.navTally),
+  (AppSection.balance, Icons.account_balance_wallet_outlined, l.navBalance),
+  (AppSection.members, Icons.people_outline, l.navMembers),
+  (AppSection.settings, Icons.settings_outlined, l.navSettings),
 ];
 
 class _NavButton extends StatelessWidget {
@@ -177,7 +179,7 @@ class _BottomBar extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
     child: Row(
       children: [
-        for (final (section, icon, label) in _navItems)
+        for (final (section, icon, label) in _navItems(context.l10n))
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -209,7 +211,7 @@ class _Sidebar extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Colors.white),
         ),
         const SizedBox(height: 24),
-        for (final (section, icon, label) in _navItems)
+        for (final (section, icon, label) in _navItems(context.l10n))
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: _NavButton(selected: section == current, icon: icon, label: label, onTap: () => onSelect(section)),

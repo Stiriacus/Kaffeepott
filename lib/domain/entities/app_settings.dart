@@ -8,8 +8,9 @@ class AppSettings {
     this.paypalLink,
     this.countedCashCents,
     this.undoSeconds = 5,
-    this.kioskName = 'Kaffeemaschine',
+    this.kioskName = '',
     this.uiScalePercent = 100,
+    this.localeCode = 'de',
   });
 
   /// Kacheln werden ab einem Kontostand unterhalb dieses Werts gewarnt.
@@ -34,6 +35,9 @@ class AppSettings {
   /// Manuelle Feinjustierung der automatischen Skalierung (in Prozent).
   final int uiScalePercent;
 
+  /// Sprache der Oberfläche: 'de' (Standard), 'en' oder '' = Systemsprache.
+  final String localeCode;
+
   bool get pinEnabled => adminPin != null && adminPin!.isNotEmpty;
 
   AppSettings copyWith({
@@ -48,6 +52,7 @@ class AppSettings {
     int? undoSeconds,
     String? kioskName,
     int? uiScalePercent,
+    String? localeCode,
   }) => AppSettings(
     warnThresholdCents: warnThresholdCents ?? this.warnThresholdCents,
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
@@ -59,5 +64,6 @@ class AppSettings {
     undoSeconds: undoSeconds ?? this.undoSeconds,
     kioskName: kioskName ?? this.kioskName,
     uiScalePercent: uiScalePercent ?? this.uiScalePercent,
+    localeCode: localeCode ?? this.localeCode,
   );
 }

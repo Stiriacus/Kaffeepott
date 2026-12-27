@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../common/l10n.dart';
+
 import '../../core/money.dart';
 import '../../domain/entities/ledger_entry.dart';
 import '../../domain/entities/member.dart';
@@ -42,7 +44,7 @@ class _BalancePageState extends ConsumerState<BalancePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeader(title: 'Guthaben verwalten & Einzahlungen', subtitle: 'Kontoaufladung & Kassenbuchung'),
+        PageHeader(title: context.l10n.balanceTitle, subtitle: context.l10n.balanceSubtitle),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
@@ -54,13 +56,13 @@ class _BalancePageState extends ConsumerState<BalancePage> {
                     Row(
                       children: [
                         ChoiceChip(
-                          label: const Text('Alle'),
+                          label: Text(context.l10n.filterAll),
                           selected: !_onlyNegative,
                           onSelected: (_) => setState(() => _onlyNegative = false),
                         ),
                         const SizedBox(width: 8),
                         ChoiceChip(
-                          label: Text('Im Minus  $negativeCount'),
+                          label: Text(context.l10n.filterNegative(negativeCount)),
                           selected: _onlyNegative,
                           onSelected: (_) => setState(() => _onlyNegative = true),
                         ),
@@ -68,7 +70,7 @@ class _BalancePageState extends ConsumerState<BalancePage> {
                     ),
                     const SizedBox(height: 10),
                     TextField(
-                      decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Name suchen…'),
+                      decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: context.l10n.searchName),
                       onChanged: (v) => setState(() => _query = v),
                     ),
                     const SizedBox(height: 10),
@@ -110,9 +112,9 @@ class _BalancePageState extends ConsumerState<BalancePage> {
                   ],
                 );
                 final detail = selected == null
-                    ? const Card(
+                    ? Card(
                         child: Center(
-                          child: Text('Person auswählen', style: TextStyle(color: KColors.muted)),
+                          child: Text(context.l10n.selectPerson, style: TextStyle(color: KColors.muted)),
                         ),
                       )
                     : _DepositPanel(key: ValueKey(selected.member.id), summary: selected);
@@ -156,7 +158,7 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
   String _input = '';
 
   int? get _cents {
-    final v = parseCents(_input);
+    final v = parseCents(_input, locale: 'de'); // interne Eingabe nutzt immer ','
     if (v == null) return null;
     return _correction && _negative ? -v : v;
   }
@@ -188,16 +190,18 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
       if (_correction) {
         await ref.read(correctBalanceProvider)(memberId: memberId, amountCents: cents);
       } else {
-        await ref.read(depositMoneyProvider)(memberId: memberId, amountCents: cents, note: 'Bar');
+        await ref.read(depositMoneyProvider)(memberId: memberId, amountCents: cents, note: null);
       }
       if (!mounted) return;
       showMessage(
         context,
-        '${widget.summary.member.fullName}: ${formatCents(cents, signed: true)} ${_correction ? 'korrigiert' : 'eingezahlt'}',
+        _correction
+            ? context.l10n.correctionDone(widget.summary.member.fullName, formatCents(cents, signed: true))
+            : context.l10n.depositDone(widget.summary.member.fullName, formatCents(cents, signed: true)),
       );
       setState(() => _input = '');
     } on BookingException catch (e) {
-      if (mounted) showMessage(context, e.message);
+      if (mounted) showMessage(context, bookingErrorText(context.l10n, e));
     }
   }
 
@@ -222,7 +226,7 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                   Text(s.member.fullName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
                   Row(
                     children: [
-                      const Text('Aktueller Kontostand: ', style: TextStyle(color: KColors.muted)),
+                      Text(context.l10n.currentBalance, style: TextStyle(color: KColors.muted)),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(color: KColors.surfaceAlt, borderRadius: BorderRadius.circular(4)),
@@ -235,13 +239,13 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
             ],
           ),
           const Divider(height: 24),
-          const Text('Schnell-Einzahlung', style: TextStyle(fontWeight: FontWeight.w600)),
+          Text(context.l10n.quickDeposit, style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Row(
             children: [
               for (final e in [5, 10, 20, 50]) ...[
                 Expanded(
-                  child: FilledButton(onPressed: () => _quick(e), child: Text('+$e €')),
+                  child: FilledButton(onPressed: () => _quick(e), child: Text(formatWholeEuros(e, signed: true))),
                 ),
                 if (e != 50) const SizedBox(width: 10),
               ],
@@ -258,9 +262,9 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SegmentedButton<bool>(
-                        segments: const [
-                          ButtonSegment(value: false, label: Text('Einzahlung')),
-                          ButtonSegment(value: true, label: Text('Korrektur')),
+                        segments: [
+                          ButtonSegment(value: false, label: Text(context.l10n.modeDeposit)),
+                          ButtonSegment(value: true, label: Text(context.l10n.modeCorrection)),
                         ],
                         selected: {_correction},
                         showSelectedIcon: false,
@@ -269,9 +273,9 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                       const SizedBox(height: 10),
                       if (_correction)
                         SegmentedButton<bool>(
-                          segments: const [
-                            ButtonSegment(value: false, label: Text('+ Gutschrift')),
-                            ButtonSegment(value: true, label: Text('− Abzug/Auszahlung')),
+                          segments: [
+                            ButtonSegment(value: false, label: Text(context.l10n.correctionCredit)),
+                            ButtonSegment(value: true, label: Text(context.l10n.correctionDebit)),
                           ],
                           selected: {_negative},
                           showSelectedIcon: false,
@@ -287,10 +291,10 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                         ),
                         child: Row(
                           children: [
-                            const Text('Eingabe:', style: TextStyle(color: KColors.muted)),
+                            Text(context.l10n.inputLabel, style: TextStyle(color: KColors.muted)),
                             const Spacer(),
                             Text(
-                              cents == null ? '0,00 €' : formatCents(cents, signed: true),
+                              formatCents(cents ?? 0, signed: true),
                               style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
                             ),
                           ],
@@ -308,10 +312,10 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
           FilledButton.icon(
             onPressed: cents == null || cents == 0 ? null : _submit,
             icon: const Icon(Icons.check),
-            label: const Text('Betrag verbuchen'),
+            label: Text(context.l10n.bookAmount),
           ),
           const Divider(height: 24),
-          Text('Letzte Transaktionen (${s.member.fullName})', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(context.l10n.recentTransactions(s.member.fullName), style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Column(
             children: [
@@ -322,11 +326,11 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                     children: [
                       SizedBox(
                         width: 170,
-                        child: Text(formatDateTime(e.createdAt), style: const TextStyle(fontSize: 15)),
+                        child: Text(formatDateTime(context, e.createdAt), style: const TextStyle(fontSize: 15)),
                       ),
                       Expanded(
                         child: Text(
-                          e.label,
+                          entryLabel(context.l10n, e),
                           style: TextStyle(
                             fontSize: 15,
                             decoration: e.reversed ? TextDecoration.lineThrough : null,
@@ -346,7 +350,7 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
               child: OutlinedButton.icon(
                 onPressed: () => _showQr(context, paypal),
                 icon: const Icon(Icons.qr_code_2),
-                label: const Text('PayPal-QR anzeigen'),
+                label: Text(context.l10n.showPaypalQr),
               ),
             ),
         ],
@@ -357,7 +361,7 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
   void _showQr(BuildContext context, String link) => showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Bargeldlos einzahlen'),
+      title: Text(context.l10n.cashlessTitle),
       content: SizedBox(
         width: 300,
         child: Column(
@@ -371,11 +375,11 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
               style: const TextStyle(color: KColors.muted),
             ),
             const SizedBox(height: 8),
-            const Text('Nach Zahlungseingang bucht der Kassenwart die Einzahlung.', textAlign: TextAlign.center),
+            Text(context.l10n.cashlessHint, textAlign: TextAlign.center),
           ],
         ),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Schließen'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.close))],
     ),
   );
 }

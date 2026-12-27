@@ -50,19 +50,4 @@ class LedgerEntry {
   /// `true`, wenn diese Buchung bereits storniert wurde.
   final bool reversed;
   final String? note;
-
-  String get label {
-    switch (type) {
-      case EntryType.purchase:
-        return beverageName ?? 'Getränk';
-      case EntryType.deposit:
-        return note == null || note!.isEmpty ? 'Einzahlung' : 'Einzahlung ($note)';
-      case EntryType.correction:
-        return note == null || note!.isEmpty ? 'Korrektur' : 'Korrektur ($note)';
-      case EntryType.reversal:
-        return beverageName == null ? 'Storno' : 'Storno $beverageName';
-      case EntryType.opening:
-        return 'Startguthaben';
-    }
-  }
 }

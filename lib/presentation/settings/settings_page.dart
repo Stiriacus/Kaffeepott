@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../common/l10n.dart';
 
 import '../../core/money.dart';
 import '../../domain/entities/app_settings.dart';
@@ -25,12 +28,12 @@ class SettingsPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PageHeader(
-          title: 'Preise, Getränke & Kassen-Einstellungen',
-          subtitle: 'Admin-Bereich • Kassenführung & Systemsteuerung',
+          title: context.l10n.settingsTitle,
+          subtitle: context.l10n.settingsSubtitle,
           trailing: settings.pinEnabled
               ? ActionChip(
                   avatar: const Icon(Icons.lock_outline, size: 16),
-                  label: const Text('PIN-geschützt • Sperren'),
+                  label: Text(context.l10n.pinLock),
                   onPressed: () {
                     ref.read(adminUnlockedProvider.notifier).set(false);
                     ref.read(sectionProvider.notifier).set(AppSection.tally);
@@ -91,8 +94,8 @@ class _BeveragesCard extends ConsumerWidget {
     final defaultId = settings.defaultBeverageId ?? (beverages.isEmpty ? null : beverages.first.id);
     return SectionCard(
       icon: Icons.coffee_outlined,
-      title: 'Getränke & Preise',
-      subtitle: 'Produkte verwalten & Preise anpassen (Schritte à 10 ct)',
+      title: context.l10n.beveragesCard,
+      subtitle: context.l10n.beveragesCardHint,
       child: Column(
         children: [
           Expanded(
@@ -127,11 +130,19 @@ class _BeveragesCard extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      TonalIconButton(icon: Icons.remove, tooltip: '−10 ct', onPressed: () => _step(ref, b, -10)),
-                      TonalIconButton(icon: Icons.add, tooltip: '+10 ct', onPressed: () => _step(ref, b, 10)),
+                      TonalIconButton(
+                        icon: Icons.remove,
+                        tooltip: context.l10n.priceDown,
+                        onPressed: () => _step(ref, b, -10),
+                      ),
+                      TonalIconButton(
+                        icon: Icons.add,
+                        tooltip: context.l10n.priceUp,
+                        onPressed: () => _step(ref, b, 10),
+                      ),
                       TonalIconButton(
                         icon: Icons.edit_outlined,
-                        tooltip: 'Bearbeiten',
+                        tooltip: context.l10n.edit,
                         onPressed: () => showBeverageDialog(context, existing: b, isDefault: b.id == defaultId),
                       ),
                     ],
@@ -144,7 +155,7 @@ class _BeveragesCard extends ConsumerWidget {
           FilledButton.icon(
             onPressed: () => showBeverageDialog(context),
             icon: const Icon(Icons.add),
-            label: const Text('Neues Getränk hinzufügen'),
+            label: Text(context.l10n.addBeverage),
           ),
         ],
       ),
@@ -173,22 +184,20 @@ class _CashCardState extends ConsumerState<_CashCard> {
 
   Future<void> _countCash() async {
     final ctrl = TextEditingController(
-      text: widget.settings.countedCashCents == null
-          ? ''
-          : formatCents(widget.settings.countedCashCents!).replaceAll(' €', ''),
+      text: widget.settings.countedCashCents == null ? '' : formatCentsPlain(widget.settings.countedCashCents!),
     );
     final value = await showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Bargeld gezählt'),
+        title: Text(context.l10n.cashCounted),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          decoration: const InputDecoration(suffixText: '€', hintText: 'z. B. 248,00'),
+          decoration: InputDecoration(suffixText: currencySymbol, hintText: context.l10n.cashExample),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
-          FilledButton(onPressed: () => Navigator.pop(context, parseCents(ctrl.text)), child: const Text('Übernehmen')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, parseCents(ctrl.text)), child: Text(context.l10n.apply)),
         ],
       ),
     );
@@ -201,13 +210,13 @@ class _CashCardState extends ConsumerState<_CashCard> {
     final purpose = _purpose.text.trim();
     final cents = parseCents(_amount.text);
     if (purpose.isEmpty || cents == null || cents == 0) {
-      showMessage(context, 'Bitte Zweck und Betrag angeben');
+      showMessage(context, context.l10n.expenseMissing);
       return;
     }
     await ref.read(expenseRepoProvider).insert(purpose: purpose, amountCents: cents.abs());
     _purpose.clear();
     _amount.clear();
-    if (mounted) showMessage(context, 'Ausgabe verbucht: $purpose ${formatCents(-cents.abs())}');
+    if (mounted) showMessage(context, context.l10n.expenseBooked(purpose, formatCents(-cents.abs())));
   }
 
   @override
@@ -218,20 +227,20 @@ class _CashCardState extends ConsumerState<_CashCard> {
     const big = TextStyle(fontSize: 26, fontWeight: FontWeight.w700);
     return SectionCard(
       icon: Icons.point_of_sale_outlined,
-      title: 'Kassenbestand & Einkäufe',
-      subtitle: 'Bargeldabgleich & Kassenbuch',
+      title: context.l10n.cashCard,
+      subtitle: context.l10n.cashCardHint,
       child: ListView(
         children: [
-          const Text('Soll-Kasse (Nutzerguthaben):', style: TextStyle(color: KColors.muted)),
+          Text(context.l10n.expectedCash, style: TextStyle(color: KColors.muted)),
           MoneyText(expected, style: big),
           const SizedBox(height: 8),
-          const Text('Realer Bargeldbestand:', style: TextStyle(color: KColors.muted)),
+          Text(context.l10n.realCash, style: TextStyle(color: KColors.muted)),
           InkWell(
             onTap: _countCash,
             child: Row(
               children: [
                 Text(
-                  status.countedCents == null ? 'nicht gezählt' : formatCents(status.countedCents!),
+                  status.countedCents == null ? context.l10n.notCounted : formatCents(status.countedCents!),
                   style: status.countedCents == null ? const TextStyle(color: KColors.muted, fontSize: 18) : big,
                 ),
                 const SizedBox(width: 6),
@@ -250,37 +259,37 @@ class _CashCardState extends ConsumerState<_CashCard> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  status.differenceCents! >= 0 ? 'Differenz (Überschuss)' : 'Differenz (Fehlbetrag)',
+                  status.differenceCents! >= 0 ? context.l10n.differenceSurplus : context.l10n.differenceShortfall,
                   style: const TextStyle(color: KColors.muted),
                 ),
               ],
             ),
           ],
           const Divider(height: 28),
-          const Text('Ausgabe verbuchen', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-          const Text('Einkäufe wie Bohnen, Milch, Entkalker', style: TextStyle(color: KColors.muted, fontSize: 15)),
+          Text(context.l10n.bookExpense, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          Text(context.l10n.bookExpenseHint, style: TextStyle(color: KColors.muted, fontSize: 15)),
           const SizedBox(height: 10),
-          const Text('Zweck / Artikel', style: TextStyle(fontSize: 15)),
+          Text(context.l10n.expensePurpose, style: TextStyle(fontSize: 15)),
           const SizedBox(height: 4),
           TextField(
             controller: _purpose,
-            decoration: const InputDecoration(hintText: 'Kaffeebohnen'),
+            decoration: InputDecoration(hintText: context.l10n.expensePurposeExample),
           ),
           const SizedBox(height: 8),
-          const Text('Betrag (€)', style: TextStyle(fontSize: 15)),
+          Text(context.l10n.expenseAmount(currencySymbol), style: TextStyle(fontSize: 15)),
           const SizedBox(height: 4),
           TextField(
             controller: _amount,
-            decoration: const InputDecoration(hintText: '18,50'),
+            decoration: InputDecoration(hintText: context.l10n.expenseAmountExample),
           ),
           const SizedBox(height: 10),
           FilledButton.icon(
             onPressed: _bookExpense,
             icon: const Icon(Icons.receipt_long_outlined),
-            label: const Text('Ausgabe verbuchen'),
+            label: Text(context.l10n.bookExpense),
           ),
           const SizedBox(height: 14),
-          const Text('Letzte Ausgaben:', style: TextStyle(fontWeight: FontWeight.w600)),
+          Text(context.l10n.recentExpenses, style: TextStyle(fontWeight: FontWeight.w600)),
           for (final x in expenses)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
@@ -288,10 +297,7 @@ class _CashCardState extends ConsumerState<_CashCard> {
                 children: [
                   SizedBox(
                     width: 56,
-                    child: Text(
-                      '${x.createdAt.day.toString().padLeft(2, '0')}.${x.createdAt.month.toString().padLeft(2, '0')}.',
-                      style: const TextStyle(fontSize: 15),
-                    ),
+                    child: Text(formatShortDate(context, x.createdAt), style: const TextStyle(fontSize: 15)),
                   ),
                   Expanded(child: Text(x.purpose, style: const TextStyle(fontSize: 15))),
                   MoneyText(-x.amountCents, style: const TextStyle(fontSize: 15)),
@@ -308,16 +314,16 @@ class _SystemCard extends ConsumerWidget {
   const _SystemCard({required this.settings});
   final AppSettings settings;
 
-  static const _timeouts = {
-    0: 'Aus',
-    15: '15 Sekunden',
-    30: '30 Sekunden',
-    60: '1 Minute',
-    120: '2 Minuten',
-    300: '5 Minuten',
+  static const _timeouts = [0, 15, 30, 60, 120, 300];
+
+  static String _timeoutLabel(AppLocalizations l, int seconds) => switch (seconds) {
+    0 => l.timeoutOff,
+    < 60 => l.timeoutSeconds(seconds),
+    _ => l.timeoutMinutes(seconds ~/ 60),
   };
 
   Future<void> _export(BuildContext context, WidgetRef ref, DateTime month) async {
+    final l10n = context.l10n;
     final from = DateTime(month.year, month.month);
     final to = DateTime(month.year, month.month + 1);
     final summaries = await ref
@@ -326,39 +332,45 @@ class _SystemCard extends ConsumerWidget {
         .first;
     final entries = await ref.read(ledgerRepoProvider).entriesBetween(from, to);
     final expenses = await ref.read(expenseRepoProvider).between(from, to);
-    final csv = MonthlyCsvBuilder().build(
-      month: from,
-      members: summaries,
-      entries: entries,
-      expenses: expenses,
-      memberNames: {for (final s in summaries) s.member.id: s.member.fullName},
-    );
+    final csv =
+        MonthlyCsvBuilder(
+          labels: csvLabels(l10n),
+          describe: (e) => entryLabel(l10n, e),
+          decimalSeparator: decimalSeparator(),
+          fieldSeparator: decimalSeparator() == ',' ? ';' : ',',
+        ).build(
+          month: from,
+          members: summaries,
+          entries: entries,
+          expenses: expenses,
+          memberNames: {for (final s in summaries) s.member.id: s.member.fullName},
+        );
     final name = 'kaffeepott-${from.year}-${from.month.toString().padLeft(2, '0')}.csv';
     try {
       final path = await ref.read(exportServiceProvider).writeText(name, csv);
-      if (context.mounted) showMessage(context, 'Gespeichert: $path');
+      if (context.mounted) showMessage(context, context.l10n.savedTo(path));
     } catch (e) {
-      if (context.mounted) showMessage(context, 'Export fehlgeschlagen: $e');
+      if (context.mounted) showMessage(context, context.l10n.exportFailed('$e'));
     }
   }
 
   Future<void> _backup(BuildContext context, WidgetRef ref) async {
     final path = await ref.read(backupServiceProvider).backupNow();
-    if (context.mounted) showMessage(context, path == null ? 'Backup fehlgeschlagen' : 'Backup: $path');
+    if (context.mounted) showMessage(context, path == null ? context.l10n.backupFailed : context.l10n.backupDone(path));
   }
 
   Future<void> _changePin(BuildContext context, WidgetRef ref) async {
-    final first = await showPinEntry(context, title: 'Neue Admin-PIN');
+    final first = await showPinEntry(context, title: context.l10n.pinNew);
     if (first == null || !context.mounted) return;
-    final second = await showPinEntry(context, title: 'PIN wiederholen');
+    final second = await showPinEntry(context, title: context.l10n.pinRepeat);
     if (second == null || !context.mounted) return;
     if (first != second) {
-      showMessage(context, 'PINs stimmen nicht überein');
+      showMessage(context, context.l10n.pinMismatch);
       return;
     }
     await _saveSettings(ref, settings, adminPin: first);
     ref.read(adminUnlockedProvider.notifier).set(true);
-    if (context.mounted) showMessage(context, 'Admin-PIN gesetzt');
+    if (context.mounted) showMessage(context, context.l10n.pinSet);
   }
 
   Future<void> _editText(
@@ -375,8 +387,8 @@ class _SystemCard extends ConsumerWidget {
         title: Text(title),
         content: SizedBox(width: 360, child: TextField(controller: ctrl, autofocus: true)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
-          FilledButton(onPressed: () => Navigator.pop(context, ctrl.text.trim()), child: const Text('Speichern')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, ctrl.text.trim()), child: Text(context.l10n.save)),
         ],
       ),
     );
@@ -390,18 +402,18 @@ class _SystemCard extends ConsumerWidget {
     final thisMonth = DateTime(now.year, now.month);
     final lastMonth = DateTime(now.year, now.month - 1);
     final display = ref.watch(kioskDisplayProvider);
-    String monthLabel(DateTime m) => '${m.month.toString().padLeft(2, '0')}/${m.year}';
+    String monthLabel(DateTime m) => DateFormat.yM(Localizations.localeOf(context).toString()).format(m);
     const h = TextStyle(fontWeight: FontWeight.w700, fontSize: 16);
     const sub = TextStyle(color: KColors.muted, fontSize: 15);
 
     return SectionCard(
       icon: Icons.tune,
-      title: 'System & Export',
-      subtitle: 'Schwellenwerte, Berichte & Display',
+      title: context.l10n.systemCard,
+      subtitle: context.l10n.systemCardHint,
       child: ListView(
         children: [
-          const Text('Guthaben-Warnung', style: h),
-          const Text('Warnung bei Kontostand:', style: sub),
+          Text(context.l10n.balanceWarning, style: h),
+          Text(context.l10n.balanceWarningHint, style: sub),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -411,7 +423,7 @@ class _SystemCard extends ConsumerWidget {
               ),
               Expanded(
                 child: Text(
-                  '< ${formatCents(settings.warnThresholdCents)}',
+                  context.l10n.balanceWarningValue(formatCents(settings.warnThresholdCents)),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
@@ -422,36 +434,36 @@ class _SystemCard extends ConsumerWidget {
               ),
             ],
           ),
-          const Text('Kachel in Strichliste rot/warnend markieren', style: sub),
+          Text(context.l10n.balanceWarningTile, style: sub),
           const Divider(height: 28),
-          const Text('Daten-Export', style: h),
-          const Text('Monatsabrechnung als CSV (USB-Stick, sonst lokaler Ordner)', style: sub),
+          Text(context.l10n.dataExport, style: h),
+          Text(context.l10n.dataExportHint, style: sub),
           const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: () => _export(context, ref, thisMonth),
             icon: const Icon(Icons.download),
-            label: Text('CSV-Export ${monthLabel(thisMonth)}'),
+            label: Text(context.l10n.csvExport(monthLabel(thisMonth))),
           ),
           const SizedBox(height: 6),
           OutlinedButton(
             onPressed: () => _export(context, ref, lastMonth),
-            child: Text('Vormonat ${monthLabel(lastMonth)} exportieren'),
+            child: Text(context.l10n.csvExportPrevious(monthLabel(lastMonth))),
           ),
           const SizedBox(height: 6),
           OutlinedButton.icon(
             onPressed: () => _backup(context, ref),
             icon: const Icon(Icons.backup_outlined),
-            label: const Text('Datenbank-Backup jetzt'),
+            label: Text(context.l10n.backupNow),
           ),
           const Divider(height: 28),
-          const Text('Display-Optionen', style: h),
-          const Text('Anzeigegröße (passt sich automatisch an die Bildschirmgröße an):', style: sub),
+          Text(context.l10n.displayOptions, style: h),
+          Text(context.l10n.displaySize, style: sub),
           const SizedBox(height: 6),
           Row(
             children: [
               TonalIconButton(
                 icon: Icons.text_decrease,
-                tooltip: 'Kleiner',
+                tooltip: context.l10n.smaller,
                 onPressed: settings.uiScalePercent <= 70
                     ? null
                     : () => _saveSettings(ref, settings, uiScalePercent: settings.uiScalePercent - 10),
@@ -460,7 +472,9 @@ class _SystemCard extends ConsumerWidget {
                 child: InkWell(
                   onTap: () => _saveSettings(ref, settings, uiScalePercent: 100),
                   child: Text(
-                    settings.uiScalePercent == 100 ? 'Automatisch' : 'Automatisch × ${settings.uiScalePercent} %',
+                    settings.uiScalePercent == 100
+                        ? context.l10n.automatic
+                        : context.l10n.automaticTimes(settings.uiScalePercent),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
@@ -468,7 +482,7 @@ class _SystemCard extends ConsumerWidget {
               ),
               TonalIconButton(
                 icon: Icons.text_increase,
-                tooltip: 'Größer',
+                tooltip: context.l10n.larger,
                 onPressed: settings.uiScalePercent >= 200
                     ? null
                     : () => _saveSettings(ref, settings, uiScalePercent: settings.uiScalePercent + 10),
@@ -479,43 +493,55 @@ class _SystemCard extends ConsumerWidget {
           if (display.isSupported)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Bildschirm dauerhaft an lassen (Kiosk-Modus)'),
+              title: Text(context.l10n.keepScreenOn),
               value: settings.keepScreenOn,
               onChanged: (v) => _saveSettings(ref, settings, keepScreenOn: v),
             ),
-          const Text('Auto-Rückkehr zur Strichliste nach Inaktivität:', style: sub),
+          Text(context.l10n.autoReturn, style: sub),
           const SizedBox(height: 6),
           DropdownButtonFormField<int>(
-            initialValue: _timeouts.containsKey(settings.inactivityTimeoutSeconds)
+            initialValue: _timeouts.contains(settings.inactivityTimeoutSeconds)
                 ? settings.inactivityTimeoutSeconds
                 : 30,
-            items: [for (final e in _timeouts.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+            items: [for (final t in _timeouts) DropdownMenuItem(value: t, child: Text(_timeoutLabel(context.l10n, t)))],
             onChanged: (v) => _saveSettings(ref, settings, inactivityTimeoutSeconds: v),
           ),
+          const SizedBox(height: 12),
+          Text(context.l10n.language, style: sub),
+          const SizedBox(height: 6),
+          DropdownButtonFormField<String>(
+            initialValue: supportedLanguages.containsKey(settings.localeCode) ? settings.localeCode : '',
+            decoration: const InputDecoration(prefixIcon: Icon(Icons.translate)),
+            items: [
+              DropdownMenuItem(value: '', child: Text(context.l10n.languageSystem)),
+              for (final e in supportedLanguages.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
+            ],
+            onChanged: (v) => _saveSettings(ref, settings, localeCode: v),
+          ),
           const Divider(height: 28),
-          const Text('Zugang & Kiosk', style: h),
+          Text(context.l10n.accessKiosk, style: h),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.pin_outlined),
-            title: Text(settings.pinEnabled ? 'Admin-PIN ändern' : 'Admin-PIN festlegen'),
-            subtitle: const Text('Schützt Mitglieder & Einstellungen'),
+            title: Text(settings.pinEnabled ? context.l10n.pinChange : context.l10n.pinDefine),
+            subtitle: Text(context.l10n.pinProtects),
             onTap: () => _changePin(context, ref),
             trailing: settings.pinEnabled
                 ? TextButton(
                     onPressed: () => _saveSettings(ref, settings, clearPin: true),
-                    child: const Text('Entfernen'),
+                    child: Text(context.l10n.remove),
                   )
                 : null,
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.qr_code_2),
-            title: const Text('PayPal-Link für QR-Code'),
-            subtitle: Text(settings.paypalLink?.isNotEmpty == true ? settings.paypalLink! : 'nicht hinterlegt'),
+            title: Text(context.l10n.paypalLink),
+            subtitle: Text(settings.paypalLink?.isNotEmpty == true ? settings.paypalLink! : context.l10n.notSet),
             onTap: () => _editText(
               context,
               ref,
-              'PayPal-Link (z. B. https://paypal.me/name)',
+              context.l10n.paypalLinkDialog,
               settings.paypalLink,
               (v) => _saveSettings(ref, settings, paypalLink: v),
             ),
@@ -523,14 +549,14 @@ class _SystemCard extends ConsumerWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.place_outlined),
-            title: const Text('Standortname'),
-            subtitle: Text(settings.kioskName),
+            title: Text(context.l10n.locationName),
+            subtitle: Text(kioskNameOf(context.l10n, settings)),
             onTap: () => _editText(
               context,
               ref,
-              'Standortname',
+              context.l10n.locationName,
               settings.kioskName,
-              (v) => _saveSettings(ref, settings, kioskName: v.isEmpty ? 'Kaffeemaschine' : v),
+              (v) => _saveSettings(ref, settings, kioskName: v.trim()),
             ),
           ),
         ],
@@ -551,6 +577,7 @@ Future<void> _saveSettings(
   int? countedCashCents,
   String? kioskName,
   int? uiScalePercent,
+  String? localeCode,
 }) => ref
     .read(settingsRepoProvider)
     .save(
@@ -564,5 +591,6 @@ Future<void> _saveSettings(
         countedCashCents: countedCashCents,
         kioskName: kioskName,
         uiScalePercent: uiScalePercent,
+        localeCode: localeCode,
       ),
     );

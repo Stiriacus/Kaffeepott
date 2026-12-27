@@ -1,7 +1,9 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
 import '../theme.dart';
+import 'l10n.dart';
 
 // Phosphor Icons (MIT): Die Schriftdateien kommen aus dem Paket
 // `phosphor_flutter`. Dessen Dart-Klassen erweitern `IconData`, was in aktuellen
@@ -11,34 +13,34 @@ const _pkg = 'phosphor_flutter';
 
 /// Auswahl an Getränke-Icons. Die Schlüssel werden in der Datenbank
 /// gespeichert – bestehende Schlüssel nie umbenennen.
-const beverageIconChoices = <String, (IconData, String)>{
-  'coffee': (IconData(0xe1c2, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Kaffee'),
-  'espresso': (IconData(0xe1c2, fontFamily: 'PhosphorFill', fontPackage: _pkg), 'Espresso'),
-  'cappuccino': (IconData(0xe8e4, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Cappuccino'),
-  'bean': (IconData(0xe1c0, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Bohne'),
-  'latte': (IconData(0xedd0, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Latte / Glas'),
-  'tea': (IconData(0xe8e6, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Tee'),
-  'herbal': (IconData(0xe2da, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Kräutertee'),
-  'chocolate': (IconData(0xe8e4, fontFamily: 'PhosphorFill', fontPackage: _pkg), 'Kakao'),
-  'milk': (IconData(0xeabe, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Milch'),
-  'iced': (IconData(0xe5aa, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Eiskaffee'),
-  'hot': (IconData(0xe242, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Heiß'),
-  'water': (IconData(0xe210, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Wasser'),
-  'juice': (IconData(0xed36, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Saft'),
-  'soda': (IconData(0xe7b0, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Flasche'),
-  'beer': (IconData(0xeb62, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Bier'),
-  'wine': (IconData(0xe6b2, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Wein'),
-  'sparkling': (IconData(0xeaca, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Sekt'),
-  'other': (IconData(0xe31c, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Cocktail'),
-  'cookie': (IconData(0xe6ca, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Keks'),
-  'cake': (IconData(0xe780, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Kuchen'),
-  'bread': (IconData(0xe81c, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Brot'),
-  'icecream': (IconData(0xe804, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Eis'),
-  'popcorn': (IconData(0xeb4e, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Snack'),
-  'star': (IconData(0xe46a, fontFamily: 'PhosphorRegular', fontPackage: _pkg), 'Spezial'),
+const beverageIconChoices = <String, IconData>{
+  'coffee': IconData(0xe1c2, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'espresso': IconData(0xe1c2, fontFamily: 'PhosphorFill', fontPackage: _pkg),
+  'cappuccino': IconData(0xe8e4, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'bean': IconData(0xe1c0, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'latte': IconData(0xedd0, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'tea': IconData(0xe8e6, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'herbal': IconData(0xe2da, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'chocolate': IconData(0xe8e4, fontFamily: 'PhosphorFill', fontPackage: _pkg),
+  'milk': IconData(0xeabe, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'iced': IconData(0xe5aa, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'hot': IconData(0xe242, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'water': IconData(0xe210, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'juice': IconData(0xed36, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'soda': IconData(0xe7b0, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'beer': IconData(0xeb62, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'wine': IconData(0xe6b2, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'sparkling': IconData(0xeaca, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'other': IconData(0xe31c, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'cookie': IconData(0xe6ca, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'cake': IconData(0xe780, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'bread': IconData(0xe81c, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'icecream': IconData(0xe804, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'popcorn': IconData(0xeb4e, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
+  'star': IconData(0xe46a, fontFamily: 'PhosphorRegular', fontPackage: _pkg),
 };
 
-IconData beverageIcon(String key) => (beverageIconChoices[key] ?? beverageIconChoices['coffee']!).$1;
+IconData beverageIcon(String key) => beverageIconChoices[key] ?? beverageIconChoices['coffee']!;
 
 /// Icon-Schaltfläche mit leicht getönter Fläche, damit sie auf Touch-
 /// Bildschirmen klar als Button erkennbar ist (mind. 48 dp).
@@ -188,13 +190,18 @@ void showMessage(BuildContext context, String text) {
     ..showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 3), width: 480));
 }
 
-String formatDateTime(DateTime t, {DateTime? now}) {
+String formatDateTime(BuildContext context, DateTime t, {DateTime? now}) {
+  final l = context.l10n;
+  final locale = Localizations.localeOf(context).toString();
   now ??= DateTime.now();
-  String two(int v) => v.toString().padLeft(2, '0');
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(t.year, t.month, t.day);
-  final time = '${two(t.hour)}:${two(t.minute)} Uhr';
-  if (day == today) return 'Heute, $time';
-  if (day == today.subtract(const Duration(days: 1))) return 'Gestern, $time';
-  return '${two(t.day)}.${two(t.month)}., $time';
+  final time = l.timeSuffix(DateFormat.Hm(locale).format(t));
+  if (day == today) return l.dateToday(time);
+  if (day == today.subtract(const Duration(days: 1))) return l.dateYesterday(time);
+  return '${DateFormat.Md(locale).format(t)}, $time';
 }
+
+/// Kurzes Datum (z. B. „24.12.“ bzw. „12/24“).
+String formatShortDate(BuildContext context, DateTime t) =>
+    DateFormat.Md(Localizations.localeOf(context).toString()).format(t);
