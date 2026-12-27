@@ -641,6 +641,7 @@ class _CashLine extends StatelessWidget {
         Expanded(
           child: Text(label, style: TextStyle(fontSize: 15, color: muted ? KColors.muted : KColors.text)),
         ),
+        const SizedBox(width: 12),
         MoneyText(cents, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
       ],
     ),

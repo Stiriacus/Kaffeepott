@@ -1,0 +1,96 @@
+name: Release
+
+# Builds all platforms for a release tag and attaches the files to the
+# GitHub release. Runs when a release is published, or manually for an
+# existing release (Actions → Release → Run workflow).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, e.g. v1.4.0
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev ninja-build
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter build linux --release
+      - name: Package
+        run: |
+          D="kaffeepott-${TAG#v}-linux-x64"
+          mkdir "$D"
+          cp -r build/linux/x64/release/bundle "$D/"
+          if [ -d packaging/linux ]; then cp packaging/linux/* "$D/"; fi
+          cp LICENSE "$D/" 2>/dev/null || true
+          tar -czf kaffeepott-linux-x64.tar.gz "$D"
+      - run: gh release upload "$TAG" kaffeepott-linux-x64.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter build windows --release
+      - name: Package
+        shell: pwsh
+        run: |
+          $d = "kaffeepott-$($env:TAG.TrimStart('v'))-windows-x64"
+          Copy-Item build\windows\x64\runner\Release -Destination $d -Recurse
+          if (Test-Path LICENSE) { Copy-Item LICENSE $d }
+          Compress-Archive -Path $d -DestinationPath kaffeepott-windows-x64.zip
+      - shell: bash
+        run: gh release upload "$TAG" kaffeepott-windows-x64.zip --clobber --repo "$GITHUB_REPOSITORY"
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter build macos --release
+      - run: ditto -c -k --keepParent build/macos/Build/Products/Release/kaffeepott.app kaffeepott-macos.zip
+      - run: gh release upload "$TAG" kaffeepott-macos.zip --clobber --repo "$GITHUB_REPOSITORY"
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter build apk --release
+      - run: cp build/app/outputs/flutter-apk/app-release.apk kaffeepott-android.apk
+      - run: gh release upload "$TAG" kaffeepott-android.apk --clobber --repo "$GITHUB_REPOSITORY"

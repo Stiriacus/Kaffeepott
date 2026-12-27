@@ -11,4 +11,4 @@ PRODUCT_NAME = kaffeepott
 PRODUCT_BUNDLE_IDENTIFIER = de.kaffeepott.kaffeepott
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 de.kaffeepott. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 stiriacus and the Kaffeepott contributors. MIT License.

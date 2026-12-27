@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "de.kaffeepott" "\0"
-            VALUE "FileDescription", "kaffeepott" "\0"
+            VALUE "CompanyName", "Kaffeepott contributors" "\0"
+            VALUE "FileDescription", "Kaffeepott" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "kaffeepott" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 de.kaffeepott. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 stiriacus and the Kaffeepott contributors. MIT License." "\0"
             VALUE "OriginalFilename", "kaffeepott.exe" "\0"
-            VALUE "ProductName", "kaffeepott" "\0"
+            VALUE "ProductName", "Kaffeepott" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
