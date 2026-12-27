@@ -64,6 +64,23 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
   }
 
   Future<void> _remove() async {
+    final l = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.removeBeverageTitle(widget.existing!.name)),
+        content: Text(l.removeBeverageHint),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: KColors.negative),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.remove),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
     await ref.read(beverageRepoProvider).deactivate(widget.existing!.id);
     if (mounted) Navigator.of(context).pop();
   }
@@ -73,30 +90,32 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
     title: Text(widget.existing == null ? context.l10n.newBeverage : context.l10n.editBeverage),
     content: SizedBox(
       width: 460,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _name,
-            autofocus: true,
-            decoration: InputDecoration(labelText: context.l10n.colName),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _price,
-            decoration: InputDecoration(
-              labelText: context.l10n.beveragePrice,
-              suffixText: currencySymbol,
-              hintText: context.l10n.beveragePriceExample,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _name,
+              autofocus: true,
+              decoration: InputDecoration(labelText: context.l10n.colName),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(context.l10n.beverageIcon, style: TextStyle(fontSize: 15)),
-          const SizedBox(height: 6),
-          SizedBox(
-            height: 260,
-            child: GridView.count(
+            const SizedBox(height: 12),
+            TextField(
+              controller: _price,
+              decoration: InputDecoration(
+                labelText: context.l10n.beveragePrice,
+                suffixText: currencySymbol,
+                hintText: context.l10n.beveragePriceExample,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(context.l10n.beverageIcon, style: TextStyle(fontSize: 15)),
+            const SizedBox(height: 6),
+            // Alle Icons vollständig sichtbar – kein verstecktes Scrollen.
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               crossAxisCount: 6,
               mainAxisSpacing: 6,
               crossAxisSpacing: 6,
@@ -126,15 +145,15 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
                   ),
               ],
             ),
-          ),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.l10n.defaultBeverage),
-            value: _default,
-            onChanged: widget.isDefault ? null : (v) => setState(() => _default = v ?? false),
-          ),
-          if (_error != null) Text(_error!, style: const TextStyle(color: KColors.negative)),
-        ],
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l10n.defaultBeverage),
+              value: _default,
+              onChanged: widget.isDefault ? null : (v) => setState(() => _default = v ?? false),
+            ),
+            if (_error != null) Text(_error!, style: const TextStyle(color: KColors.negative)),
+          ],
+        ),
       ),
     ),
     actions: [

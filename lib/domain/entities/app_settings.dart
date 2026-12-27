@@ -5,7 +5,6 @@ class AppSettings {
     this.inactivityTimeoutSeconds = 30,
     this.adminPin,
     this.defaultBeverageId,
-    this.paypalLink,
     this.countedCashCents,
     this.undoSeconds = 5,
     this.kioskName = '',
@@ -23,9 +22,6 @@ class AppSettings {
   /// 4-stellige Admin-PIN; `null` = Admin-Bereich ungeschützt.
   final String? adminPin;
   final int? defaultBeverageId;
-
-  /// Link (z. B. paypal.me/…), der als QR-Code angezeigt wird.
-  final String? paypalLink;
 
   /// Zuletzt gezählter realer Bargeldbestand in Cent.
   final int? countedCashCents;
@@ -47,7 +43,6 @@ class AppSettings {
     String? adminPin,
     bool clearPin = false,
     int? defaultBeverageId,
-    String? paypalLink,
     int? countedCashCents,
     int? undoSeconds,
     String? kioskName,
@@ -59,7 +54,6 @@ class AppSettings {
     inactivityTimeoutSeconds: inactivityTimeoutSeconds ?? this.inactivityTimeoutSeconds,
     adminPin: clearPin ? null : (adminPin ?? this.adminPin),
     defaultBeverageId: defaultBeverageId ?? this.defaultBeverageId,
-    paypalLink: paypalLink ?? this.paypalLink,
     countedCashCents: countedCashCents ?? this.countedCashCents,
     undoSeconds: undoSeconds ?? this.undoSeconds,
     kioskName: kioskName ?? this.kioskName,

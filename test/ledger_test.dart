@@ -101,14 +101,53 @@ void main() {
     expect(await RemoveMember(members)(maxId), isTrue);
     expect((await members.findById(maxId))!.archived, isTrue);
     expect(await members.watchSummaries(now: DateTime.now()).first, isEmpty);
+    expect((await members.watchSummaries(now: DateTime.now(), archived: true).first).single.member.id, maxId);
+    await RestoreMember(members)(maxId);
+    expect((await members.watchSummaries(now: DateTime.now()).first).single.member.active, isTrue);
   });
 
-  test('Soll-Kasse ist Summe aller Guthaben', () async {
+  test('Ausgleichen und entfernen zahlt das Restguthaben bar aus', () async {
+    expect(await SettleAndRemoveMember(members, ledger)(maxId), isTrue);
+    expect(await ledger.balanceOf(maxId), 0);
+    final flow = await ledger.cashFlow();
+    // 10,00 Startguthaben rein, 10,00 ausgezahlt → nichts mehr in der Kasse.
+    expect(flow.depositsCents + flow.correctionsCents, 0);
+  });
+
+  test('Soll-Kasse = Bareinzahlungen + Korrekturen − Ausgaben', () async {
+    // Max: 10,00 Startguthaben. Lisa zahlt 20,00 ein, trinkt 2 Kaffee.
     final lisa = await CreateMember(members, ledger)(firstName: 'Lisa', lastName: 'Müller');
+    await DepositMoney(ledger)(memberId: lisa, amountCents: 2000);
     await book(memberId: lisa, beverageId: kaffeeId);
-    expect(await ledger.totalBalance(), 950);
-    const status = CashStatus(expectedCents: 950, countedCents: 1000);
-    expect(status.differenceCents, 50);
+    final storno = await book(memberId: lisa, beverageId: kaffeeId);
+    await ledger.reverse(storno);
+    await book(memberId: lisa, beverageId: kaffeeId);
+    // Max bekommt 3,00 bar ausgezahlt.
+    await CorrectBalance(ledger)(memberId: maxId, amountCents: -300);
+    // Archivierte zählen weiter mit.
+    await RemoveMember(members)(maxId);
+
+    final flow = await ledger.cashFlow();
+    expect(flow.depositsCents, 3000);
+    expect(flow.correctionsCents, -300);
+    expect(flow.memberBalancesCents, 700 + 1900);
+
+    final status = CashStatus(
+      depositsCents: flow.depositsCents,
+      correctionsCents: flow.correctionsCents,
+      expensesCents: 1890, // Kaffeebohnen 1 kg, bar bezahlt
+      memberBalancesCents: flow.memberBalancesCents,
+      countedCents: 800,
+    );
+    expect(status.expectedCents, 3000 - 300 - 1890); // 8,10
+    expect(status.surplusCents, 810 - 2600); // Getränke 1,00 − Bohnen 18,90
+    expect(status.differenceCents, -10);
+  });
+
+  test('Storno einer Einzahlung zählt als Einzahlung', () async {
+    final dep = await DepositMoney(ledger)(memberId: maxId, amountCents: 500);
+    await ledger.reverse(dep);
+    expect((await ledger.cashFlow()).depositsCents, 1000);
   });
 
   test('Einstellungen werden gespeichert', () async {
@@ -128,15 +167,21 @@ void main() {
     await expenses.insert(purpose: 'Kaffeebohnen; 1kg', amountCents: 1850, at: DateTime(2026, 3, 3));
     final summaries = await members.watchSummaries(now: DateTime(2026, 3, 20)).first;
     final l10n = lookupAppLocalizations(const Locale('de'));
-    final csv = MonthlyCsvBuilder(labels: csvLabels(l10n), describe: (e) => entryLabel(l10n, e)).build(
-      month: DateTime(2026, 3),
-      members: summaries,
-      entries: await ledger.entriesBetween(DateTime(2026, 3), DateTime(2026, 4)),
-      expenses: await expenses.between(DateTime(2026, 3), DateTime(2026, 4)),
-      memberNames: {maxId: 'Max Mustermann'},
-    );
+    final csv =
+        MonthlyCsvBuilder(
+          labels: csvLabels(l10n),
+          describe: (e) => entryLabel(l10n, e),
+          typeLabel: (t) => entryTypeLabel(l10n, t),
+        ).build(
+          month: DateTime(2026, 3),
+          members: summaries,
+          entries: await ledger.entriesBetween(DateTime(2026, 3), DateTime(2026, 4)),
+          expenses: await expenses.between(DateTime(2026, 3), DateTime(2026, 4)),
+          memberNames: {maxId: 'Max Mustermann'},
+        );
     expect(csv, contains('Max Mustermann;MM;ja;1;0,00;0,50;9,50'));
     expect(csv, contains('"Kaffeebohnen; 1kg";-18,50'));
+    expect(csv, contains(';Max Mustermann;Getränk;Kaffee;-0,50;nein'));
   });
 
   test('CSV-Export auf Englisch nutzt Komma und Punkt', () async {
@@ -147,6 +192,7 @@ void main() {
         MonthlyCsvBuilder(
           labels: csvLabels(l10n),
           describe: (e) => entryLabel(l10n, e),
+          typeLabel: (t) => entryTypeLabel(l10n, t),
           fieldSeparator: ',',
           decimalSeparator: '.',
         ).build(
@@ -158,5 +204,6 @@ void main() {
         );
     expect(csv, contains('Member,Initials,Active'));
     expect(csv, contains('Max Mustermann,MM,yes,1,0.00,0.50,9.50'));
+    expect(csv, contains(',Max Mustermann,Drink,Kaffee,-0.50,no'));
   });
 }

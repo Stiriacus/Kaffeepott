@@ -53,6 +53,10 @@ final createMemberProvider = Provider(
   (ref) => CreateMember(ref.watch(memberRepoProvider), ref.watch(ledgerRepoProvider)),
 );
 final removeMemberProvider = Provider((ref) => RemoveMember(ref.watch(memberRepoProvider)));
+final settleAndRemoveMemberProvider = Provider(
+  (ref) => SettleAndRemoveMember(ref.watch(memberRepoProvider), ref.watch(ledgerRepoProvider)),
+);
+final restoreMemberProvider = Provider((ref) => RestoreMember(ref.watch(memberRepoProvider)));
 
 // --- Daten-Streams --------------------------------------------------------
 
@@ -90,7 +94,16 @@ final beveragesProvider = StreamProvider<List<Beverage>>((ref) => ref.watch(beve
 
 final settingsProvider = StreamProvider<AppSettings>((ref) => ref.watch(settingsRepoProvider).watch());
 
-final totalBalanceProvider = StreamProvider<int>((ref) => ref.watch(ledgerRepoProvider).watchTotalBalance());
+final archivedSummariesProvider = StreamProvider<List<MemberSummary>>((ref) {
+  final today = ref.watch(todayProvider).value ?? DateTime.now();
+  return ref.watch(memberRepoProvider).watchSummaries(now: today, archived: true);
+});
+
+/// Bargeldbewegungen laut Journal (für die Soll-Kasse).
+final cashFlowProvider = StreamProvider<CashFlow>((ref) => ref.watch(ledgerRepoProvider).watchCashFlow());
+
+/// Summe aller bar bezahlten Ausgaben.
+final expensesTotalProvider = StreamProvider<int>((ref) => ref.watch(expenseRepoProvider).watchTotal());
 
 final recentEntriesProvider = StreamProvider.family<List<LedgerEntry>, int>(
   (ref, memberId) => ref.watch(ledgerRepoProvider).watchRecent(memberId, limit: 12),

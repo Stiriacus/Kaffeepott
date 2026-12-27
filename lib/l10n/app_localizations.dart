@@ -491,24 +491,6 @@ abstract class AppLocalizations {
   /// **'{name}: {amount} korrigiert'**
   String correctionDone(String name, String amount);
 
-  /// No description provided for @showPaypalQr.
-  ///
-  /// In de, this message translates to:
-  /// **'PayPal-QR anzeigen'**
-  String get showPaypalQr;
-
-  /// No description provided for @cashlessTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Bargeldlos einzahlen'**
-  String get cashlessTitle;
-
-  /// No description provided for @cashlessHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Nach Zahlungseingang bucht der Kassenwart die Einzahlung.'**
-  String get cashlessHint;
-
   /// No description provided for @membersTitle.
   ///
   /// In de, this message translates to:
@@ -604,12 +586,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{name} entfernen?'**
   String removeTitle(String name);
-
-  /// No description provided for @removeBalanceWarning.
-  ///
-  /// In de, this message translates to:
-  /// **'Achtung: Das Konto hat noch {amount}. Bitte vorher auszahlen bzw. ausgleichen.'**
-  String removeBalanceWarning(String amount);
 
   /// No description provided for @removeArchiveHint.
   ///
@@ -776,7 +752,7 @@ abstract class AppLocalizations {
   /// No description provided for @expectedCash.
   ///
   /// In de, this message translates to:
-  /// **'Soll-Kasse (Nutzerguthaben):'**
+  /// **'Soll-Kasse (Bargeld):'**
   String get expectedCash;
 
   /// No description provided for @realCash.
@@ -1036,24 +1012,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Schützt Mitglieder & Einstellungen'**
   String get pinProtects;
-
-  /// No description provided for @paypalLink.
-  ///
-  /// In de, this message translates to:
-  /// **'PayPal-Link für QR-Code'**
-  String get paypalLink;
-
-  /// No description provided for @paypalLinkDialog.
-  ///
-  /// In de, this message translates to:
-  /// **'PayPal-Link (z. B. https://paypal.me/name)'**
-  String get paypalLinkDialog;
-
-  /// No description provided for @notSet.
-  ///
-  /// In de, this message translates to:
-  /// **'nicht hinterlegt'**
-  String get notSet;
 
   /// No description provided for @locationName.
   ///
@@ -1372,6 +1330,168 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'nein'**
   String get csvNo;
+
+  /// No description provided for @cashDeposits.
+  ///
+  /// In de, this message translates to:
+  /// **'Einzahlungen & Startguthaben'**
+  String get cashDeposits;
+
+  /// No description provided for @cashCorrections.
+  ///
+  /// In de, this message translates to:
+  /// **'Korrekturen / Auszahlungen'**
+  String get cashCorrections;
+
+  /// No description provided for @cashExpenses.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgaben (bar bezahlt)'**
+  String get cashExpenses;
+
+  /// No description provided for @memberBalances.
+  ///
+  /// In de, this message translates to:
+  /// **'Guthaben der Mitglieder'**
+  String get memberBalances;
+
+  /// No description provided for @cashSurplus.
+  ///
+  /// In de, this message translates to:
+  /// **'Kassenüberschuss (Getränke − Einkäufe)'**
+  String get cashSurplus;
+
+  /// No description provided for @archive.
+  ///
+  /// In de, this message translates to:
+  /// **'Archiv'**
+  String get archive;
+
+  /// No description provided for @archiveCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Archiv  {count}'**
+  String archiveCount(int count);
+
+  /// No description provided for @archivedEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine archivierten Mitglieder'**
+  String get archivedEmpty;
+
+  /// No description provided for @archived.
+  ///
+  /// In de, this message translates to:
+  /// **'archiviert'**
+  String get archived;
+
+  /// No description provided for @restore.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurückholen'**
+  String get restore;
+
+  /// No description provided for @memberRestored.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} zurückgeholt'**
+  String memberRestored(String name);
+
+  /// No description provided for @removeSettlePositive.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat noch {amount} Guthaben. „Auszahlen und entfernen“ bucht die Barauszahlung aus der Kasse.'**
+  String removeSettlePositive(String name, String amount);
+
+  /// No description provided for @removeSettleNegative.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat {amount} Schulden. „Kassieren und entfernen“ bucht die Barzahlung in die Kasse.'**
+  String removeSettleNegative(String name, String amount);
+
+  /// No description provided for @settlePayout.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlen und entfernen'**
+  String get settlePayout;
+
+  /// No description provided for @settleCollect.
+  ///
+  /// In de, this message translates to:
+  /// **'Kassieren und entfernen'**
+  String get settleCollect;
+
+  /// No description provided for @archiveWithoutSettle.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Ausgleich archivieren'**
+  String get archiveWithoutSettle;
+
+  /// No description provided for @archiveWithoutSettleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Ausgleich bleibt der Betrag im Archiv stehen und zählt weiter zu den Guthaben.'**
+  String get archiveWithoutSettleHint;
+
+  /// No description provided for @removeDeleteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Buchungen wird das Mitglied endgültig gelöscht.'**
+  String get removeDeleteHint;
+
+  /// No description provided for @removeBeverageTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} entfernen?'**
+  String removeBeverageTitle(String name);
+
+  /// No description provided for @removeBeverageHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Getränk verschwindet aus der Strichliste. Bisherige Buchungen bleiben erhalten.'**
+  String get removeBeverageHint;
+
+  /// No description provided for @tallyNoBeverages.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Getränke – unter „Einstellungen“ anlegen.'**
+  String get tallyNoBeverages;
+
+  /// No description provided for @csvTypePurchase.
+  ///
+  /// In de, this message translates to:
+  /// **'Getränk'**
+  String get csvTypePurchase;
+
+  /// No description provided for @csvTypeDeposit.
+  ///
+  /// In de, this message translates to:
+  /// **'Einzahlung'**
+  String get csvTypeDeposit;
+
+  /// No description provided for @csvTypeCorrection.
+  ///
+  /// In de, this message translates to:
+  /// **'Korrektur'**
+  String get csvTypeCorrection;
+
+  /// No description provided for @csvTypeReversal.
+  ///
+  /// In de, this message translates to:
+  /// **'Storno'**
+  String get csvTypeReversal;
+
+  /// No description provided for @csvTypeOpening.
+  ///
+  /// In de, this message translates to:
+  /// **'Startguthaben'**
+  String get csvTypeOpening;
+
+  /// No description provided for @csvArchived.
+  ///
+  /// In de, this message translates to:
+  /// **'archiviert'**
+  String get csvArchived;
 }
 
 class _AppLocalizationsDelegate

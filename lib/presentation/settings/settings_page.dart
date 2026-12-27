@@ -23,7 +23,6 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
-    final beverageCount = ref.watch(beveragesProvider).value?.length ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -46,16 +45,14 @@ class SettingsPage extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
             child: isPortrait(context)
                 // Hochformat: Karten untereinander, Seite scrollt.
+                // Karten sind so hoch wie ihr Inhalt, nur die Seite scrollt.
                 ? ListView(
                     children: [
-                      SizedBox(
-                        height: 260.0 + 101 * beverageCount,
-                        child: _BeveragesCard(settings: settings),
-                      ),
+                      _BeveragesCard(settings: settings),
                       const SizedBox(height: 16),
-                      SizedBox(height: 640, child: _CashCard(settings: settings)),
+                      _CashCard(settings: settings),
                       const SizedBox(height: 16),
-                      SizedBox(height: 760, child: _SystemCard(settings: settings)),
+                      _SystemCard(settings: settings),
                     ],
                   )
                 : Row(
@@ -92,16 +89,22 @@ class _BeveragesCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final beverages = ref.watch(beveragesProvider).value ?? const <Beverage>[];
     final defaultId = settings.defaultBeverageId ?? (beverages.isEmpty ? null : beverages.first.id);
+    final portrait = isPortrait(context);
     return SectionCard(
+      expand: !portrait,
       icon: Icons.coffee_outlined,
       title: context.l10n.beveragesCard,
       subtitle: context.l10n.beveragesCardHint,
       child: Column(
+        mainAxisSize: portrait ? MainAxisSize.min : MainAxisSize.max,
         // Button immer volle Spaltenbreite – unabhängig von der Textlänge.
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
+          Flexible(
+            fit: portrait ? FlexFit.loose : FlexFit.tight,
             child: ListView.separated(
+              shrinkWrap: portrait,
+              physics: portrait ? const NeverScrollableScrollPhysics() : null,
               itemCount: beverages.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, i) {
@@ -223,19 +226,41 @@ class _CashCardState extends ConsumerState<_CashCard> {
 
   @override
   Widget build(BuildContext context) {
-    final expected = ref.watch(totalBalanceProvider).value ?? 0;
-    final status = CashStatus(expectedCents: expected, countedCents: widget.settings.countedCashCents);
+    final flow = ref.watch(cashFlowProvider).value;
+    final status = CashStatus(
+      depositsCents: flow?.depositsCents ?? 0,
+      correctionsCents: flow?.correctionsCents ?? 0,
+      expensesCents: ref.watch(expensesTotalProvider).value ?? 0,
+      memberBalancesCents: flow?.memberBalancesCents ?? 0,
+      countedCents: widget.settings.countedCashCents,
+    );
     final expenses = ref.watch(recentExpensesProvider).value ?? const <Expense>[];
     const big = TextStyle(fontSize: 26, fontWeight: FontWeight.w700);
+    final portrait = isPortrait(context);
     return SectionCard(
+      expand: !portrait,
       icon: Icons.point_of_sale_outlined,
       title: context.l10n.cashCard,
       subtitle: context.l10n.cashCardHint,
       child: ListView(
+        shrinkWrap: portrait,
+        physics: portrait ? const NeverScrollableScrollPhysics() : null,
         children: [
-          Text(context.l10n.expectedCash, style: TextStyle(color: KColors.muted)),
-          MoneyText(expected, style: big),
+          Text(context.l10n.expectedCash, style: const TextStyle(color: KColors.muted)),
+          MoneyText(status.expectedCents, style: big),
+          const SizedBox(height: 6),
+          // Herleitung der Soll-Kasse: was bar hinein- und hinausging.
+          ZebraTable(
+            rows: [
+              _CashLine(context.l10n.cashDeposits, status.depositsCents),
+              _CashLine(context.l10n.cashCorrections, status.correctionsCents),
+              _CashLine(context.l10n.cashExpenses, -status.expensesCents),
+            ],
+          ),
           const SizedBox(height: 8),
+          _CashLine(context.l10n.memberBalances, status.memberBalancesCents, muted: true),
+          _CashLine(context.l10n.cashSurplus, status.surplusCents, muted: true),
+          const SizedBox(height: 10),
           Text(context.l10n.realCash, style: TextStyle(color: KColors.muted)),
           Row(
             children: [
@@ -334,16 +359,23 @@ class _SystemCard extends ConsumerWidget {
     final l10n = context.l10n;
     final from = DateTime(month.year, month.month);
     final to = DateTime(month.year, month.month + 1);
-    final summaries = await ref
-        .read(memberRepoProvider)
-        .watchSummaries(now: to.subtract(const Duration(seconds: 1)))
-        .first;
+    final repo = ref.read(memberRepoProvider);
+    final at = to.subtract(const Duration(seconds: 1));
+    final current = await repo.watchSummaries(now: at).first;
+    final archived = await repo.watchSummaries(now: at, archived: true).first;
     final entries = await ref.read(ledgerRepoProvider).entriesBetween(from, to);
+    // Archivierte erscheinen, wenn sie im Monat gebucht haben oder noch
+    // ein Restguthaben bzw. Schulden haben.
+    final summaries = [
+      ...current,
+      ...archived.where((s) => s.balanceCents != 0 || entries.any((e) => e.memberId == s.member.id)),
+    ];
     final expenses = await ref.read(expenseRepoProvider).between(from, to);
     final csv =
         MonthlyCsvBuilder(
           labels: csvLabels(l10n),
           describe: (e) => entryLabel(l10n, e),
+          typeLabel: (t) => entryTypeLabel(l10n, t),
           decimalSeparator: decimalSeparator(),
           fieldSeparator: decimalSeparator() == ',' ? ';' : ',',
         ).build(
@@ -351,7 +383,9 @@ class _SystemCard extends ConsumerWidget {
           members: summaries,
           entries: entries,
           expenses: expenses,
-          memberNames: {for (final s in summaries) s.member.id: s.member.fullName},
+          memberNames: {
+            for (final s in [...current, ...archived]) s.member.id: s.member.fullName,
+          },
         );
     final name = 'kaffeepott-${from.year}-${from.month.toString().padLeft(2, '0')}.csv';
     try {
@@ -414,11 +448,15 @@ class _SystemCard extends ConsumerWidget {
     const h = TextStyle(fontWeight: FontWeight.w700, fontSize: 16);
     const sub = TextStyle(color: KColors.muted, fontSize: 15);
 
+    final portrait = isPortrait(context);
     return SectionCard(
+      expand: !portrait,
       icon: Icons.tune,
       title: context.l10n.systemCard,
       subtitle: context.l10n.systemCardHint,
       child: ListView(
+        shrinkWrap: portrait,
+        physics: portrait ? const NeverScrollableScrollPhysics() : null,
         children: [
           Text(context.l10n.balanceWarning, style: h),
           Text(context.l10n.balanceWarningHint, style: sub),
@@ -543,19 +581,6 @@ class _SystemCard extends ConsumerWidget {
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.qr_code_2),
-            title: Text(context.l10n.paypalLink),
-            subtitle: Text(settings.paypalLink?.isNotEmpty == true ? settings.paypalLink! : context.l10n.notSet),
-            onTap: () => _editText(
-              context,
-              ref,
-              context.l10n.paypalLinkDialog,
-              settings.paypalLink,
-              (v) => _saveSettings(ref, settings, paypalLink: v),
-            ),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.place_outlined),
             title: Text(context.l10n.locationName),
             subtitle: Text(kioskNameOf(context.l10n, settings)),
@@ -581,7 +606,6 @@ Future<void> _saveSettings(
   int? inactivityTimeoutSeconds,
   String? adminPin,
   bool clearPin = false,
-  String? paypalLink,
   int? countedCashCents,
   String? kioskName,
   int? uiScalePercent,
@@ -595,10 +619,30 @@ Future<void> _saveSettings(
         inactivityTimeoutSeconds: inactivityTimeoutSeconds,
         adminPin: adminPin,
         clearPin: clearPin,
-        paypalLink: paypalLink,
         countedCashCents: countedCashCents,
         kioskName: kioskName,
         uiScalePercent: uiScalePercent,
         localeCode: localeCode,
       ),
     );
+
+/// Zeile „Bezeichnung … Betrag“ in der Kassen-Herleitung.
+class _CashLine extends StatelessWidget {
+  const _CashLine(this.label, this.cents, {this.muted = false});
+  final String label;
+  final int cents;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: muted ? const EdgeInsets.symmetric(vertical: 2) : EdgeInsets.zero,
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(label, style: TextStyle(fontSize: 15, color: muted ? KColors.muted : KColors.text)),
+        ),
+        MoneyText(cents, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+      ],
+    ),
+  );
+}

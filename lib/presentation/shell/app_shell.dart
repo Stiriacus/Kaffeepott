@@ -3,6 +3,7 @@ import 'dart:async';
 import '../common/l10n.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../balance/balance_page.dart';
@@ -27,15 +28,23 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   static const _protected = {AppSection.members, AppSection.settings};
 
+  /// Jede Taste zählt als Aktivität (z. B. Tippen in einem Dialog).
+  bool _onKey(KeyEvent event) {
+    _resetIdle();
+    return false; // Ereignis nicht verbrauchen
+  }
+
   @override
   void initState() {
     super.initState();
+    HardwareKeyboard.instance.addHandler(_onKey);
     // Sicherung beim Start.
     WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(backupServiceProvider).backupNow());
   }
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
     _idle?.cancel();
     super.dispose();
   }
@@ -92,7 +101,11 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     return Listener(
       behavior: HitTestBehavior.translucent,
+      // Antippen, Ziehen und Mausrad zählen als Aktivität.
       onPointerDown: (_) => _resetIdle(),
+      onPointerMove: (_) => _resetIdle(),
+      onPointerSignal: (_) => _resetIdle(),
+      onPointerPanZoomUpdate: (_) => _resetIdle(),
       child: Scaffold(
         body: SafeArea(
           child: portrait

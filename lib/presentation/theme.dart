@@ -85,12 +85,15 @@ abstract final class KShadow {
   static const stickyBar = [BoxShadow(color: Color(0x142D1E14), offset: Offset(0, 4), blurRadius: 8)];
 }
 
-/// Rahmen + Schatten für Kacheln und Panels.
-BoxDecoration panelDecoration({Color color = KColors.surface, List<BoxShadow> shadow = KShadow.card}) => BoxDecoration(
-  color: color,
+/// Fläche + Schatten für Kacheln und Panels (Rahmen siehe [panelBorder]).
+BoxDecoration panelDecoration({Color color = KColors.surface, List<BoxShadow> shadow = KShadow.card}) =>
+    BoxDecoration(color: color, borderRadius: KRadius.containerBorder, boxShadow: shadow);
+
+/// Rahmen als Vordergrund: liegt über dem Inhalt, damit Zebra-Streifen und
+/// Auswahlflächen nicht über die Kante ragen.
+final panelBorder = BoxDecoration(
   borderRadius: KRadius.containerBorder,
   border: Border.all(color: KColors.hairline),
-  boxShadow: shadow,
 );
 
 /// Obere Innenkante (inset 0 1px 0 rgba(255,255,255,.18)) für gefüllte
@@ -128,6 +131,13 @@ ThemeData buildTheme() {
     onSurface: KColors.text,
     onSurfaceVariant: KColors.muted,
     surfaceContainerHighest: KColors.surfaceAlt,
+    // Menüs, Dropdowns & Co. nutzen diese Töne – sonst leitet der Seed Rosa ab.
+    surfaceContainerLowest: Colors.white,
+    surfaceContainerLow: KColors.surface,
+    surfaceContainer: KColors.surface,
+    surfaceContainerHigh: KColors.surface,
+    surfaceDim: KColors.surfaceAlt,
+    surfaceBright: KColors.surface,
     outline: KColors.border,
     outlineVariant: KColors.border,
     surfaceTint: Colors.transparent,
@@ -184,19 +194,20 @@ ThemeData buildTheme() {
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: KColors.copper,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: KColors.disabledBg,
-        disabledForegroundColor: KColors.disabledFg,
-        minimumSize: const Size(KTouch.min, KTouch.primary),
-        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-        shape: shape,
-        shadowColor: const Color(0x592D1E14),
-      ).copyWith(
-        backgroundBuilder: _primaryBackground,
-        elevation: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? 0 : 1),
-      ),
+      style:
+          FilledButton.styleFrom(
+            backgroundColor: KColors.copper,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: KColors.disabledBg,
+            disabledForegroundColor: KColors.disabledFg,
+            minimumSize: const Size(KTouch.min, KTouch.primary),
+            textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            shape: shape,
+            shadowColor: const Color(0x592D1E14),
+          ).copyWith(
+            backgroundBuilder: _primaryBackground,
+            elevation: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? 0 : 1),
+          ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(

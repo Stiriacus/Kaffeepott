@@ -119,14 +119,13 @@ class Panel extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context) => Container(
     decoration: panelDecoration(color: color),
-    child: ClipRRect(
-      borderRadius: KRadius.containerBorder,
-      child: Material(
-        type: MaterialType.transparency,
-        child: Padding(padding: padding, child: child),
-      ),
+    foregroundDecoration: panelBorder,
+    clipBehavior: Clip.antiAlias,
+    child: Material(
+      type: MaterialType.transparency,
+      child: Padding(padding: padding, child: child),
     ),
   );
 }
@@ -164,7 +163,9 @@ class ZebraTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
+    decoration: BoxDecoration(borderRadius: KRadius.controlBorder),
+    // Rahmen im Vordergrund, damit die Zebra-Streifen nicht überstehen.
+    foregroundDecoration: BoxDecoration(
       border: Border.all(color: KColors.rowDivider),
       borderRadius: KRadius.controlBorder,
     ),
@@ -229,8 +230,19 @@ class PageHeader extends StatelessWidget {
 }
 
 class SectionCard extends StatelessWidget {
-  const SectionCard({super.key, required this.icon, required this.title, this.subtitle, required this.child});
+  const SectionCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.child,
+    this.expand = true,
+  });
   final IconData icon;
+
+  /// `true`: füllt die verfügbare Höhe, der Inhalt scrollt selbst.
+  /// `false`: so hoch wie der Inhalt (z. B. in einer scrollenden Seite).
+  final bool expand;
   final String title;
   final String? subtitle;
   final Widget child;
@@ -240,6 +252,7 @@ class SectionCard extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
@@ -261,7 +274,7 @@ class SectionCard extends StatelessWidget {
               child: Text(subtitle!, style: const TextStyle(color: KColors.muted, fontSize: 15)),
             ),
           const Divider(height: 24),
-          Expanded(child: child),
+          if (expand) Expanded(child: child) else child,
         ],
       ),
     ),

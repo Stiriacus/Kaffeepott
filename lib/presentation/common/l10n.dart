@@ -35,6 +35,14 @@ String entryLabel(AppLocalizations l, LedgerEntry e) {
   };
 }
 
+String entryTypeLabel(AppLocalizations l, EntryType t) => switch (t) {
+  EntryType.purchase => l.csvTypePurchase,
+  EntryType.deposit => l.csvTypeDeposit,
+  EntryType.correction => l.csvTypeCorrection,
+  EntryType.reversal => l.csvTypeReversal,
+  EntryType.opening => l.csvTypeOpening,
+};
+
 String bookingErrorText(AppLocalizations l, BookingException e) => switch (e.error) {
   BookingError.memberNotFound => l.errMemberNotFound,
   BookingError.memberInactive => l.errMemberInactive(e.subject ?? ''),
@@ -67,6 +75,7 @@ CsvLabels csvLabels(AppLocalizations l) => CsvLabels(
   purpose: l.csvPurpose,
   yes: l.csvYes,
   no: l.csvNo,
+  archived: l.csvArchived,
 );
 
 String iconLabel(AppLocalizations l, String key) => switch (key) {

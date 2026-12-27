@@ -9,8 +9,9 @@ import '../entities/ledger_entry.dart';
 import '../entities/member.dart';
 
 abstract interface class MemberRepository {
-  /// Alle nicht archivierten Mitglieder inkl. Kennzahlen, alphabetisch.
-  Stream<List<MemberSummary>> watchSummaries({required DateTime now});
+  /// Mitglieder inkl. Kennzahlen, alphabetisch: standardmäßig die aktiven
+  /// und inaktiven, mit [archived] nur die archivierten.
+  Stream<List<MemberSummary>> watchSummaries({required DateTime now, bool archived = false});
   Future<Member?> findById(int id);
   Future<int> insert({
     required String firstName,
@@ -23,6 +24,9 @@ abstract interface class MemberRepository {
   Future<bool> hasEntries(int memberId);
   Future<void> delete(int memberId);
   Future<void> archive(int memberId);
+
+  /// Holt ein archiviertes Mitglied zurück (aktiv).
+  Future<void> restore(int memberId);
 }
 
 abstract interface class BeverageRepository {
@@ -51,8 +55,10 @@ abstract interface class LedgerRepository {
   /// Gibt `null` zurück, wenn die Buchung bereits storniert war.
   Future<LedgerEntry?> reverse(LedgerEntry original, {DateTime? at});
   Future<int> balanceOf(int memberId);
-  Future<int> totalBalance();
-  Stream<int> watchTotalBalance();
+
+  /// Bargeldbewegungen aus dem Journal (siehe [CashFlow]).
+  Future<CashFlow> cashFlow();
+  Stream<CashFlow> watchCashFlow();
 
   /// Letzte, noch nicht stornierte Getränkebuchung eines Mitglieds.
   Future<LedgerEntry?> lastOpenPurchase(int memberId);
@@ -64,6 +70,24 @@ abstract interface class ExpenseRepository {
   Future<Expense> insert({required String purpose, required int amountCents, DateTime? at});
   Stream<List<Expense>> watchRecent({int limit = 10});
   Future<List<Expense>> between(DateTime from, DateTime to);
+
+  /// Summe aller Ausgaben (bar aus der Kasse bezahlt).
+  Stream<int> watchTotal();
+}
+
+/// Was laut Journal in die Kasse geflossen ist.
+class CashFlow {
+  const CashFlow({required this.depositsCents, required this.correctionsCents, required this.memberBalancesCents});
+
+  /// Bareinzahlungen inkl. Startguthaben (abzüglich etwaiger Stornos davon).
+  final int depositsCents;
+
+  /// Korrekturen: Gutschrift = Bareinzahlung, Abzug = Barauszahlung.
+  final int correctionsCents;
+
+  /// Summe der Guthaben aller Mitglieder, auch archivierter
+  /// (Verbindlichkeit der Kasse gegenüber den Mitgliedern).
+  final int memberBalancesCents;
 }
 
 abstract interface class SettingsRepository {

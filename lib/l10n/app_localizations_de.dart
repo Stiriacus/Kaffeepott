@@ -243,16 +243,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get showPaypalQr => 'PayPal-QR anzeigen';
-
-  @override
-  String get cashlessTitle => 'Bargeldlos einzahlen';
-
-  @override
-  String get cashlessHint =>
-      'Nach Zahlungseingang bucht der Kassenwart die Einzahlung.';
-
-  @override
   String get membersTitle => 'Mitgliederliste & Statistik';
 
   @override
@@ -300,11 +290,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String removeTitle(String name) {
     return '$name entfernen?';
-  }
-
-  @override
-  String removeBalanceWarning(String amount) {
-    return 'Achtung: Das Konto hat noch $amount. Bitte vorher auszahlen bzw. ausgleichen.';
   }
 
   @override
@@ -400,7 +385,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cashExample => 'z. B. 248,00';
 
   @override
-  String get expectedCash => 'Soll-Kasse (Nutzerguthaben):';
+  String get expectedCash => 'Soll-Kasse (Bargeld):';
 
   @override
   String get realCash => 'Realer Bargeldbestand:';
@@ -563,15 +548,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pinProtects => 'Schützt Mitglieder & Einstellungen';
 
   @override
-  String get paypalLink => 'PayPal-Link für QR-Code';
-
-  @override
-  String get paypalLinkDialog => 'PayPal-Link (z. B. https://paypal.me/name)';
-
-  @override
-  String get notSet => 'nicht hinterlegt';
-
-  @override
   String get locationName => 'Standortname';
 
   @override
@@ -730,4 +706,99 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get csvNo => 'nein';
+
+  @override
+  String get cashDeposits => 'Einzahlungen & Startguthaben';
+
+  @override
+  String get cashCorrections => 'Korrekturen / Auszahlungen';
+
+  @override
+  String get cashExpenses => 'Ausgaben (bar bezahlt)';
+
+  @override
+  String get memberBalances => 'Guthaben der Mitglieder';
+
+  @override
+  String get cashSurplus => 'Kassenüberschuss (Getränke − Einkäufe)';
+
+  @override
+  String get archive => 'Archiv';
+
+  @override
+  String archiveCount(int count) {
+    return 'Archiv  $count';
+  }
+
+  @override
+  String get archivedEmpty => 'Keine archivierten Mitglieder';
+
+  @override
+  String get archived => 'archiviert';
+
+  @override
+  String get restore => 'Zurückholen';
+
+  @override
+  String memberRestored(String name) {
+    return '$name zurückgeholt';
+  }
+
+  @override
+  String removeSettlePositive(String name, String amount) {
+    return '$name hat noch $amount Guthaben. „Auszahlen und entfernen“ bucht die Barauszahlung aus der Kasse.';
+  }
+
+  @override
+  String removeSettleNegative(String name, String amount) {
+    return '$name hat $amount Schulden. „Kassieren und entfernen“ bucht die Barzahlung in die Kasse.';
+  }
+
+  @override
+  String get settlePayout => 'Auszahlen und entfernen';
+
+  @override
+  String get settleCollect => 'Kassieren und entfernen';
+
+  @override
+  String get archiveWithoutSettle => 'Ohne Ausgleich archivieren';
+
+  @override
+  String get archiveWithoutSettleHint =>
+      'Ohne Ausgleich bleibt der Betrag im Archiv stehen und zählt weiter zu den Guthaben.';
+
+  @override
+  String get removeDeleteHint =>
+      'Ohne Buchungen wird das Mitglied endgültig gelöscht.';
+
+  @override
+  String removeBeverageTitle(String name) {
+    return '$name entfernen?';
+  }
+
+  @override
+  String get removeBeverageHint =>
+      'Das Getränk verschwindet aus der Strichliste. Bisherige Buchungen bleiben erhalten.';
+
+  @override
+  String get tallyNoBeverages =>
+      'Noch keine Getränke – unter „Einstellungen“ anlegen.';
+
+  @override
+  String get csvTypePurchase => 'Getränk';
+
+  @override
+  String get csvTypeDeposit => 'Einzahlung';
+
+  @override
+  String get csvTypeCorrection => 'Korrektur';
+
+  @override
+  String get csvTypeReversal => 'Storno';
+
+  @override
+  String get csvTypeOpening => 'Startguthaben';
+
+  @override
+  String get csvArchived => 'archiviert';
 }

@@ -149,3 +149,27 @@ class RemoveMember {
     return false;
   }
 }
+
+/// Gleicht das Konto bar aus (Guthaben auszahlen bzw. Schulden kassieren)
+/// und entfernt das Mitglied danach. Liefert `true`, wenn archiviert wurde.
+class SettleAndRemoveMember {
+  SettleAndRemoveMember(this._members, this._ledger);
+  final MemberRepository _members;
+  final LedgerRepository _ledger;
+
+  Future<bool> call(int memberId, {DateTime? at}) async {
+    final balance = await _ledger.balanceOf(memberId);
+    if (balance != 0) {
+      await _ledger.append(memberId: memberId, amountCents: -balance, type: EntryType.correction, at: at);
+    }
+    return RemoveMember(_members)(memberId);
+  }
+}
+
+/// Holt ein archiviertes Mitglied zurück.
+class RestoreMember {
+  RestoreMember(this._members);
+  final MemberRepository _members;
+
+  Future<void> call(int memberId) => _members.restore(memberId);
+}

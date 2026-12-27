@@ -46,7 +46,7 @@ class DriftMemberRepository implements MemberRepository {
   final KaffeepottDatabase _db;
 
   @override
-  Stream<List<MemberSummary>> watchSummaries({required DateTime now}) {
+  Stream<List<MemberSummary>> watchSummaries({required DateTime now, bool archived = false}) {
     const purchase = "l.type = 'purchase' AND l.reversed = 0";
     final query = _db.customSelect(
       'SELECT m.*, '
@@ -54,9 +54,13 @@ class DriftMemberRepository implements MemberRepository {
       '  (SELECT COUNT(*) FROM ledger_entries l WHERE l.member_id = m.id AND $purchase AND l.created_at >= ?1) AS today, '
       '  (SELECT COUNT(*) FROM ledger_entries l WHERE l.member_id = m.id AND $purchase AND l.created_at >= ?2) AS month, '
       '  (SELECT COUNT(*) FROM ledger_entries l WHERE l.member_id = m.id AND $purchase) AS total '
-      'FROM members m WHERE m.archived = 0 '
+      'FROM members m WHERE m.archived = ?3 '
       'ORDER BY m.first_name COLLATE NOCASE, m.last_name COLLATE NOCASE',
-      variables: [Variable.withDateTime(_startOfDay(now)), Variable.withDateTime(_startOfMonth(now))],
+      variables: [
+        Variable.withDateTime(_startOfDay(now)),
+        Variable.withDateTime(_startOfMonth(now)),
+        Variable.withBool(archived),
+      ],
       readsFrom: {_db.members, _db.ledgerEntries},
     );
     return query.watch().map(
@@ -126,6 +130,11 @@ class DriftMemberRepository implements MemberRepository {
   Future<void> archive(int memberId) => (_db.update(
     _db.members,
   )..where((m) => m.id.equals(memberId))).write(const MembersCompanion(archived: Value(true), active: Value(false)));
+
+  @override
+  Future<void> restore(int memberId) => (_db.update(
+    _db.members,
+  )..where((m) => m.id.equals(memberId))).write(const MembersCompanion(archived: Value(false), active: Value(true)));
 }
 
 class DriftBeverageRepository implements BeverageRepository {
@@ -246,19 +255,36 @@ class DriftLedgerRepository implements LedgerRepository {
   Future<int> balanceOf(int memberId) => _sum(memberId).getSingle();
 
   @override
-  Future<int> totalBalance() => _totalQuery().getSingle();
+  Future<CashFlow> cashFlow() => _cashFlowQuery().getSingle();
 
   @override
-  Stream<int> watchTotalBalance() => _totalQuery().watchSingle();
+  Stream<CashFlow> watchCashFlow() => _cashFlowQuery().watchSingle();
 
-  /// Soll-Kasse: Guthaben aller nicht archivierten Mitglieder.
-  Selectable<int> _totalQuery() => _db
-      .customSelect(
-        'SELECT COALESCE(SUM(l.amount_cents), 0) AS total FROM ledger_entries l '
-        'JOIN members m ON m.id = l.member_id WHERE m.archived = 0',
-        readsFrom: {_db.ledgerEntries, _db.members},
-      )
-      .map((r) => r.read<int>('total'));
+  /// Bargeld-Sicht auf das Journal. Getränkebuchungen bewegen kein Bargeld,
+  /// Einzahlungen, Startguthaben und Korrekturen schon. Stornos zählen zur
+  /// Art der stornierten Buchung. Archivierte Mitglieder zählen mit.
+  Selectable<CashFlow> _cashFlowQuery() {
+    // Art einer Buchung; bei Stornos die Art des Originals.
+    const kind =
+        "CASE WHEN l.type = 'reversal' THEN (SELECT o.type FROM ledger_entries o WHERE o.id = l.reverses_entry_id) "
+        'ELSE l.type END';
+    return _db
+        .customSelect(
+          'SELECT '
+          "  COALESCE(SUM(CASE WHEN $kind IN ('deposit', 'opening') THEN l.amount_cents END), 0) AS deposits, "
+          "  COALESCE(SUM(CASE WHEN $kind = 'correction' THEN l.amount_cents END), 0) AS corrections, "
+          '  COALESCE(SUM(l.amount_cents), 0) AS balances '
+          'FROM ledger_entries l',
+          readsFrom: {_db.ledgerEntries},
+        )
+        .map(
+          (r) => CashFlow(
+            depositsCents: r.read<int>('deposits'),
+            correctionsCents: r.read<int>('corrections'),
+            memberBalancesCents: r.read<int>('balances'),
+          ),
+        );
+  }
 
   @override
   Future<LedgerEntry?> lastOpenPurchase(int memberId) async {
@@ -316,6 +342,12 @@ class DriftExpenseRepository implements ExpenseRepository {
           .map((r) => r.map(_expense).toList());
 
   @override
+  Stream<int> watchTotal() {
+    final sum = _db.expenses.amountCents.sum();
+    return (_db.selectOnly(_db.expenses)..addColumns([sum])).map((r) => r.read(sum) ?? 0).watchSingle();
+  }
+
+  @override
   Future<List<Expense>> between(DateTime from, DateTime to) async =>
       (await (_db.select(_db.expenses)
                 ..where((e) => e.createdAt.isBiggerOrEqualValue(from) & e.createdAt.isSmallerThanValue(to))
@@ -338,7 +370,6 @@ class DriftSettingsRepository implements SettingsRepository {
       inactivityTimeoutSeconds: i('inactivityTimeoutSeconds') ?? d.inactivityTimeoutSeconds,
       adminPin: m['adminPin'],
       defaultBeverageId: i('defaultBeverageId'),
-      paypalLink: m['paypalLink'],
       countedCashCents: i('countedCashCents'),
       undoSeconds: i('undoSeconds') ?? d.undoSeconds,
       kioskName: m['kioskName'] ?? d.kioskName,
@@ -353,7 +384,6 @@ class DriftSettingsRepository implements SettingsRepository {
     'inactivityTimeoutSeconds': '${s.inactivityTimeoutSeconds}',
     'adminPin': s.adminPin,
     'defaultBeverageId': s.defaultBeverageId?.toString(),
-    'paypalLink': s.paypalLink,
     'countedCashCents': s.countedCashCents?.toString(),
     'undoSeconds': '${s.undoSeconds}',
     'kioskName': s.kioskName,

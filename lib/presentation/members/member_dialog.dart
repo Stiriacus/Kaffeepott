@@ -115,6 +115,8 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
               ),
               const SizedBox(height: 12),
               Row(
+                // Beschriftungen bündig oben, auch wenn rechts ein Hinweis steht.
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: field(

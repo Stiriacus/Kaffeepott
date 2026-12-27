@@ -2,12 +2,35 @@ import '../entities/expense.dart';
 import '../entities/ledger_entry.dart';
 import '../entities/member.dart';
 
-/// Kassenabgleich: Soll-Kasse (Summe der Nutzerguthaben) vs. gezählter
-/// Bargeldbestand.
+/// Kassenabgleich. Soll-Kasse = was bar hineingeflossen ist (Einzahlungen,
+/// Startguthaben, Korrekturen) minus bar bezahlte Ausgaben. Getränke-
+/// buchungen bewegen kein Bargeld – sie verschieben nur Geld vom Guthaben
+/// der Mitglieder zum Kassenüberschuss.
 class CashStatus {
-  const CashStatus({required this.expectedCents, this.countedCents});
-  final int expectedCents;
+  const CashStatus({
+    required this.depositsCents,
+    required this.correctionsCents,
+    required this.expensesCents,
+    required this.memberBalancesCents,
+    this.countedCents,
+  });
+
+  final int depositsCents;
+  final int correctionsCents;
+
+  /// Summe der Ausgaben (positiv).
+  final int expensesCents;
+
+  /// Guthaben aller Mitglieder – gehört den Mitgliedern, nicht der Kasse.
+  final int memberBalancesCents;
   final int? countedCents;
+
+  /// Soll-Bargeldbestand.
+  int get expectedCents => depositsCents + correctionsCents - expensesCents;
+
+  /// Kassenüberschuss: Bargeld, das nicht als Guthaben verbucht ist
+  /// (= verkaufte Getränke minus Einkäufe). Negativ = Kasse im Minus.
+  int get surplusCents => expectedCents - memberBalancesCents;
 
   /// Positiv = Überschuss, negativ = Fehlbetrag.
   int? get differenceCents => countedCents == null ? null : countedCents! - expectedCents;
@@ -34,10 +57,11 @@ class CsvLabels {
     required this.purpose,
     required this.yes,
     required this.no,
+    required this.archived,
   });
 
   final String title, member, initials, active, drinksMonth, depositsMonth, spentMonth, balance;
-  final String bookings, time, type, description, amount, reversed, expenses, purpose, yes, no;
+  final String bookings, time, type, description, amount, reversed, expenses, purpose, yes, no, archived;
 }
 
 /// Erzeugt die CSV-Monatsabrechnung. Feld- und Dezimaltrennzeichen richten
@@ -46,6 +70,7 @@ class MonthlyCsvBuilder {
   MonthlyCsvBuilder({
     required this.labels,
     required this.describe,
+    required this.typeLabel,
     this.fieldSeparator = ';',
     this.decimalSeparator = ',',
   });
@@ -54,6 +79,9 @@ class MonthlyCsvBuilder {
 
   /// Liefert die lesbare Beschreibung einer Buchung (lokalisiert).
   final String Function(LedgerEntry entry) describe;
+
+  /// Lesbarer Name einer Buchungsart (lokalisiert).
+  final String Function(EntryType type) typeLabel;
   final String fieldSeparator;
   final String decimalSeparator;
 
@@ -83,7 +111,11 @@ class MonthlyCsvBuilder {
         [
           _esc(s.member.fullName),
           _esc(s.member.initials),
-          s.member.active ? l.yes : l.no,
+          s.member.archived
+              ? l.archived
+              : s.member.active
+              ? l.yes
+              : l.no,
           s.monthCount,
           _num(deposits),
           _num(-spent),
@@ -99,7 +131,7 @@ class MonthlyCsvBuilder {
         [
           _ts(e.createdAt),
           _esc(memberNames[e.memberId] ?? '#${e.memberId}'),
-          e.type.name,
+          _esc(typeLabel(e.type)),
           _esc(describe(e)),
           _num(e.amountCents),
           e.reversed ? l.yes : l.no,

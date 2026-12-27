@@ -30,21 +30,30 @@ Hochformat: Die Navigation liegt unten, und die Getränke brechen in mehrere Zei
 - Betrag über Schnellwahl (+5/+10/+20/+50 €) oder das Ziffernfeld eingeben.
 - Modus **Einzahlung** (immer positiv) oder **Korrektur** (Gutschrift oder Abzug/Auszahlung).
 - Die letzten Transaktionen werden angezeigt, stornierte Buchungen durchgestrichen.
-- **PayPal-QR**: Der Link aus den Einstellungen wird als QR-Code angezeigt.
 
 ### Mitglieder & Statistik *(Admin)*
 - Suche und Sortierung nach Name, Guthaben, Verbrauch im Monat oder insgesamt.
 - Mitglieder anlegen oder bearbeiten: Vorname, Nachname, Kürzel, Startguthaben, Lieblingsgetränk, Aktiv/Inaktiv.
 - Aktionen je Zeile: bearbeiten, Einzahlung starten (springt zu „Guthaben“), entfernen. Mitglieder mit Buchungen werden **archiviert** statt gelöscht, damit die Historie erhalten bleibt.
+- **Entfernen mit Ausgleich**: Bei Restguthaben oder Schulden bietet der Dialog „Auszahlen und entfernen“ bzw. „Kassieren und entfernen“ an. Das bucht die Barzahlung als Korrektur, danach steht das Konto auf 0. Alternativ „Ohne Ausgleich archivieren“: Der Betrag bleibt stehen und zählt weiter zu den Guthaben.
+- **Archiv**: Der Chip „Archiv“ zeigt archivierte Mitglieder samt Saldo. „Zurückholen“ macht sie wieder aktiv.
 
 ### Preise, Kasse & System *(Admin)*
 - Getränke anlegen, umbenennen, Icon wählen, als Standard setzen oder entfernen. Preise lassen sich in 10-Cent-Schritten ändern.
-- **Kassenabgleich**: Die Soll-Kasse (Summe aller Guthaben) wird mit dem gezählten Bargeld verglichen. Die Differenz erscheint als Überschuss oder Fehlbetrag.
-- **Kassenbuch**: Ausgaben wie Bohnen oder Milch mit Zweck und Betrag erfassen.
+- **Kassenabgleich**: Die Soll-Kasse wird aus den Bargeldbewegungen berechnet und mit dem gezählten Bargeld verglichen. Die Differenz erscheint als Überschuss oder Fehlbetrag.
+
+  ```
+  Soll-Kasse = Einzahlungen (inkl. Startguthaben)
+             + Korrekturen (Gutschrift = Geld rein, Abzug = Auszahlung)
+             − Ausgaben (bar aus der Kasse bezahlt)
+  ```
+
+  Ein Storno zählt wie die stornierte Buchung. Archivierte Mitglieder zählen weiter mit, Archivieren ändert die Soll-Kasse also nicht. Zusätzlich angezeigt: **Guthaben der Mitglieder** (Summe aller Konten) und **Kassenüberschuss** = Soll-Kasse − Guthaben (positiv: Getränkeerlöse übersteigen die Einkäufe).
+- **Kassenbuch**: Ausgaben wie Bohnen oder Milch mit Zweck und Betrag erfassen. Sie gelten als bar aus der Kasse bezahlt.
 - **Warnschwelle** für Guthaben einstellen (Standard < 2,00 €).
 - **CSV-Monatsabrechnung** für den aktuellen Monat oder den Vormonat (Semikolon-getrennt, deutsches Zahlenformat, UTF-8 mit BOM für Excel).
 - **Datenbank-Backup** manuell auslösen. Zusätzlich läuft es automatisch, siehe unten.
-- **Kiosk-Optionen**: Bildschirm dauerhaft an, automatische Rückkehr zur Strichliste nach Inaktivität (sperrt dabei auch den Admin-Bereich wieder), Admin-PIN (4-stellig), PayPal-Link und Standortname.
+- **Kiosk-Optionen**: Bildschirm dauerhaft an, automatische Rückkehr zur Strichliste nach Inaktivität (sperrt dabei auch den Admin-Bereich wieder), Admin-PIN (4-stellig) und Standortname. Als Aktivität zählen Antippen, Wischen, Mausrad und Tastatureingaben.
 
 ## Bedienung & Darstellung
 

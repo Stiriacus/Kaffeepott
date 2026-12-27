@@ -242,16 +242,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get showPaypalQr => 'Show PayPal QR';
-
-  @override
-  String get cashlessTitle => 'Pay cashless';
-
-  @override
-  String get cashlessHint =>
-      'The treasurer books the deposit once the payment arrives.';
-
-  @override
   String get membersTitle => 'Members & statistics';
 
   @override
@@ -299,11 +289,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String removeTitle(String name) {
     return 'Remove $name?';
-  }
-
-  @override
-  String removeBalanceWarning(String amount) {
-    return 'Note: the account still holds $amount. Please pay out or settle it first.';
   }
 
   @override
@@ -398,7 +383,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cashExample => 'e.g. 248.00';
 
   @override
-  String get expectedCash => 'Expected cash (member balances):';
+  String get expectedCash => 'Expected cash on hand:';
 
   @override
   String get realCash => 'Actual cash on hand:';
@@ -560,15 +545,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinProtects => 'Protects members & settings';
 
   @override
-  String get paypalLink => 'PayPal link for QR code';
-
-  @override
-  String get paypalLinkDialog => 'PayPal link (e.g. https://paypal.me/name)';
-
-  @override
-  String get notSet => 'not set';
-
-  @override
   String get locationName => 'Location name';
 
   @override
@@ -726,4 +702,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvNo => 'no';
+
+  @override
+  String get cashDeposits => 'Deposits & opening balances';
+
+  @override
+  String get cashCorrections => 'Corrections / payouts';
+
+  @override
+  String get cashExpenses => 'Expenses (paid in cash)';
+
+  @override
+  String get memberBalances => 'Member balances';
+
+  @override
+  String get cashSurplus => 'Fund surplus (drinks − purchases)';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String archiveCount(int count) {
+    return 'Archive  $count';
+  }
+
+  @override
+  String get archivedEmpty => 'No archived members';
+
+  @override
+  String get archived => 'archived';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String memberRestored(String name) {
+    return '$name restored';
+  }
+
+  @override
+  String removeSettlePositive(String name, String amount) {
+    return '$name still has a balance of $amount. “Pay out and remove” books the cash payout from the till.';
+  }
+
+  @override
+  String removeSettleNegative(String name, String amount) {
+    return '$name owes $amount. “Collect and remove” books the cash payment into the till.';
+  }
+
+  @override
+  String get settlePayout => 'Pay out and remove';
+
+  @override
+  String get settleCollect => 'Collect and remove';
+
+  @override
+  String get archiveWithoutSettle => 'Archive without settling';
+
+  @override
+  String get archiveWithoutSettleHint =>
+      'Without settling, the amount stays in the archive and still counts towards member balances.';
+
+  @override
+  String get removeDeleteHint =>
+      'Without bookings, the member is deleted permanently.';
+
+  @override
+  String removeBeverageTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get removeBeverageHint =>
+      'The drink disappears from the tally. Existing bookings are kept.';
+
+  @override
+  String get tallyNoBeverages => 'No drinks yet – add them under “Settings”.';
+
+  @override
+  String get csvTypePurchase => 'Drink';
+
+  @override
+  String get csvTypeDeposit => 'Deposit';
+
+  @override
+  String get csvTypeCorrection => 'Correction';
+
+  @override
+  String get csvTypeReversal => 'Reversal';
+
+  @override
+  String get csvTypeOpening => 'Opening balance';
+
+  @override
+  String get csvArchived => 'archived';
 }

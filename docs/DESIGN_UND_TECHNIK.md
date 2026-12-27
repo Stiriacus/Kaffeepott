@@ -16,7 +16,7 @@ Dieses Dokument fasst alle Entscheidungen zusammen, die in Kaffeepott stecken. E
 | Datenbank | SQLite über drift 2.x (+ `drift_dev`, `build_runner`) | typsicher, reaktive `watch()`-Streams, Transaktionen |
 | Native SQLite | `sqlite3` 3.x (bringt die nativen Bibliotheken selbst mit) | `sqlite3_flutter_libs` ist eingestellt, nicht mehr nötig |
 | Icons | `phosphor_flutter` (nur die Schriftdateien, siehe Fallstricke) | große, warme Icon-Auswahl (Tassen, Bohne, Tee …) |
-| Weitere | `wakelock_plus`, `path_provider`, `path`, `intl`, `qr_flutter` | Bildschirm wach halten, Pfade, Formate, PayPal-QR |
+| Weitere | `wakelock_plus`, `path_provider`, `path`, `intl` | Bildschirm wach halten, Pfade, Formate |
 | Lokalisierung | `gen-l10n` + ARB-Dateien | typsichere Texte, Plural, Platzhalter |
 
 ---
@@ -52,7 +52,8 @@ lib/
 - Kontostände werden **nie gespeichert**. Jede Bewegung ist eine eigene Zeile in `ledger_entries`, der Kontostand ergibt sich als `SUM(amount_cents)`.
 - Buchungsarten: `purchase` (negativ), `deposit`, `correction`, `reversal`, `opening` (Startguthaben).
 - **Storno** ist eine Gegenbuchung mit Verweis auf das Original. Doppelte Stornos verhindert ein bedingtes Update in einer Transaktion: `UPDATE … SET reversed = true WHERE id = ? AND reversed = false`. Betrifft es keine Zeile, wird abgebrochen.
-- Mitglieder mit Buchungen werden **archiviert statt gelöscht**, damit die Historie für die Kassenprüfung erhalten bleibt.
+- Mitglieder mit Buchungen werden **archiviert statt gelöscht**, damit die Historie für die Kassenprüfung erhalten bleibt. Archivierte zählen weiter zu Guthaben und Soll-Kasse und lassen sich zurückholen. Beim Entfernen kann der Saldo bar ausgeglichen werden (Korrekturbuchung über −Saldo).
+- **Soll-Kasse = Einzahlungen (inkl. Startguthaben) + Korrekturen − Ausgaben.** Grundlage ist ein einziges SQL-Aggregat über das Journal; ein Storno zählt als Typ seiner Originalbuchung. Kassenüberschuss = Soll-Kasse − Summe der Mitgliedsguthaben.
 - Getränke werden deaktiviert statt gelöscht. Name und Preis werden in die Buchung kopiert, damit alte Einträge stimmen, auch wenn sich der Preis später ändert.
 
 ### Geld
@@ -189,7 +190,7 @@ Helle, warmweiße Flächen, gerahmt von dunklem Espresso-Braun, wie eine Siebtr�
 - **Strichliste:** Kopf und Getränkeleiste bleiben fixiert, nur das Kachel-Raster scrollt. Gibt es nur ein Getränk, fällt die Leiste weg und der Untertitel nennt das Getränk.
 - **Guthaben:** links eine durchsuchbare Liste mit den Filtern „Alle“ und „Im Minus n“ (320 px breit), rechts das Detail-Panel. Darin der Modus-Schalter, direkt darunter die Betragsanzeige, darunter die Schnell-Einzahlung (Pillen) bzw. die Korrektur-Richtung, rechts daneben das Ziffernfeld. Es folgen „Betrag verbuchen“ und die Transaktionstabelle.
 - **Mitglieder:** Werkzeugleiste (Suche, Sortierung, „Anlegen“), dann eine Tabelle mit Kopf in `surfaceAlt` und Aktionsspalte.
-- **Einstellungen:** drei Karten nebeneinander (Getränke, Kasse, System), jede scrollt für sich. Buttons haben immer die volle Spaltenbreite, unabhängig von der Textlänge der Sprache.
+- **Einstellungen:** drei Karten nebeneinander (Getränke, Kasse, System), jede scrollt für sich. Im Hochformat sind die Karten so hoch wie ihr Inhalt (`SectionCard(expand: false)`, `shrinkWrap`), nur die Seite scrollt – nie Scrollen im Scrollen. Buttons haben immer die volle Spaltenbreite, unabhängig von der Textlänge der Sprache.
 
 ---
 
@@ -217,7 +218,7 @@ Helle, warmweiße Flächen, gerahmt von dunklem Espresso-Braun, wie eine Siebtr�
 ---
 
 ## 9. Tests und Qualität
-- Unit-Tests für Geld (Formatieren und Parsen in beiden Sprachen) und für das Buchungsjournal (Buchung, Storno, doppeltes Storno, Archivieren, CSV in beiden Sprachen) gegen eine In-Memory-SQLite-DB.
+- Unit-Tests für Geld (Formatieren und Parsen in beiden Sprachen) und für das Buchungsjournal (Buchung, Storno, doppeltes Storno, Archivieren, Zurückholen, Ausgleichen und Entfernen, Soll-Kasse, CSV in beiden Sprachen) gegen eine In-Memory-SQLite-DB.
 - `flutter analyze` ohne Hinweise als Ziel.
 - Visuelle Kontrolle: Release-Build unter Xvfb starten, per `xdotool` klicken und tippen, mit `import -window root` Screenshots machen. Geprüft werden 1280×800, 1920×1200 (automatische Skalierung) und 1200×1920 (Hochformat).
 - Installationstest des Tarballs mit einem frischen `HOME`.
@@ -238,3 +239,13 @@ Helle, warmweiße Flächen, gerahmt von dunklem Espresso-Braun, wie eine Siebtr�
 - [ ] Tabellen mit Zebra-Streifen, feinen Trennern und Ziffern fester Breite
 - [ ] Lokalisierung ab Tag 1 (ARB-Dateien); CSV-Trennzeichen je Sprache
 - [ ] Backup per `VACUUM INTO`, CSV mit BOM
+
+## Robustheit (Ergebnisse des E2E-Tests, ab v1.5.0)
+
+- **Leere Listen:** Jedes Raster prüft auf 0 Elemente, bevor es Spalten berechnet (`clamp(1, 0)` wirft sonst). Ohne Getränke zeigt die Strichliste einen Hinweis statt eines grauen Fehlerbildschirms.
+- **Rahmen im Vordergrund:** Panels, Kacheln und Tabellen zeichnen ihren 1-px-Rahmen als `foregroundDecoration`. So ragen Zebra-Streifen und Hover-Flächen nicht über die Kante.
+- **Menüfarben:** Alle `surfaceContainer*`-Töne im `ColorScheme` sind explizit gesetzt. Sonst leitet Material 3 aus der Seed-Farbe Rosa für Dropdowns und Menüs ab.
+- **Inaktivität:** Der Timer wird bei Pointer-Down, -Move, Mausrad/Trackpad und jedem Tastendruck (`HardwareKeyboard.addHandler`) zurückgesetzt. Dialoge schließen also nicht mitten im Tippen.
+- **Sortierung:** Bei Gleichstand immer alphabetisch als zweites Kriterium.
+- **Destruktive Aktionen** (Getränk entfernen, Mitglied entfernen) fragen immer nach.
+- **CSV:** Buchungsarten sind übersetzt. Archivierte mit Saldo oder Monatsbuchungen erscheinen mit Status „archiviert“; Namen werden aus allen Mitgliedern aufgelöst.

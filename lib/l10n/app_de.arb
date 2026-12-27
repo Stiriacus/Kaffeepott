@@ -209,9 +209,6 @@
       }
     }
   },
-  "showPaypalQr": "PayPal-QR anzeigen",
-  "cashlessTitle": "Bargeldlos einzahlen",
-  "cashlessHint": "Nach Zahlungseingang bucht der Kassenwart die Einzahlung.",
   "membersTitle": "Mitgliederliste & Statistik",
   "membersSubtitle": "Verwaltung des Teams & Kaffeeverbrauch",
   "searchMember": "Mitglied suchen…",
@@ -231,14 +228,6 @@
   "@removeTitle": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "removeBalanceWarning": "Achtung: Das Konto hat noch {amount}. Bitte vorher auszahlen bzw. ausgleichen.",
-  "@removeBalanceWarning": {
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }
@@ -291,7 +280,7 @@
   "cashCardHint": "Bargeldabgleich & Kassenbuch",
   "cashCounted": "Bargeld gezählt",
   "cashExample": "z. B. 248,00",
-  "expectedCash": "Soll-Kasse (Nutzerguthaben):",
+  "expectedCash": "Soll-Kasse (Bargeld):",
   "realCash": "Realer Bargeldbestand:",
   "notCounted": "nicht gezählt",
   "differenceSurplus": "Differenz (Überschuss)",
@@ -415,9 +404,6 @@
   "pinChange": "Admin-PIN ändern",
   "pinDefine": "Admin-PIN festlegen",
   "pinProtects": "Schützt Mitglieder & Einstellungen",
-  "paypalLink": "PayPal-Link für QR-Code",
-  "paypalLinkDialog": "PayPal-Link (z. B. https://paypal.me/name)",
-  "notSet": "nicht hinterlegt",
   "locationName": "Standortname",
   "language": "Sprache",
   "languageSystem": "Systemsprache",
@@ -470,5 +456,73 @@
   "csvExpenses": "Ausgaben",
   "csvPurpose": "Zweck",
   "csvYes": "ja",
-  "csvNo": "nein"
+  "csvNo": "nein",
+  "cashDeposits": "Einzahlungen & Startguthaben",
+  "cashCorrections": "Korrekturen / Auszahlungen",
+  "cashExpenses": "Ausgaben (bar bezahlt)",
+  "memberBalances": "Guthaben der Mitglieder",
+  "cashSurplus": "Kassenüberschuss (Getränke − Einkäufe)",
+  "archive": "Archiv",
+  "archiveCount": "Archiv  {count}",
+  "@archiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archivedEmpty": "Keine archivierten Mitglieder",
+  "archived": "archiviert",
+  "restore": "Zurückholen",
+  "memberRestored": "{name} zurückgeholt",
+  "@memberRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeSettlePositive": "{name} hat noch {amount} Guthaben. „Auszahlen und entfernen“ bucht die Barauszahlung aus der Kasse.",
+  "@removeSettlePositive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "removeSettleNegative": "{name} hat {amount} Schulden. „Kassieren und entfernen“ bucht die Barzahlung in die Kasse.",
+  "@removeSettleNegative": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settlePayout": "Auszahlen und entfernen",
+  "settleCollect": "Kassieren und entfernen",
+  "archiveWithoutSettle": "Ohne Ausgleich archivieren",
+  "archiveWithoutSettleHint": "Ohne Ausgleich bleibt der Betrag im Archiv stehen und zählt weiter zu den Guthaben.",
+  "removeDeleteHint": "Ohne Buchungen wird das Mitglied endgültig gelöscht.",
+  "removeBeverageTitle": "{name} entfernen?",
+  "@removeBeverageTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeBeverageHint": "Das Getränk verschwindet aus der Strichliste. Bisherige Buchungen bleiben erhalten.",
+  "tallyNoBeverages": "Noch keine Getränke – unter „Einstellungen“ anlegen.",
+  "csvTypePurchase": "Getränk",
+  "csvTypeDeposit": "Einzahlung",
+  "csvTypeCorrection": "Korrektur",
+  "csvTypeReversal": "Storno",
+  "csvTypeOpening": "Startguthaben",
+  "csvArchived": "archiviert"
 }

@@ -75,6 +75,11 @@ class _TallyPageState extends ConsumerState<TallyPage> {
               final active = list.where((s) => s.member.active).toList();
               final showFavorites =
                   !single && active.any((s) => beverages.any((b) => b.id == s.member.favoriteBeverageId));
+              if (ref.watch(beveragesProvider).hasValue && beverages.isEmpty) {
+                return Center(
+                  child: Text(context.l10n.tallyNoBeverages, style: const TextStyle(color: KColors.muted)),
+                );
+              }
               if (active.isEmpty) {
                 return Center(
                   child: Text(context.l10n.tallyEmpty, style: const TextStyle(color: KColors.muted)),
@@ -135,27 +140,30 @@ class _BeverageGrid extends StatelessWidget {
   static const _gap = 10.0;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) {
-      final maxPerRow = ((c.maxWidth + _gap) / (_minWidth + _gap)).floor().clamp(1, beverages.length);
-      // Gleichmäßig verteilen: lieber 3 + 3 als 5 + 1.
-      final rows = (beverages.length / maxPerRow).ceil();
-      final perRow = (beverages.length / rows).ceil();
-      final width = (c.maxWidth - _gap * (perRow - 1)) / perRow;
-      return Wrap(
-        spacing: _gap,
-        runSpacing: _gap,
-        children: [
-          for (final b in beverages)
-            SizedBox(
-              width: width,
-              height: 68,
-              child: _BeverageChip(beverage: b, selected: b.id == selectedId, onTap: () => onSelect(b)),
-            ),
-        ],
-      );
-    },
-  );
+  Widget build(BuildContext context) {
+    if (beverages.isEmpty) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (context, c) {
+        final maxPerRow = ((c.maxWidth + _gap) / (_minWidth + _gap)).floor().clamp(1, beverages.length);
+        // Gleichmäßig verteilen: lieber 3 + 3 als 5 + 1.
+        final rows = (beverages.length / maxPerRow).ceil();
+        final perRow = (beverages.length / rows).ceil();
+        final width = (c.maxWidth - _gap * (perRow - 1)) / perRow;
+        return Wrap(
+          spacing: _gap,
+          runSpacing: _gap,
+          children: [
+            for (final b in beverages)
+              SizedBox(
+                width: width,
+                height: 68,
+                child: _BeverageChip(beverage: b, selected: b.id == selectedId, onTap: () => onSelect(b)),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 class _BeverageChip extends StatelessWidget {
@@ -299,8 +307,9 @@ class _MemberTile extends ConsumerWidget {
       _Level.warn => KColors.amber,
       _Level.debt => KColors.negative,
     };
-    return DecoratedBox(
+    return Container(
       decoration: panelDecoration(color: level == _Level.debt ? KColors.debtTint : KColors.surface),
+      foregroundDecoration: panelBorder,
       child: ClipRRect(
         borderRadius: KRadius.containerBorder,
         child: Stack(

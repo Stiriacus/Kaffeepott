@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../common/l10n.dart';
 
@@ -223,7 +222,6 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
   @override
   Widget build(BuildContext context) {
     final s = widget.summary;
-    final paypal = ref.watch(settingsProvider).value?.paypalLink;
     final entries = ref.watch(recentEntriesProvider(s.member.id)).value ?? const <LedgerEntry>[];
     final cents = _cents;
 
@@ -367,43 +365,8 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                   ),
               ],
             ),
-          const SizedBox(height: 10),
-          if (paypal != null && paypal.isNotEmpty)
-            Align(
-              alignment: Alignment.centerRight,
-              child: OutlinedButton.icon(
-                onPressed: () => _showQr(context, paypal),
-                icon: const Icon(Icons.qr_code_2),
-                label: Text(context.l10n.showPaypalQr),
-              ),
-            ),
         ],
       ),
     );
   }
-
-  void _showQr(BuildContext context, String link) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(context.l10n.cashlessTitle),
-      content: SizedBox(
-        width: 300,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            QrImageView(data: link, size: 260, backgroundColor: Colors.white),
-            const SizedBox(height: 8),
-            Text(
-              link,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: KColors.muted),
-            ),
-            const SizedBox(height: 8),
-            Text(context.l10n.cashlessHint, textAlign: TextAlign.center),
-          ],
-        ),
-      ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.close))],
-    ),
-  );
 }
