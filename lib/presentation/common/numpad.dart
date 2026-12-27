@@ -11,48 +11,57 @@ class NumPad extends StatelessWidget {
   final ValueChanged<String> onKey;
   final bool showComma;
 
+  static const _gap = 6.0;
+
   @override
   Widget build(BuildContext context) {
     final keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', showComma ? ',' : '', '0', backspace];
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: KColors.border),
-        borderRadius: BorderRadius.circular(8),
-        color: Colors.white,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var row = 0; row < 4; row++)
-            Expanded(
-              child: Row(
-                children: [for (var col = 0; col < 3; col++) Expanded(child: _key(keys[row * 3 + col], row, col))],
-              ),
+    // Einzelne Tasten mit Abstand, 4-px-Radius und leichtem Schatten:
+    // höhere Treffsicherheit auf Touchscreens.
+    return Column(
+      children: [
+        for (var row = 0; row < 4; row++) ...[
+          if (row > 0) const SizedBox(height: _gap),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var col = 0; col < 3; col++) ...[
+                  if (col > 0) const SizedBox(width: _gap),
+                  Expanded(child: _key(keys[row * 3 + col])),
+                ],
+              ],
             ),
+          ),
         ],
-      ),
+      ],
     );
   }
 
-  Widget _key(String k, int row, int col) => Container(
-    decoration: BoxDecoration(
-      border: Border(
-        right: col < 2 ? const BorderSide(color: KColors.border) : BorderSide.none,
-        bottom: row < 3 ? const BorderSide(color: KColors.border) : BorderSide.none,
+  Widget _key(String k) {
+    if (k.isEmpty) return const SizedBox.expand();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: k == backspace ? KColors.surfaceAlt : Colors.white,
+        borderRadius: KRadius.controlBorder,
+        border: Border.all(color: KColors.hairline),
+        boxShadow: KShadow.key,
       ),
-    ),
-    child: k.isEmpty
-        ? const SizedBox.expand()
-        : InkWell(
-            onTap: () => onKey(k),
-            child: Center(
-              child: k == backspace
-                  ? const Icon(Icons.backspace_outlined, size: 20)
-                  : Text(
-                      k == ',' ? decimalSeparator() : k,
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-                    ),
-            ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: KRadius.controlBorder,
+          onTap: () => onKey(k),
+          child: Center(
+            child: k == backspace
+                ? const Icon(Icons.backspace_outlined, size: 22)
+                : Text(
+                    k == ',' ? decimalSeparator() : k,
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
+                  ),
           ),
-  );
+        ),
+      ),
+    );
+  }
 }

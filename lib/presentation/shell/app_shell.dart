@@ -132,9 +132,9 @@ class _NavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: selected ? KColors.copper : Colors.transparent,
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: KRadius.containerBorder,
     child: InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: KRadius.containerBorder,
       onTap: onTap,
       child: SizedBox(
         height: 72,
@@ -152,19 +152,62 @@ class _NavButton extends StatelessWidget {
   );
 }
 
+/// Reine Statusanzeige (kein Button): Punkt + Text, ohne Rahmen.
 class _ModeBadge extends StatelessWidget {
-  const _ModeBadge(this.label);
+  const _ModeBadge(this.label, {required this.admin});
   final String label;
+  final bool admin;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    decoration: BoxDecoration(
-      border: Border.all(color: KColors.onDark.withValues(alpha: 0.4)),
-      borderRadius: BorderRadius.circular(4),
-    ),
-    child: Text(label, style: const TextStyle(fontSize: 13, color: KColors.onDark)),
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 6,
+        height: 6,
+        decoration: BoxDecoration(color: admin ? KColors.amber : KColors.statusOk, shape: BoxShape.circle),
+      ),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(label, style: const TextStyle(fontSize: 13, color: KColors.onDark)),
+      ),
+    ],
   );
+}
+
+/// Tab der unteren Leiste: aktiv = schlanke Kupferlinie oben, Icon und Text
+/// eingefärbt – leichter als ein voller Farbblock.
+class _BottomTab extends StatelessWidget {
+  const _BottomTab({required this.selected, required this.icon, required this.label, required this.onTap});
+  final bool selected;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? KColors.copperOnDark : KColors.onDark;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 72,
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: selected ? KColors.copperOnDark : Colors.transparent, width: 3)),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 28, color: color),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(fontSize: 13, color: color, fontWeight: selected ? FontWeight.w700 : FontWeight.w400),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _BottomBar extends StatelessWidget {
@@ -176,15 +219,11 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     color: KColors.espressoDark,
-    padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
     child: Row(
       children: [
         for (final (section, icon, label) in _navItems(context.l10n))
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _NavButton(selected: section == current, icon: icon, label: label, onTap: () => onSelect(section)),
-            ),
+            child: _BottomTab(selected: section == current, icon: icon, label: label, onTap: () => onSelect(section)),
           ),
       ],
     ),
@@ -217,7 +256,10 @@ class _Sidebar extends StatelessWidget {
             child: _NavButton(selected: section == current, icon: icon, label: label, onTap: () => onSelect(section)),
           ),
         const Spacer(),
-        Padding(padding: const EdgeInsets.only(bottom: 14), child: _ModeBadge(modeLabel)),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: _ModeBadge(modeLabel, admin: modeLabel == context.l10n.modeAdmin),
+        ),
       ],
     ),
   );

@@ -105,9 +105,9 @@ class _BeverageDialogState extends ConsumerState<_BeverageDialog> {
                 for (final e in beverageIconChoices.entries)
                   Material(
                     color: _icon == e.key ? KColors.espressoDark : KColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: KRadius.controlBorder,
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: KRadius.controlBorder,
                       onTap: () => setState(() => _icon = e.key),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,

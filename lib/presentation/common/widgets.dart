@@ -70,26 +70,110 @@ class TonalIconButton extends StatelessWidget {
         minimumSize: Size(size, size),
         backgroundColor: KColors.surfaceAlt,
         foregroundColor: color,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: KRadius.controlBorder),
       ),
     ),
   );
 }
 
+/// Gedeckte, warme Avatar-Töne (Hintergrund, Schrift): Sand, Salbei,
+/// Terrakotta, Schiefer, Ocker, Pflaume. Kontrast der Schrift ≥ 4,5:1.
+const _avatarTones = <(Color, Color)>[
+  (Color(0xFFE9DCC6), Color(0xFF5E4A2C)), // Sand
+  (Color(0xFFD5E0D2), Color(0xFF3A5440)), // Salbei
+  (Color(0xFFEED3C7), Color(0xFF7E3D2B)), // Terrakotta
+  (Color(0xFFD6DDE3), Color(0xFF384A59)), // Schiefer
+  (Color(0xFFEFE0BE), Color(0xFF6E5118)), // Ocker
+  (Color(0xFFE3D6DE), Color(0xFF5F4254)), // Pflaume
+];
+
+/// Initialen-Kreis. Mit [seed] (z. B. Mitglieds-ID) bekommt jede Person
+/// dauerhaft denselben Farbton – das Auge findet den eigenen Namen schneller.
 class InitialsAvatar extends StatelessWidget {
-  const InitialsAvatar(this.initials, {super.key, this.size = 32});
+  const InitialsAvatar(this.initials, {super.key, this.size = 32, this.seed});
   final String initials;
   final double size;
+  final int? seed;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = seed == null ? (KColors.surfaceAlt, KColors.text) : _avatarTones[seed! % _avatarTones.length];
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+      child: Text(
+        initials,
+        style: TextStyle(fontSize: size * 0.36, fontWeight: FontWeight.w700, color: fg),
+      ),
+    );
+  }
+}
+
+/// Fläche (Kachel/Panel) mit 8-px-Radius, feinem Rahmen und warmem Schatten.
+class Panel extends StatelessWidget {
+  const Panel({super.key, required this.child, this.padding = EdgeInsets.zero, this.color = KColors.surface});
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: panelDecoration(color: color),
+    child: ClipRRect(
+      borderRadius: KRadius.containerBorder,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Padding(padding: padding, child: child),
+      ),
+    ),
+  );
+}
+
+/// Tabellenzeile mit Zebra-Streifen und feiner Trennlinie (nicht nach der
+/// letzten Zeile). Einheitliches Padding 8 × 10 px.
+class ZebraRow extends StatelessWidget {
+  const ZebraRow({
+    super.key,
+    required this.index,
+    required this.isLast,
+    required this.child,
+    this.padding = const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+  });
+  final int index;
+  final bool isLast;
+  final Widget child;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    alignment: Alignment.center,
-    decoration: const BoxDecoration(color: KColors.surfaceAlt, shape: BoxShape.circle),
-    child: Text(
-      initials,
-      style: TextStyle(fontSize: size * 0.36, fontWeight: FontWeight.w600, color: KColors.text),
+    padding: padding,
+    decoration: BoxDecoration(
+      color: index.isOdd ? KColors.zebra : null,
+      border: isLast ? null : const Border(bottom: BorderSide(color: KColors.rowDivider)),
+    ),
+    child: child,
+  );
+}
+
+/// Kompakte Tabelle aus [ZebraRow]s mit Rahmen (für kurze Listen in Panels).
+class ZebraTable extends StatelessWidget {
+  const ZebraTable({super.key, required this.rows});
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      border: Border.all(color: KColors.rowDivider),
+      borderRadius: KRadius.controlBorder,
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < rows.length; i++) ZebraRow(index: i, isLast: i == rows.length - 1, child: rows[i]),
+      ],
     ),
   );
 }
@@ -152,7 +236,7 @@ class SectionCard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => Panel(
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -162,7 +246,7 @@ class SectionCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: KColors.brassTint, borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: KColors.brassTint, borderRadius: KRadius.controlBorder),
                 child: Icon(icon, size: 22, color: KColors.brass),
               ),
               const SizedBox(width: 10),

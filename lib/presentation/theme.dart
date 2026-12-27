@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Farbwelt aus den Mockups: Creme-Hintergrund, Kupfer als Akzent,
-/// Rostrot für negative Guthaben.
 /// Mindestgrößen für Touch-Bedienung (Material Design: 48 dp,
 /// Apple HIG: 44 pt). Primäre Aktionen im Kiosk etwas größer.
 abstract final class KTouch {
@@ -35,9 +33,83 @@ abstract final class KColors {
   static const negative = Color(0xFF9B2C2C);
   static const positive = Color(0xFF3E7D4A);
 
-  /// Hintergrund für Kacheln unter der Warnschwelle (dezent, kein Rosa).
-  static const warning = Color(0xFFF5EDEA);
+  /// Stufe 1 – Guthaben unter der Warnschwelle, aber noch positiv: Ocker.
+  static const amber = Color(0xFFC08A2E);
+
+  /// Stufe 2 – Schulden: dezenter Rot-Ton als Kachel-Hintergrund.
+  static const debtTint = Color(0xFFF8EDEB);
+
+  /// Aktiver Tab auf dunklem Grund: aufgehelltes Kupfer (Kontrast ≥ 4,5:1).
+  static const copperOnDark = Color(0xFFD0805F);
+
+  /// Status-Punkt „Kiosk-Modus“ in der Navigation.
+  static const statusOk = Color(0xFF7FB38A);
+
+  // Linien & Tabellen (warmes Braun mit geringer Deckkraft)
+  static const hairline = Color(0x1A2D1E14); // 10 % – Rahmen von Kacheln
+  static const rowDivider = Color(0x142D1E14); // 8 % – Zeilentrenner
+  static const zebra = Color(0xFFF8F5F0); // jede zweite Zeile
+
+  // Deaktivierte Buttons (lesbar, aber klar inaktiv)
+  static const disabledBg = Color(0xFFE8E5E0);
+  static const disabledFg = Color(0xFF7A746E);
 }
+
+/// Zwei-Stufen-Radien: Flächen (Kacheln, Panels, Dialoge) 8 px, Bedien-
+/// elemente (Buttons, Eingaben, Badges) 4 px, primäre Buchungs-Buttons als
+/// Pille. Verschachtelt gilt: innen = außen − Abstand, also nie größer als
+/// der umschließende Container.
+abstract final class KRadius {
+  static const container = 8.0;
+  static const control = 4.0;
+  static const pill = 999.0;
+
+  static final containerBorder = BorderRadius.circular(container);
+  static final controlBorder = BorderRadius.circular(control);
+}
+
+/// Warme, zweistufige Schatten für Tiefe statt reiner 1-px-Rahmen.
+abstract final class KShadow {
+  static const card = [
+    BoxShadow(color: Color(0x0F2D1E14), offset: Offset(0, 1), blurRadius: 2),
+    BoxShadow(color: Color(0x0A2D1E14), offset: Offset(0, 4), blurRadius: 10),
+  ];
+
+  /// Reduziert – für aktive/ausgewählte Elemente („gedrückt“).
+  static const pressed = [BoxShadow(color: Color(0x0F2D1E14), offset: Offset(0, 1), blurRadius: 1)];
+
+  /// Leichte Abhebung für Tasten (Ziffernfeld).
+  static const key = [BoxShadow(color: Color(0x1A2D1E14), offset: Offset(0, 1), blurRadius: 2)];
+
+  /// Unterkante einer fixierten Leiste über scrollendem Inhalt.
+  static const stickyBar = [BoxShadow(color: Color(0x142D1E14), offset: Offset(0, 4), blurRadius: 8)];
+}
+
+/// Rahmen + Schatten für Kacheln und Panels.
+BoxDecoration panelDecoration({Color color = KColors.surface, List<BoxShadow> shadow = KShadow.card}) => BoxDecoration(
+  color: color,
+  borderRadius: KRadius.containerBorder,
+  border: Border.all(color: KColors.hairline),
+  boxShadow: shadow,
+);
+
+/// Obere Innenkante (inset 0 1px 0 rgba(255,255,255,.18)) für gefüllte
+/// Buttons – wird über `backgroundBuilder` in die Button-Form beschnitten.
+Widget _primaryBackground(BuildContext context, Set<WidgetState> states, Widget? child) {
+  if (states.contains(WidgetState.disabled)) return child ?? const SizedBox.shrink();
+  return DecoratedBox(
+    decoration: const BoxDecoration(
+      border: Border(top: BorderSide(color: Color(0x2EFFFFFF))),
+    ),
+    child: child,
+  );
+}
+
+/// Stil für primäre Buchungs-Buttons (Pille).
+final ButtonStyle pillButtonStyle = FilledButton.styleFrom(
+  shape: const StadiumBorder(),
+  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+);
 
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
@@ -61,7 +133,11 @@ ThemeData buildTheme() {
     surfaceTint: Colors.transparent,
     error: KColors.negative,
   );
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
+  final shape = RoundedRectangleBorder(borderRadius: KRadius.controlBorder);
+  final inputBorder = OutlineInputBorder(
+    borderRadius: KRadius.controlBorder,
+    borderSide: const BorderSide(color: KColors.border),
+  );
   return ThemeData(
     colorScheme: scheme,
     scaffoldBackgroundColor: KColors.background,
@@ -91,6 +167,7 @@ ThemeData buildTheme() {
       style: SegmentedButton.styleFrom(
         minimumSize: const Size(KTouch.min, KTouch.min),
         textStyle: const TextStyle(fontSize: 16),
+        shape: shape,
       ),
     ),
     listTileTheme: const ListTileThemeData(
@@ -102,17 +179,23 @@ ThemeData buildTheme() {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: const BorderSide(color: KColors.border),
+        borderRadius: KRadius.containerBorder,
+        side: const BorderSide(color: KColors.hairline),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: KColors.copper,
         foregroundColor: Colors.white,
+        disabledBackgroundColor: KColors.disabledBg,
+        disabledForegroundColor: KColors.disabledFg,
         minimumSize: const Size(KTouch.min, KTouch.primary),
         textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
         shape: shape,
+        shadowColor: const Color(0x592D1E14),
+      ).copyWith(
+        backgroundBuilder: _primaryBackground,
+        elevation: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? 0 : 1),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -131,17 +214,11 @@ ThemeData buildTheme() {
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       hintStyle: const TextStyle(fontSize: 16, color: KColors.muted),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: KColors.border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: KColors.border),
-      ),
+      border: inputBorder,
+      enabledBorder: inputBorder,
       // Aktives Eingabefeld: Messing-Rahmen.
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: KRadius.controlBorder,
         borderSide: const BorderSide(color: KColors.brass, width: 2),
       ),
       floatingLabelStyle: const TextStyle(color: KColors.brass),
@@ -151,14 +228,14 @@ ThemeData buildTheme() {
       selectedColor: KColors.brassTint,
       checkmarkColor: KColors.brass,
       side: const BorderSide(color: KColors.border),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(borderRadius: KRadius.controlBorder),
       labelStyle: const TextStyle(fontSize: 16, color: KColors.text),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: KColors.espressoDark,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: KRadius.containerBorder),
       actionTextColor: KColors.brass,
       contentTextStyle: const TextStyle(fontSize: 17, color: Colors.white),
     ),
@@ -179,10 +256,13 @@ ThemeData buildTheme() {
     textSelectionTheme: const TextSelectionThemeData(cursorColor: KColors.brass, selectionHandleColor: KColors.brass),
     dialogTheme: DialogThemeData(
       backgroundColor: KColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: KRadius.containerBorder),
       titleTextStyle: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: KColors.text),
     ),
     dividerColor: KColors.border,
     dividerTheme: const DividerThemeData(color: KColors.border),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: KRadius.containerBorder))),
+    ),
   );
 }

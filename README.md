@@ -21,7 +21,9 @@ Hochformat: Die Navigation liegt unten, und die Getränke brechen in mehrere Zei
 - Personen mit hinterlegtem **Lieblingsgetränk** haben auf ihrer Kachel einen eigenen Button dafür (z. B. „Cappuccino 0,80 €“).
 - Ist nur ein Getränk angelegt, entfallen Getränkeauswahl und Favoriten-Button. „＋“ bucht dann direkt dieses Getränk.
 - **－** storniert die letzte offene Buchung der Person. Nach jeder Buchung erscheint 5 Sekunden lang ein Banner mit **„Rückgängig“**.
-- Kacheln mit einem Guthaben unter der Warnschwelle sind rot getönt. Negative Beträge stehen in Rostrot.
+- Zweistufige Warnung: Liegt das Guthaben unter der Warnschwelle, aber noch im Plus, bekommt die Kachel einen ockerfarbenen Balken links. Bei Schulden ist sie zusätzlich dezent rot getönt, Balken und Betrag sind rot.
+- Jede Person hat einen festen Avatar-Farbton (Sand, Salbei, Terrakotta, Schiefer, Ocker, Pflaume), damit man den eigenen Namen schneller findet. Das Badge ☕ zeigt die Getränke von heute.
+- Die Getränkeleiste bleibt beim Scrollen stehen. Der „+“-Button zeigt das Icon des gewählten Getränks, damit Fehlbuchungen sofort auffallen.
 
 ### Guthaben & Einzahlungen
 - Personen suchen oder auf „Im Minus“ filtern.
@@ -52,6 +54,7 @@ Hochformat: Die Navigation liegt unten, und die Getränke brechen in mehrere Zei
 - **Scrollen per Ziehen** klappt mit Finger, Stift *und* Maus. Viele Linux-Touchscreens melden sich als Maus.
 - **Icons**: Die Getränke-Icons stammen aus [Phosphor Icons](https://phosphoricons.com) (MIT), 24 Motive zur Auswahl.
 - **Sprache**: Deutsch und Englisch, umschaltbar unter *Einstellungen → Display-Optionen → Sprache* (Deutsch, English oder Systemsprache). Beträge, Datum und CSV-Export folgen der gewählten Sprache: Deutsch mit `12,50 €` und `;` als Trennzeichen, Englisch mit `€12.50` und `,`.
+- **Formen & Tiefe**: Radien in zwei Stufen (`KRadius`): Flächen 8 px, Bedienelemente 4 px, Buchungs-Buttons als Pille. Kacheln haben einen feinen Rahmen und einen warmen, zweistufigen Schatten (`KShadow`). Primäre Buttons bekommen eine helle Innenkante. Listen und Tabellen sind zebra-gestreift, mit feinen Trennlinien und Ziffern in fester Breite.
 - **Farben**: Die Palette steht zentral in `KColors` (`lib/presentation/theme.dart`). Helle, warmweiße Flächen, die Navigation in dunklem Espresso-Braun. Kupfer steht nur auf Hauptaktionen (Buchen, Speichern, Export), Messing auf Akzenten (Karten-Icons, Favoriten, Auswahl, aktives Eingabefeld).
 
 ## Architektur

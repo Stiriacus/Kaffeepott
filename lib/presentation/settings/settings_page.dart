@@ -97,6 +97,8 @@ class _BeveragesCard extends ConsumerWidget {
       title: context.l10n.beveragesCard,
       subtitle: context.l10n.beveragesCardHint,
       child: Column(
+        // Button immer volle Spaltenbreite – unabhängig von der Textlänge.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             child: ListView.separated(
@@ -235,18 +237,21 @@ class _CashCardState extends ConsumerState<_CashCard> {
           MoneyText(expected, style: big),
           const SizedBox(height: 8),
           Text(context.l10n.realCash, style: TextStyle(color: KColors.muted)),
-          InkWell(
-            onTap: _countCash,
-            child: Row(
-              children: [
-                Text(
-                  status.countedCents == null ? context.l10n.notCounted : formatCents(status.countedCents!),
-                  style: status.countedCents == null ? const TextStyle(color: KColors.muted, fontSize: 18) : big,
-                ),
-                const SizedBox(width: 6),
-                const Icon(Icons.edit_outlined, size: 20, color: KColors.brass),
-              ],
-            ),
+          Row(
+            children: [
+              Text(
+                status.countedCents == null ? context.l10n.notCounted : formatCents(status.countedCents!),
+                style: status.countedCents == null ? const TextStyle(color: KColors.muted, fontSize: 18) : big,
+              ),
+              const SizedBox(width: 8),
+              // Volle Touch-Fläche statt kleinem Stift-Icon.
+              TonalIconButton(
+                icon: Icons.edit_outlined,
+                color: KColors.brass,
+                tooltip: context.l10n.cashCounted,
+                onPressed: _countCash,
+              ),
+            ],
           ),
           if (status.differenceCents != null) ...[
             const SizedBox(height: 6),
@@ -254,7 +259,7 @@ class _CashCardState extends ConsumerState<_CashCard> {
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(color: KColors.surfaceAlt, borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(color: KColors.surfaceAlt, borderRadius: KRadius.controlBorder),
                   child: MoneyText(status.differenceCents!, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
                 const SizedBox(width: 8),
@@ -290,19 +295,22 @@ class _CashCardState extends ConsumerState<_CashCard> {
           ),
           const SizedBox(height: 14),
           Text(context.l10n.recentExpenses, style: TextStyle(fontWeight: FontWeight.w600)),
-          for (final x in expenses)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 56,
-                    child: Text(formatShortDate(context, x.createdAt), style: const TextStyle(fontSize: 15)),
+          const SizedBox(height: 8),
+          if (expenses.isNotEmpty)
+            ZebraTable(
+              rows: [
+                for (final x in expenses)
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 56,
+                        child: Text(formatShortDate(context, x.createdAt), style: const TextStyle(fontSize: 15)),
+                      ),
+                      Expanded(child: Text(x.purpose, style: const TextStyle(fontSize: 15))),
+                      MoneyText(-x.amountCents, style: const TextStyle(fontSize: 15)),
+                    ],
                   ),
-                  Expanded(child: Text(x.purpose, style: const TextStyle(fontSize: 15))),
-                  MoneyText(-x.amountCents, style: const TextStyle(fontSize: 15)),
-                ],
-              ),
+              ],
             ),
         ],
       ),

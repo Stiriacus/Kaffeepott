@@ -13,11 +13,19 @@ import '../providers.dart';
 import '../theme.dart';
 
 /// Bild 1: Strichliste & Schnellbuchung.
-class TallyPage extends ConsumerWidget {
+class TallyPage extends ConsumerStatefulWidget {
   const TallyPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TallyPage> createState() => _TallyPageState();
+}
+
+class _TallyPageState extends ConsumerState<TallyPage> {
+  /// Kacheln laufen unter der Getränkeleiste durch → Schatten an der Leiste.
+  bool _scrolled = false;
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
     final beverages = ref.watch(beveragesProvider).value ?? const <Beverage>[];
     final summaries = ref.watch(memberSummariesProvider);
@@ -29,35 +37,36 @@ class TallyPage extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeader(
-          title: context.l10n.tallyTitle,
-          subtitle: single
-              ? context.l10n.tallySubtitleSingle(
-                  kioskNameOf(context.l10n, settings),
-                  beverages.first.name,
-                  formatCents(beverages.first.priceCents),
-                )
-              : context.l10n.tallySubtitle(kioskNameOf(context.l10n, settings)),
-        ),
-        if (!single)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            // Wrap statt Scroll-Leiste: alle Getränke sind sichtbar, im
-            // Hochformat brechen sie in mehrere Zeilen um.
-            child: Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final b in beverages)
-                  _BeverageChip(
-                    beverage: b,
-                    selected: b.id == selected?.id,
-                    onTap: () => ref.read(selectedBeverageProvider.notifier).set(b.id),
+        // Kopf + Getränkeleiste bleiben fixiert, nur die Kacheln scrollen.
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          decoration: BoxDecoration(color: KColors.background, boxShadow: _scrolled ? KShadow.stickyBar : const []),
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageHeader(
+                title: context.l10n.tallyTitle,
+                subtitle: single
+                    ? context.l10n.tallySubtitleSingle(
+                        kioskNameOf(context.l10n, settings),
+                        beverages.first.name,
+                        formatCents(beverages.first.priceCents),
+                      )
+                    : context.l10n.tallySubtitle(kioskNameOf(context.l10n, settings)),
+              ),
+              if (!single)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: _BeverageGrid(
+                    beverages: beverages,
+                    selectedId: selected?.id,
+                    onSelect: (b) => ref.read(selectedBeverageProvider.notifier).set(b.id),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
-        const SizedBox(height: 8),
+        ),
         Expanded(
           child: summaries.when(
             loading: () => const Center(child: CircularProgressIndicator()),
@@ -68,24 +77,31 @@ class TallyPage extends ConsumerWidget {
                   !single && active.any((s) => beverages.any((b) => b.id == s.member.favoriteBeverageId));
               if (active.isEmpty) {
                 return Center(
-                  child: Text(context.l10n.tallyEmpty, style: TextStyle(color: KColors.muted)),
+                  child: Text(context.l10n.tallyEmpty, style: const TextStyle(color: KColors.muted)),
                 );
               }
-              return GridView.builder(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 80),
-                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 300,
-                  mainAxisExtent: showFavorites ? 250 : 186,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                ),
-                itemCount: active.length,
-                itemBuilder: (context, i) => _MemberTile(
-                  summary: active[i],
-                  selected: selected,
-                  beverages: beverages,
-                  settings: settings,
-                  showFavorite: showFavorites,
+              return NotificationListener<ScrollUpdateNotification>(
+                onNotification: (n) {
+                  final scrolled = n.metrics.pixels > 4;
+                  if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
+                  return false;
+                },
+                child: GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 80),
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 300,
+                    mainAxisExtent: showFavorites ? 222 : 166,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 14,
+                  ),
+                  itemCount: active.length,
+                  itemBuilder: (context, i) => _MemberTile(
+                    summary: active[i],
+                    selected: selected,
+                    beverages: beverages,
+                    settings: settings,
+                    showFavorite: showFavorites,
+                  ),
                 ),
               );
             },
@@ -107,6 +123,41 @@ class TallyPage extends ConsumerWidget {
   }
 }
 
+/// Getränkeauswahl als gleichmäßiges Raster: alle Felder gleich breit,
+/// Spaltenzahl ergibt sich aus der verfügbaren Breite (min. 180 px).
+class _BeverageGrid extends StatelessWidget {
+  const _BeverageGrid({required this.beverages, required this.selectedId, required this.onSelect});
+  final List<Beverage> beverages;
+  final int? selectedId;
+  final ValueChanged<Beverage> onSelect;
+
+  static const _minWidth = 170.0;
+  static const _gap = 10.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final maxPerRow = ((c.maxWidth + _gap) / (_minWidth + _gap)).floor().clamp(1, beverages.length);
+      // Gleichmäßig verteilen: lieber 3 + 3 als 5 + 1.
+      final rows = (beverages.length / maxPerRow).ceil();
+      final perRow = (beverages.length / rows).ceil();
+      final width = (c.maxWidth - _gap * (perRow - 1)) / perRow;
+      return Wrap(
+        spacing: _gap,
+        runSpacing: _gap,
+        children: [
+          for (final b in beverages)
+            SizedBox(
+              width: width,
+              height: 68,
+              child: _BeverageChip(beverage: b, selected: b.id == selectedId, onTap: () => onSelect(b)),
+            ),
+        ],
+      );
+    },
+  );
+}
+
 class _BeverageChip extends StatelessWidget {
   const _BeverageChip({required this.beverage, required this.selected, required this.onTap});
   final Beverage beverage;
@@ -116,41 +167,60 @@ class _BeverageChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = selected ? Colors.white : KColors.text;
-    return Material(
-      color: selected ? KColors.espressoDark : KColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: selected ? KColors.espressoDark : KColors.border),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      decoration: BoxDecoration(
+        color: selected ? KColors.espressoDark : KColors.surface,
+        borderRadius: KRadius.containerBorder,
+        border: Border.all(color: selected ? KColors.espressoDark : KColors.hairline),
+        // Aktiv: flacher (gedrückt) statt nur andersfarbig.
+        boxShadow: selected ? KShadow.pressed : KShadow.card,
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(beverageIcon(beverage.icon), color: selected ? KColors.brass : fg, size: 28),
-              const SizedBox(width: 2),
-              const SizedBox(width: 8),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    beverage.name,
-                    style: TextStyle(color: fg, fontWeight: FontWeight.w600, fontSize: 17),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: KRadius.containerBorder,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Icon(beverageIcon(beverage.icon), color: selected ? KColors.brass : fg, size: 28),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        beverage.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: fg, fontWeight: FontWeight.w600, fontSize: 16, height: 1.15),
+                      ),
+                      Text(
+                        formatCents(beverage.priceCents),
+                        style: TextStyle(
+                          color: selected ? KColors.onDark : KColors.muted,
+                          fontSize: 14,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(formatCents(beverage.priceCents), style: TextStyle(color: fg, fontSize: 14)),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+/// Zustand einer Kachel: normal, Warnung (unter Schwelle, aber positiv) oder
+/// Schulden (unter 0).
+enum _Level { ok, warn, debt }
 
 class _MemberTile extends ConsumerWidget {
   const _MemberTile({
@@ -218,65 +288,70 @@ class _MemberTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final balance = summary.balanceCents;
-    final warn = balance < settings.warnThresholdCents;
+    final level = balance < 0
+        ? _Level.debt
+        : balance < settings.warnThresholdCents
+        ? _Level.warn
+        : _Level.ok;
     final fav = showFavorite ? _favorite : null;
-    return Material(
-      color: warn ? KColors.warning : KColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: warn ? KColors.negative.withValues(alpha: 0.35) : KColors.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final accent = switch (level) {
+      _Level.ok => null,
+      _Level.warn => KColors.amber,
+      _Level.debt => KColors.negative,
+    };
+    return DecoratedBox(
+      decoration: panelDecoration(color: level == _Level.debt ? KColors.debtTint : KColors.surface),
+      child: ClipRRect(
+        borderRadius: KRadius.containerBorder,
+        child: Stack(
           children: [
-            Row(
-              children: [
-                InitialsAvatar(summary.member.initials, size: 38),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    summary.member.fullName,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
+            // Akzentbalken links: Ocker = Warnung, Rot = Schulden.
+            if (accent != null) Positioned(left: 0, top: 0, bottom: 0, width: 3, child: ColoredBox(color: accent)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      InitialsAvatar(summary.member.initials, size: 38, seed: summary.member.id),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        // Lange Namen: zwei Zeilen statt „Max Musterma…“.
+                        child: Text(
+                          summary.member.fullName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, height: 1.2),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      _TodayBadge(count: summary.todayCount, tooltip: context.l10n.today(summary.todayCount)),
+                    ],
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  // Betrag schrumpft bei Bedarf, statt umzubrechen.
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: MoneyText(balance, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700)),
+                  // Kontostand steht allein und mittig im freien Raum.
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: MoneyText(balance, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  context.l10n.today(summary.todayCount),
-                  style: const TextStyle(fontSize: 15, color: KColors.muted),
-                ),
-              ],
-            ),
-            const Spacer(),
-            if (showFavorite) ...[
-              SizedBox(
-                height: KTouch.primary,
-                child: fav == null
-                    ? const SizedBox.shrink()
-                    : FilledButton.tonalIcon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: KColors.brassTint,
+                  if (fav != null) ...[
+                    SizedBox(
+                      height: KTouch.min,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
                           foregroundColor: KColors.text,
+                          backgroundColor: KColors.brassTint,
                           side: const BorderSide(color: KColors.brass),
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                         ),
                         onPressed: () => _book(context, ref, fav),
-                        icon: Icon(beverageIcon(fav.icon), size: 24, color: KColors.brass),
+                        icon: Icon(beverageIcon(fav.icon), size: 22, color: KColors.brass),
                         label: Flexible(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
@@ -284,30 +359,47 @@ class _MemberTile extends ConsumerWidget {
                           ),
                         ),
                       ),
-              ),
-              const SizedBox(height: 8),
-            ],
-            SizedBox(
-              height: KTouch.primary,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: 64,
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                      onPressed: () => _undoLast(context, ref),
-                      child: const Icon(Icons.remove, size: 26),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(padding: EdgeInsets.zero),
-                      onPressed: selected == null ? null : () => _book(context, ref, selected),
-                      icon: const Icon(Icons.add, size: 26),
-                      label: Text(selected == null ? '' : formatCents(selected!.priceCents)),
-                    ),
+                    const SizedBox(height: 10),
+                  ] else if (showFavorite)
+                    const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Sekundär: kompakter, runder Rahmen-Button.
+                      SizedBox.square(
+                        dimension: KTouch.min,
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            shape: const CircleBorder(),
+                            minimumSize: const Size.square(KTouch.min),
+                          ),
+                          onPressed: () => _undoLast(context, ref),
+                          child: const Icon(Icons.remove, size: 22),
+                        ),
+                      ),
+                      // Primär: Pille, rechtsbündig, mit Icon des gewählten Getränks.
+                      FilledButton(
+                        style: pillButtonStyle.copyWith(minimumSize: const WidgetStatePropertyAll(Size(112, 52))),
+                        onPressed: selected == null ? null : () => _book(context, ref, selected),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.add, size: 22),
+                            if (selected != null) ...[
+                              const SizedBox(width: 6),
+                              Icon(beverageIcon(selected!.icon), size: 20),
+                              const SizedBox(width: 6),
+                              Text(
+                                formatCents(selected!.priceCents),
+                                style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -317,4 +409,36 @@ class _MemberTile extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Dezentes Badge „☕ 2“ – Getränke heute.
+class _TodayBadge extends StatelessWidget {
+  const _TodayBadge({required this.count, required this.tooltip});
+  final int count;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(color: KColors.surfaceAlt, borderRadius: KRadius.controlBorder),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.coffee_outlined, size: 15, color: KColors.muted),
+          const SizedBox(width: 4),
+          Text(
+            '$count',
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: KColors.muted,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

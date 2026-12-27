@@ -10,6 +10,8 @@ import '../providers.dart';
 import '../theme.dart';
 import 'member_dialog.dart';
 
+const _num = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
+
 enum _Sort { alpha, balance, month, total }
 
 String _sortLabel(AppLocalizations l, _Sort s) => switch (s) {
@@ -128,8 +130,7 @@ class _MembersPageState extends ConsumerState<MembersPage> {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-            child: Card(
-              clipBehavior: Clip.antiAlias,
+            child: Panel(
               child: Column(
                 children: [
                   Container(
@@ -162,12 +163,13 @@ class _MembersPageState extends ConsumerState<MembersPage> {
                         ? Center(
                             child: Text(context.l10n.noMembers, style: TextStyle(color: KColors.muted)),
                           )
-                        : ListView.separated(
+                        : ListView.builder(
                             itemCount: list.length,
-                            separatorBuilder: (_, _) => const Divider(height: 1),
                             itemBuilder: (context, i) {
                               final s = list[i];
-                              return Padding(
+                              return ZebraRow(
+                                index: i,
+                                isLast: i == list.length - 1,
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                                 child: Row(
                                   children: [
@@ -175,7 +177,7 @@ class _MembersPageState extends ConsumerState<MembersPage> {
                                       flex: 4,
                                       child: Row(
                                         children: [
-                                          InitialsAvatar(s.member.initials),
+                                          InitialsAvatar(s.member.initials, seed: s.member.id),
                                           const SizedBox(width: 10),
                                           Flexible(
                                             child: Text(
@@ -199,8 +201,14 @@ class _MembersPageState extends ConsumerState<MembersPage> {
                                       flex: 2,
                                       child: Align(alignment: Alignment.centerRight, child: MoneyText(s.balanceCents)),
                                     ),
-                                    Expanded(flex: 2, child: Text('${s.monthCount}', textAlign: TextAlign.right)),
-                                    Expanded(flex: 2, child: Text('${s.totalCount}', textAlign: TextAlign.right)),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Text('${s.monthCount}', textAlign: TextAlign.right, style: _num),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Text('${s.totalCount}', textAlign: TextAlign.right, style: _num),
+                                    ),
                                     SizedBox(
                                       width: 172,
                                       child: Row(

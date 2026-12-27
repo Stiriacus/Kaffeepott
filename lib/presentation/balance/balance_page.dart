@@ -75,44 +75,59 @@ class _BalancePageState extends ConsumerState<BalancePage> {
                     ),
                     const SizedBox(height: 10),
                     Expanded(
-                      child: ListView.separated(
-                        itemCount: list.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 8),
-                        itemBuilder: (context, i) {
-                          final s = list[i];
-                          final isSel = s.member.id == selectedId;
-                          return Material(
-                            color: isSel ? KColors.brassTint : KColors.surface,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              side: BorderSide(color: isSel ? KColors.brass : KColors.border, width: isSel ? 2 : 1),
-                            ),
-                            child: ListTile(
-                              leading: InitialsAvatar(s.member.initials),
-                              title: Text(
-                                s.member.fullName,
-                                style: TextStyle(color: s.member.active ? KColors.text : KColors.muted),
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  MoneyText(
-                                    s.balanceCents,
-                                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                                  ),
-                                  if (isSel) const Icon(Icons.chevron_right),
-                                ],
-                              ),
+                      // Geschlossene Liste: Trennlinien + Zebra, Auswahl mit
+                      // kupferner Akzentkante links.
+                      child: Panel(
+                        child: ListView.builder(
+                          itemCount: list.length,
+                          itemBuilder: (context, i) {
+                            final s = list[i];
+                            final isSel = s.member.id == selectedId;
+                            return InkWell(
                               onTap: () => ref.read(balanceMemberProvider.notifier).set(s.member.id),
-                            ),
-                          );
-                        },
+                              child: Container(
+                                constraints: const BoxConstraints(minHeight: 56),
+                                padding: EdgeInsets.fromLTRB(isSel ? 7 : 10, 8, 10, 8),
+                                decoration: BoxDecoration(
+                                  color: isSel ? KColors.brassTint : (i.isOdd ? KColors.zebra : null),
+                                  border: Border(
+                                    left: isSel ? const BorderSide(color: KColors.copper, width: 3) : BorderSide.none,
+                                    bottom: i == list.length - 1
+                                        ? BorderSide.none
+                                        : const BorderSide(color: KColors.rowDivider),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    InitialsAvatar(s.member.initials, size: 34, seed: s.member.id),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        s.member.fullName,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: s.member.active ? KColors.text : KColors.muted,
+                                          fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                    MoneyText(
+                                      s.balanceCents,
+                                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ],
                 );
                 final detail = selected == null
-                    ? Card(
+                    ? Panel(
                         child: Center(
                           child: Text(context.l10n.selectPerson, style: TextStyle(color: KColors.muted)),
                         ),
@@ -212,13 +227,13 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
     final entries = ref.watch(recentEntriesProvider(s.member.id)).value ?? const <LedgerEntry>[];
     final cents = _cents;
 
-    return Card(
+    return Panel(
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
           Row(
             children: [
-              InitialsAvatar(s.member.initials, size: 52),
+              InitialsAvatar(s.member.initials, size: 52, seed: s.member.id),
               const SizedBox(width: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,10 +241,10 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                   Text(s.member.fullName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
                   Row(
                     children: [
-                      Text(context.l10n.currentBalance, style: TextStyle(color: KColors.muted)),
+                      Text(context.l10n.currentBalance, style: const TextStyle(color: KColors.muted)),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: KColors.surfaceAlt, borderRadius: BorderRadius.circular(4)),
+                        decoration: BoxDecoration(color: KColors.surfaceAlt, borderRadius: KRadius.controlBorder),
                         child: MoneyText(s.balanceCents, style: const TextStyle(fontWeight: FontWeight.w600)),
                       ),
                     ],
@@ -239,25 +254,13 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
             ],
           ),
           const Divider(height: 24),
-          Text(context.l10n.quickDeposit, style: TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              for (final e in [5, 10, 20, 50]) ...[
-                Expanded(
-                  child: FilledButton(onPressed: () => _quick(e), child: Text(formatWholeEuros(e, signed: true))),
-                ),
-                if (e != 50) const SizedBox(width: 10),
-              ],
-            ],
-          ),
-          const SizedBox(height: 12),
           SizedBox(
-            height: 250,
+            height: 260,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
+                  // Modus → Betrag → Schnelltasten, ohne Leerraum dazwischen.
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -271,6 +274,29 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                         onSelectionChanged: (v) => setState(() => _correction = v.first),
                       ),
                       const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: KColors.border),
+                          borderRadius: KRadius.controlBorder,
+                        ),
+                        child: Row(
+                          children: [
+                            Text(context.l10n.inputLabel, style: const TextStyle(color: KColors.muted)),
+                            const Spacer(),
+                            Text(
+                              formatCents(cents ?? 0, signed: true),
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
                       if (_correction)
                         SegmentedButton<bool>(
                           segments: [
@@ -280,49 +306,47 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                           selected: {_negative},
                           showSelectedIcon: false,
                           onSelectionChanged: (v) => setState(() => _negative = v.first),
-                        ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(color: KColors.border),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
+                        )
+                      else ...[
+                        Text(context.l10n.quickDeposit, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 8),
+                        Row(
                           children: [
-                            Text(context.l10n.inputLabel, style: TextStyle(color: KColors.muted)),
-                            const Spacer(),
-                            Text(
-                              formatCents(cents ?? 0, signed: true),
-                              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
-                            ),
+                            for (final e in [5, 10, 20, 50]) ...[
+                              Expanded(
+                                child: FilledButton(
+                                  style: pillButtonStyle,
+                                  onPressed: () => _quick(e),
+                                  child: FittedBox(child: Text(formatWholeEuros(e, signed: true))),
+                                ),
+                              ),
+                              if (e != 50) const SizedBox(width: 8),
+                            ],
                           ],
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 16),
                 SizedBox(width: 270, child: NumPad(onKey: _key)),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           FilledButton.icon(
             onPressed: cents == null || cents == 0 ? null : _submit,
             icon: const Icon(Icons.check),
             label: Text(context.l10n.bookAmount),
           ),
-          const Divider(height: 24),
+          const Divider(height: 28),
           Text(context.l10n.recentTransactions(s.member.fullName), style: const TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          Column(
-            children: [
-              for (final e in entries)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Row(
+          const SizedBox(height: 8),
+          if (entries.isNotEmpty)
+            ZebraTable(
+              rows: [
+                for (final e in entries)
+                  Row(
                     children: [
                       SizedBox(
                         width: 170,
@@ -341,9 +365,9 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                       MoneyText(e.amountCents, colorPositive: true, style: const TextStyle(fontSize: 15)),
                     ],
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
+          const SizedBox(height: 10),
           if (paypal != null && paypal.isNotEmpty)
             Align(
               alignment: Alignment.centerRight,
