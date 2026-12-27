@@ -28,6 +28,7 @@ Exec=$DEST/kaffeepott.sh
 Icon=kaffeepott
 Terminal=false
 Categories=Office;Finance;
+StartupWMClass=de.kaffeepott.kaffeepott
 DESKTOP
 update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
 

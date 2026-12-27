@@ -256,7 +256,8 @@ class _Sidebar extends StatelessWidget {
     child: Column(
       children: [
         const SizedBox(height: 18),
-        const Icon(Icons.coffee, size: 44, color: KColors.brass),
+        // App-Logo (Quelle: packaging/icon.svg) – dasselbe Motiv wie das App-Icon.
+        Image.asset('assets/branding/logo.png', width: 56, height: 56, filterQuality: FilterQuality.medium),
         const SizedBox(height: 4),
         const Text(
           'Kaffeepott',
