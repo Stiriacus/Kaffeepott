@@ -10,12 +10,11 @@ Future<bool> showPinDialog(BuildContext context, {required String expected}) asy
   return pin != null;
 }
 
-Future<String?> showPinEntry(
-  BuildContext context, {
-  required String title,
-  bool Function(String pin)? verify,
-}) =>
-    showDialog<String>(context: context, builder: (_) => _PinDialog(title: title, verify: verify));
+Future<String?> showPinEntry(BuildContext context, {required String title, bool Function(String pin)? verify}) =>
+    showDialog<String>(
+      context: context,
+      builder: (_) => _PinDialog(title: title, verify: verify),
+    );
 
 class _PinDialog extends StatefulWidget {
   const _PinDialog({required this.title, this.verify});
@@ -54,38 +53,36 @@ class _PinDialogState extends State<_PinDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.title),
-        content: SizedBox(
-          width: 280,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+    title: Text(widget.title),
+    content: SizedBox(
+      width: 280,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < 4; i++)
-                    Container(
-                      margin: const EdgeInsets.all(8),
-                      width: 16,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i < _pin.length ? KColors.copper : Colors.transparent,
-                        border: Border.all(color: _error ? KColors.negative : KColors.copper, width: 2),
-                      ),
-                    ),
-                ],
-              ),
-              SizedBox(
-                height: 20,
-                child: _error
-                    ? const Text('Falsche PIN', style: TextStyle(color: KColors.negative))
-                    : null,
-              ),
-              SizedBox(height: 220, child: NumPad(onKey: _key, showComma: false)),
+              for (var i = 0; i < 4; i++)
+                Container(
+                  margin: const EdgeInsets.all(8),
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i < _pin.length ? KColors.copper : Colors.transparent,
+                    border: Border.all(color: _error ? KColors.negative : KColors.copper, width: 2),
+                  ),
+                ),
             ],
           ),
-        ),
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Abbrechen'))],
-      );
+          SizedBox(
+            height: 20,
+            child: _error ? const Text('Falsche PIN', style: TextStyle(color: KColors.negative)) : null,
+          ),
+          SizedBox(height: 220, child: NumPad(onKey: _key, showComma: false)),
+        ],
+      ),
+    ),
+    actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Abbrechen'))],
+  );
 }

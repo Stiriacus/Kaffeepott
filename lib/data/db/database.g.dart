@@ -3,8 +3,7 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
-class $BeveragesTable extends Beverages
-    with TableInfo<$BeveragesTable, BeverageRow> {
+class $BeveragesTable extends Beverages with TableInfo<$BeveragesTable, BeverageRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -18,9 +17,7 @@ class $BeveragesTable extends Beverages
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
@@ -31,9 +28,7 @@ class $BeveragesTable extends Beverages
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _priceCentsMeta = const VerificationMeta(
-    'priceCents',
-  );
+  static const VerificationMeta _priceCentsMeta = const VerificationMeta('priceCents');
   @override
   late final GeneratedColumn<int> priceCents = GeneratedColumn<int>(
     'price_cents',
@@ -53,9 +48,7 @@ class $BeveragesTable extends Beverages
     requiredDuringInsert: false,
     defaultValue: const Constant('coffee'),
   );
-  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
-    'sortOrder',
-  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta('sortOrder');
   @override
   late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
     'sort_order',
@@ -73,68 +66,41 @@ class $BeveragesTable extends Beverages
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("active" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    name,
-    priceCents,
-    icon,
-    sortOrder,
-    active,
-  ];
+  List<GeneratedColumn> get $columns => [id, name, priceCents, icon, sortOrder, active];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'beverages';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<BeverageRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<BeverageRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('price_cents')) {
-      context.handle(
-        _priceCentsMeta,
-        priceCents.isAcceptableOrUnknown(data['price_cents']!, _priceCentsMeta),
-      );
+      context.handle(_priceCentsMeta, priceCents.isAcceptableOrUnknown(data['price_cents']!, _priceCentsMeta));
     } else if (isInserting) {
       context.missing(_priceCentsMeta);
     }
     if (data.containsKey('icon')) {
-      context.handle(
-        _iconMeta,
-        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
-      );
+      context.handle(_iconMeta, icon.isAcceptableOrUnknown(data['icon']!, _iconMeta));
     }
     if (data.containsKey('sort_order')) {
-      context.handle(
-        _sortOrderMeta,
-        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
-      );
+      context.handle(_sortOrderMeta, sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
     }
     if (data.containsKey('active')) {
-      context.handle(
-        _activeMeta,
-        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
-      );
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
     }
     return context;
   }
@@ -145,30 +111,12 @@ class $BeveragesTable extends Beverages
   BeverageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return BeverageRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      priceCents: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}price_cents'],
-      )!,
-      icon: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}icon'],
-      )!,
-      sortOrder: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sort_order'],
-      )!,
-      active: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}active'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      priceCents: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}price_cents'])!,
+      icon: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}icon'])!,
+      sortOrder: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
+      active: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}active'])!,
     );
   }
 
@@ -216,10 +164,7 @@ class BeverageRow extends DataClass implements Insertable<BeverageRow> {
     );
   }
 
-  factory BeverageRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory BeverageRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return BeverageRow(
       id: serializer.fromJson<int>(json['id']),
@@ -243,28 +188,20 @@ class BeverageRow extends DataClass implements Insertable<BeverageRow> {
     };
   }
 
-  BeverageRow copyWith({
-    int? id,
-    String? name,
-    int? priceCents,
-    String? icon,
-    int? sortOrder,
-    bool? active,
-  }) => BeverageRow(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    priceCents: priceCents ?? this.priceCents,
-    icon: icon ?? this.icon,
-    sortOrder: sortOrder ?? this.sortOrder,
-    active: active ?? this.active,
-  );
+  BeverageRow copyWith({int? id, String? name, int? priceCents, String? icon, int? sortOrder, bool? active}) =>
+      BeverageRow(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        priceCents: priceCents ?? this.priceCents,
+        icon: icon ?? this.icon,
+        sortOrder: sortOrder ?? this.sortOrder,
+        active: active ?? this.active,
+      );
   BeverageRow copyWithCompanion(BeveragesCompanion data) {
     return BeverageRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
-      priceCents: data.priceCents.present
-          ? data.priceCents.value
-          : this.priceCents,
+      priceCents: data.priceCents.present ? data.priceCents.value : this.priceCents,
       icon: data.icon.present ? data.icon.value : this.icon,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       active: data.active.present ? data.active.value : this.active,
@@ -285,8 +222,7 @@ class BeverageRow extends DataClass implements Insertable<BeverageRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, priceCents, icon, sortOrder, active);
+  int get hashCode => Object.hash(id, name, priceCents, icon, sortOrder, active);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -411,13 +347,9 @@ class $MembersTable extends Members with TableInfo<$MembersTable, MemberRow> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _firstNameMeta = const VerificationMeta(
-    'firstName',
-  );
+  static const VerificationMeta _firstNameMeta = const VerificationMeta('firstName');
   @override
   late final GeneratedColumn<String> firstName = GeneratedColumn<String>(
     'first_name',
@@ -426,9 +358,7 @@ class $MembersTable extends Members with TableInfo<$MembersTable, MemberRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _lastNameMeta = const VerificationMeta(
-    'lastName',
-  );
+  static const VerificationMeta _lastNameMeta = const VerificationMeta('lastName');
   @override
   late final GeneratedColumn<String> lastName = GeneratedColumn<String>(
     'last_name',
@@ -437,9 +367,7 @@ class $MembersTable extends Members with TableInfo<$MembersTable, MemberRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _shortNameMeta = const VerificationMeta(
-    'shortName',
-  );
+  static const VerificationMeta _shortNameMeta = const VerificationMeta('shortName');
   @override
   late final GeneratedColumn<String> shortName = GeneratedColumn<String>(
     'short_name',
@@ -448,8 +376,7 @@ class $MembersTable extends Members with TableInfo<$MembersTable, MemberRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _favoriteBeverageIdMeta =
-      const VerificationMeta('favoriteBeverageId');
+  static const VerificationMeta _favoriteBeverageIdMeta = const VerificationMeta('favoriteBeverageId');
   @override
   late final GeneratedColumn<int> favoriteBeverageId = GeneratedColumn<int>(
     'favorite_beverage_id',
@@ -457,9 +384,7 @@ class $MembersTable extends Members with TableInfo<$MembersTable, MemberRow> {
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES beverages (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES beverages (id)'),
   );
   static const VerificationMeta _activeMeta = const VerificationMeta('active');
   @override
@@ -469,14 +394,10 @@ class $MembersTable extends Members with TableInfo<$MembersTable, MemberRow> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("active" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _archivedMeta = const VerificationMeta(
-    'archived',
-  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta('archived');
   @override
   late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
     'archived',
@@ -484,14 +405,10 @@ class $MembersTable extends Members with TableInfo<$MembersTable, MemberRow> {
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("archived" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("archived" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -518,63 +435,39 @@ class $MembersTable extends Members with TableInfo<$MembersTable, MemberRow> {
   String get actualTableName => $name;
   static const String $name = 'members';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<MemberRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<MemberRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('first_name')) {
-      context.handle(
-        _firstNameMeta,
-        firstName.isAcceptableOrUnknown(data['first_name']!, _firstNameMeta),
-      );
+      context.handle(_firstNameMeta, firstName.isAcceptableOrUnknown(data['first_name']!, _firstNameMeta));
     } else if (isInserting) {
       context.missing(_firstNameMeta);
     }
     if (data.containsKey('last_name')) {
-      context.handle(
-        _lastNameMeta,
-        lastName.isAcceptableOrUnknown(data['last_name']!, _lastNameMeta),
-      );
+      context.handle(_lastNameMeta, lastName.isAcceptableOrUnknown(data['last_name']!, _lastNameMeta));
     } else if (isInserting) {
       context.missing(_lastNameMeta);
     }
     if (data.containsKey('short_name')) {
-      context.handle(
-        _shortNameMeta,
-        shortName.isAcceptableOrUnknown(data['short_name']!, _shortNameMeta),
-      );
+      context.handle(_shortNameMeta, shortName.isAcceptableOrUnknown(data['short_name']!, _shortNameMeta));
     }
     if (data.containsKey('favorite_beverage_id')) {
       context.handle(
         _favoriteBeverageIdMeta,
-        favoriteBeverageId.isAcceptableOrUnknown(
-          data['favorite_beverage_id']!,
-          _favoriteBeverageIdMeta,
-        ),
+        favoriteBeverageId.isAcceptableOrUnknown(data['favorite_beverage_id']!, _favoriteBeverageIdMeta),
       );
     }
     if (data.containsKey('active')) {
-      context.handle(
-        _activeMeta,
-        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
-      );
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
     }
     if (data.containsKey('archived')) {
-      context.handle(
-        _archivedMeta,
-        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
-      );
+      context.handle(_archivedMeta, archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     }
     return context;
   }
@@ -585,38 +478,17 @@ class $MembersTable extends Members with TableInfo<$MembersTable, MemberRow> {
   MemberRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MemberRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      firstName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}first_name'],
-      )!,
-      lastName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}last_name'],
-      )!,
-      shortName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}short_name'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      firstName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}first_name'])!,
+      lastName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}last_name'])!,
+      shortName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}short_name']),
       favoriteBeverageId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}favorite_beverage_id'],
       ),
-      active: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}active'],
-      )!,
-      archived: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}archived'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
+      active: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}active'])!,
+      archived: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}archived'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
   }
 
@@ -668,22 +540,15 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
       id: Value(id),
       firstName: Value(firstName),
       lastName: Value(lastName),
-      shortName: shortName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(shortName),
-      favoriteBeverageId: favoriteBeverageId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(favoriteBeverageId),
+      shortName: shortName == null && nullToAbsent ? const Value.absent() : Value(shortName),
+      favoriteBeverageId: favoriteBeverageId == null && nullToAbsent ? const Value.absent() : Value(favoriteBeverageId),
       active: Value(active),
       archived: Value(archived),
       createdAt: Value(createdAt),
     );
   }
 
-  factory MemberRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory MemberRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MemberRow(
       id: serializer.fromJson<int>(json['id']),
@@ -725,9 +590,7 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
     shortName: shortName.present ? shortName.value : this.shortName,
-    favoriteBeverageId: favoriteBeverageId.present
-        ? favoriteBeverageId.value
-        : this.favoriteBeverageId,
+    favoriteBeverageId: favoriteBeverageId.present ? favoriteBeverageId.value : this.favoriteBeverageId,
     active: active ?? this.active,
     archived: archived ?? this.archived,
     createdAt: createdAt ?? this.createdAt,
@@ -738,9 +601,7 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
       firstName: data.firstName.present ? data.firstName.value : this.firstName,
       lastName: data.lastName.present ? data.lastName.value : this.lastName,
       shortName: data.shortName.present ? data.shortName.value : this.shortName,
-      favoriteBeverageId: data.favoriteBeverageId.present
-          ? data.favoriteBeverageId.value
-          : this.favoriteBeverageId,
+      favoriteBeverageId: data.favoriteBeverageId.present ? data.favoriteBeverageId.value : this.favoriteBeverageId,
       active: data.active.present ? data.active.value : this.active,
       archived: data.archived.present ? data.archived.value : this.archived,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -763,16 +624,7 @@ class MemberRow extends DataClass implements Insertable<MemberRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    firstName,
-    lastName,
-    shortName,
-    favoriteBeverageId,
-    active,
-    archived,
-    createdAt,
-  );
+  int get hashCode => Object.hash(id, firstName, lastName, shortName, favoriteBeverageId, active, archived, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -832,8 +684,7 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
       if (firstName != null) 'first_name': firstName,
       if (lastName != null) 'last_name': lastName,
       if (shortName != null) 'short_name': shortName,
-      if (favoriteBeverageId != null)
-        'favorite_beverage_id': favoriteBeverageId,
+      if (favoriteBeverageId != null) 'favorite_beverage_id': favoriteBeverageId,
       if (active != null) 'active': active,
       if (archived != null) 'archived': archived,
       if (createdAt != null) 'created_at': createdAt,
@@ -908,8 +759,7 @@ class MembersCompanion extends UpdateCompanion<MemberRow> {
   }
 }
 
-class $LedgerEntriesTable extends LedgerEntries
-    with TableInfo<$LedgerEntriesTable, LedgerRow> {
+class $LedgerEntriesTable extends LedgerEntries with TableInfo<$LedgerEntriesTable, LedgerRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -923,13 +773,9 @@ class $LedgerEntriesTable extends LedgerEntries
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _memberIdMeta = const VerificationMeta(
-    'memberId',
-  );
+  static const VerificationMeta _memberIdMeta = const VerificationMeta('memberId');
   @override
   late final GeneratedColumn<int> memberId = GeneratedColumn<int>(
     'member_id',
@@ -937,13 +783,9 @@ class $LedgerEntriesTable extends LedgerEntries
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES members (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES members (id)'),
   );
-  static const VerificationMeta _amountCentsMeta = const VerificationMeta(
-    'amountCents',
-  );
+  static const VerificationMeta _amountCentsMeta = const VerificationMeta('amountCents');
   @override
   late final GeneratedColumn<int> amountCents = GeneratedColumn<int>(
     'amount_cents',
@@ -953,17 +795,14 @@ class $LedgerEntriesTable extends LedgerEntries
     requiredDuringInsert: true,
   );
   @override
-  late final GeneratedColumnWithTypeConverter<EntryType, String> type =
-      GeneratedColumn<String>(
-        'type',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<EntryType>($LedgerEntriesTable.$convertertype);
-  static const VerificationMeta _beverageIdMeta = const VerificationMeta(
-    'beverageId',
-  );
+  late final GeneratedColumnWithTypeConverter<EntryType, String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<EntryType>($LedgerEntriesTable.$convertertype);
+  static const VerificationMeta _beverageIdMeta = const VerificationMeta('beverageId');
   @override
   late final GeneratedColumn<int> beverageId = GeneratedColumn<int>(
     'beverage_id',
@@ -971,13 +810,9 @@ class $LedgerEntriesTable extends LedgerEntries
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES beverages (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES beverages (id)'),
   );
-  static const VerificationMeta _beverageNameMeta = const VerificationMeta(
-    'beverageName',
-  );
+  static const VerificationMeta _beverageNameMeta = const VerificationMeta('beverageName');
   @override
   late final GeneratedColumn<String> beverageName = GeneratedColumn<String>(
     'beverage_name',
@@ -986,9 +821,7 @@ class $LedgerEntriesTable extends LedgerEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _reversesEntryIdMeta = const VerificationMeta(
-    'reversesEntryId',
-  );
+  static const VerificationMeta _reversesEntryIdMeta = const VerificationMeta('reversesEntryId');
   @override
   late final GeneratedColumn<int> reversesEntryId = GeneratedColumn<int>(
     'reverses_entry_id',
@@ -996,13 +829,9 @@ class $LedgerEntriesTable extends LedgerEntries
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES ledger_entries (id)',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES ledger_entries (id)'),
   );
-  static const VerificationMeta _reversedMeta = const VerificationMeta(
-    'reversed',
-  );
+  static const VerificationMeta _reversedMeta = const VerificationMeta('reversed');
   @override
   late final GeneratedColumn<bool> reversed = GeneratedColumn<bool>(
     'reversed',
@@ -1010,9 +839,7 @@ class $LedgerEntriesTable extends LedgerEntries
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("reversed" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("reversed" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
@@ -1024,9 +851,7 @@ class $LedgerEntriesTable extends LedgerEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -1054,75 +879,42 @@ class $LedgerEntriesTable extends LedgerEntries
   String get actualTableName => $name;
   static const String $name = 'ledger_entries';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<LedgerRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<LedgerRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('member_id')) {
-      context.handle(
-        _memberIdMeta,
-        memberId.isAcceptableOrUnknown(data['member_id']!, _memberIdMeta),
-      );
+      context.handle(_memberIdMeta, memberId.isAcceptableOrUnknown(data['member_id']!, _memberIdMeta));
     } else if (isInserting) {
       context.missing(_memberIdMeta);
     }
     if (data.containsKey('amount_cents')) {
-      context.handle(
-        _amountCentsMeta,
-        amountCents.isAcceptableOrUnknown(
-          data['amount_cents']!,
-          _amountCentsMeta,
-        ),
-      );
+      context.handle(_amountCentsMeta, amountCents.isAcceptableOrUnknown(data['amount_cents']!, _amountCentsMeta));
     } else if (isInserting) {
       context.missing(_amountCentsMeta);
     }
     if (data.containsKey('beverage_id')) {
-      context.handle(
-        _beverageIdMeta,
-        beverageId.isAcceptableOrUnknown(data['beverage_id']!, _beverageIdMeta),
-      );
+      context.handle(_beverageIdMeta, beverageId.isAcceptableOrUnknown(data['beverage_id']!, _beverageIdMeta));
     }
     if (data.containsKey('beverage_name')) {
-      context.handle(
-        _beverageNameMeta,
-        beverageName.isAcceptableOrUnknown(
-          data['beverage_name']!,
-          _beverageNameMeta,
-        ),
-      );
+      context.handle(_beverageNameMeta, beverageName.isAcceptableOrUnknown(data['beverage_name']!, _beverageNameMeta));
     }
     if (data.containsKey('reverses_entry_id')) {
       context.handle(
         _reversesEntryIdMeta,
-        reversesEntryId.isAcceptableOrUnknown(
-          data['reverses_entry_id']!,
-          _reversesEntryIdMeta,
-        ),
+        reversesEntryId.isAcceptableOrUnknown(data['reverses_entry_id']!, _reversesEntryIdMeta),
       );
     }
     if (data.containsKey('reversed')) {
-      context.handle(
-        _reversedMeta,
-        reversed.isAcceptableOrUnknown(data['reversed']!, _reversedMeta),
-      );
+      context.handle(_reversedMeta, reversed.isAcceptableOrUnknown(data['reversed']!, _reversedMeta));
     }
     if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
+      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -1135,48 +927,18 @@ class $LedgerEntriesTable extends LedgerEntries
   LedgerRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LedgerRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      memberId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}member_id'],
-      )!,
-      amountCents: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}amount_cents'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      memberId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}member_id'])!,
+      amountCents: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}amount_cents'])!,
       type: $LedgerEntriesTable.$convertertype.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}type'],
-        )!,
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}type'])!,
       ),
-      beverageId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}beverage_id'],
-      ),
-      beverageName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}beverage_name'],
-      ),
-      reversesEntryId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}reverses_entry_id'],
-      ),
-      reversed: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}reversed'],
-      )!,
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
+      beverageId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}beverage_id']),
+      beverageName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}beverage_name']),
+      reversesEntryId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}reverses_entry_id']),
+      reversed: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}reversed'])!,
+      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
   }
 
@@ -1185,8 +947,9 @@ class $LedgerEntriesTable extends LedgerEntries
     return $LedgerEntriesTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<EntryType, String, String> $convertertype =
-      const EnumNameConverter<EntryType>(EntryType.values);
+  static JsonTypeConverter2<EntryType, String, String> $convertertype = const EnumNameConverter<EntryType>(
+    EntryType.values,
+  );
 }
 
 class LedgerRow extends DataClass implements Insertable<LedgerRow> {
@@ -1219,9 +982,7 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
     map['member_id'] = Variable<int>(memberId);
     map['amount_cents'] = Variable<int>(amountCents);
     {
-      map['type'] = Variable<String>(
-        $LedgerEntriesTable.$convertertype.toSql(type),
-      );
+      map['type'] = Variable<String>($LedgerEntriesTable.$convertertype.toSql(type));
     }
     if (!nullToAbsent || beverageId != null) {
       map['beverage_id'] = Variable<int>(beverageId);
@@ -1246,33 +1007,22 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
       memberId: Value(memberId),
       amountCents: Value(amountCents),
       type: Value(type),
-      beverageId: beverageId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(beverageId),
-      beverageName: beverageName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(beverageName),
-      reversesEntryId: reversesEntryId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(reversesEntryId),
+      beverageId: beverageId == null && nullToAbsent ? const Value.absent() : Value(beverageId),
+      beverageName: beverageName == null && nullToAbsent ? const Value.absent() : Value(beverageName),
+      reversesEntryId: reversesEntryId == null && nullToAbsent ? const Value.absent() : Value(reversesEntryId),
       reversed: Value(reversed),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
     );
   }
 
-  factory LedgerRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory LedgerRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LedgerRow(
       id: serializer.fromJson<int>(json['id']),
       memberId: serializer.fromJson<int>(json['memberId']),
       amountCents: serializer.fromJson<int>(json['amountCents']),
-      type: $LedgerEntriesTable.$convertertype.fromJson(
-        serializer.fromJson<String>(json['type']),
-      ),
+      type: $LedgerEntriesTable.$convertertype.fromJson(serializer.fromJson<String>(json['type'])),
       beverageId: serializer.fromJson<int?>(json['beverageId']),
       beverageName: serializer.fromJson<String?>(json['beverageName']),
       reversesEntryId: serializer.fromJson<int?>(json['reversesEntryId']),
@@ -1288,9 +1038,7 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
       'id': serializer.toJson<int>(id),
       'memberId': serializer.toJson<int>(memberId),
       'amountCents': serializer.toJson<int>(amountCents),
-      'type': serializer.toJson<String>(
-        $LedgerEntriesTable.$convertertype.toJson(type),
-      ),
+      'type': serializer.toJson<String>($LedgerEntriesTable.$convertertype.toJson(type)),
       'beverageId': serializer.toJson<int?>(beverageId),
       'beverageName': serializer.toJson<String?>(beverageName),
       'reversesEntryId': serializer.toJson<int?>(reversesEntryId),
@@ -1318,9 +1066,7 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
     type: type ?? this.type,
     beverageId: beverageId.present ? beverageId.value : this.beverageId,
     beverageName: beverageName.present ? beverageName.value : this.beverageName,
-    reversesEntryId: reversesEntryId.present
-        ? reversesEntryId.value
-        : this.reversesEntryId,
+    reversesEntryId: reversesEntryId.present ? reversesEntryId.value : this.reversesEntryId,
     reversed: reversed ?? this.reversed,
     note: note.present ? note.value : this.note,
     createdAt: createdAt ?? this.createdAt,
@@ -1329,19 +1075,11 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
     return LedgerRow(
       id: data.id.present ? data.id.value : this.id,
       memberId: data.memberId.present ? data.memberId.value : this.memberId,
-      amountCents: data.amountCents.present
-          ? data.amountCents.value
-          : this.amountCents,
+      amountCents: data.amountCents.present ? data.amountCents.value : this.amountCents,
       type: data.type.present ? data.type.value : this.type,
-      beverageId: data.beverageId.present
-          ? data.beverageId.value
-          : this.beverageId,
-      beverageName: data.beverageName.present
-          ? data.beverageName.value
-          : this.beverageName,
-      reversesEntryId: data.reversesEntryId.present
-          ? data.reversesEntryId.value
-          : this.reversesEntryId,
+      beverageId: data.beverageId.present ? data.beverageId.value : this.beverageId,
+      beverageName: data.beverageName.present ? data.beverageName.value : this.beverageName,
+      reversesEntryId: data.reversesEntryId.present ? data.reversesEntryId.value : this.reversesEntryId,
       reversed: data.reversed.present ? data.reversed.value : this.reversed,
       note: data.note.present ? data.note.value : this.note,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -1497,9 +1235,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
       map['amount_cents'] = Variable<int>(amountCents.value);
     }
     if (type.present) {
-      map['type'] = Variable<String>(
-        $LedgerEntriesTable.$convertertype.toSql(type.value),
-      );
+      map['type'] = Variable<String>($LedgerEntriesTable.$convertertype.toSql(type.value));
     }
     if (beverageId.present) {
       map['beverage_id'] = Variable<int>(beverageId.value);
@@ -1540,8 +1276,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
   }
 }
 
-class $ExpensesTable extends Expenses
-    with TableInfo<$ExpensesTable, ExpenseRow> {
+class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, ExpenseRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1555,13 +1290,9 @@ class $ExpensesTable extends Expenses
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _purposeMeta = const VerificationMeta(
-    'purpose',
-  );
+  static const VerificationMeta _purposeMeta = const VerificationMeta('purpose');
   @override
   late final GeneratedColumn<String> purpose = GeneratedColumn<String>(
     'purpose',
@@ -1570,9 +1301,7 @@ class $ExpensesTable extends Expenses
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _amountCentsMeta = const VerificationMeta(
-    'amountCents',
-  );
+  static const VerificationMeta _amountCentsMeta = const VerificationMeta('amountCents');
   @override
   late final GeneratedColumn<int> amountCents = GeneratedColumn<int>(
     'amount_cents',
@@ -1581,9 +1310,7 @@ class $ExpensesTable extends Expenses
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -1600,39 +1327,24 @@ class $ExpensesTable extends Expenses
   String get actualTableName => $name;
   static const String $name = 'expenses';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<ExpenseRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<ExpenseRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('purpose')) {
-      context.handle(
-        _purposeMeta,
-        purpose.isAcceptableOrUnknown(data['purpose']!, _purposeMeta),
-      );
+      context.handle(_purposeMeta, purpose.isAcceptableOrUnknown(data['purpose']!, _purposeMeta));
     } else if (isInserting) {
       context.missing(_purposeMeta);
     }
     if (data.containsKey('amount_cents')) {
-      context.handle(
-        _amountCentsMeta,
-        amountCents.isAcceptableOrUnknown(
-          data['amount_cents']!,
-          _amountCentsMeta,
-        ),
-      );
+      context.handle(_amountCentsMeta, amountCents.isAcceptableOrUnknown(data['amount_cents']!, _amountCentsMeta));
     } else if (isInserting) {
       context.missing(_amountCentsMeta);
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -1645,22 +1357,10 @@ class $ExpensesTable extends Expenses
   ExpenseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ExpenseRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      purpose: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}purpose'],
-      )!,
-      amountCents: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}amount_cents'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      purpose: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}purpose'])!,
+      amountCents: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}amount_cents'])!,
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
   }
 
@@ -1675,12 +1375,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
   final String purpose;
   final int amountCents;
   final DateTime createdAt;
-  const ExpenseRow({
-    required this.id,
-    required this.purpose,
-    required this.amountCents,
-    required this.createdAt,
-  });
+  const ExpenseRow({required this.id, required this.purpose, required this.amountCents, required this.createdAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1700,10 +1395,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     );
   }
 
-  factory ExpenseRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory ExpenseRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ExpenseRow(
       id: serializer.fromJson<int>(json['id']),
@@ -1723,12 +1415,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     };
   }
 
-  ExpenseRow copyWith({
-    int? id,
-    String? purpose,
-    int? amountCents,
-    DateTime? createdAt,
-  }) => ExpenseRow(
+  ExpenseRow copyWith({int? id, String? purpose, int? amountCents, DateTime? createdAt}) => ExpenseRow(
     id: id ?? this.id,
     purpose: purpose ?? this.purpose,
     amountCents: amountCents ?? this.amountCents,
@@ -1738,9 +1425,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     return ExpenseRow(
       id: data.id.present ? data.id.value : this.id,
       purpose: data.purpose.present ? data.purpose.value : this.purpose,
-      amountCents: data.amountCents.present
-          ? data.amountCents.value
-          : this.amountCents,
+      amountCents: data.amountCents.present ? data.amountCents.value : this.amountCents,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1845,8 +1530,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
   }
 }
 
-class $SettingsTable extends Settings
-    with TableInfo<$SettingsTable, SettingRow> {
+class $SettingsTable extends Settings with TableInfo<$SettingsTable, SettingRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1877,25 +1561,16 @@ class $SettingsTable extends Settings
   String get actualTableName => $name;
   static const String $name = 'settings';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<SettingRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<SettingRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('key')) {
-      context.handle(
-        _keyMeta,
-        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
-      );
+      context.handle(_keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
     } else if (isInserting) {
       context.missing(_keyMeta);
     }
     if (data.containsKey('value')) {
-      context.handle(
-        _valueMeta,
-        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
-      );
+      context.handle(_valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
     }
     return context;
   }
@@ -1906,14 +1581,8 @@ class $SettingsTable extends Settings
   SettingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SettingRow(
-      key: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}key'],
-      )!,
-      value: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}value'],
-      ),
+      key: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}key'])!,
+      value: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}value']),
     );
   }
 
@@ -1940,16 +1609,11 @@ class SettingRow extends DataClass implements Insertable<SettingRow> {
   SettingsCompanion toCompanion(bool nullToAbsent) {
     return SettingsCompanion(
       key: Value(key),
-      value: value == null && nullToAbsent
-          ? const Value.absent()
-          : Value(value),
+      value: value == null && nullToAbsent ? const Value.absent() : Value(value),
     );
   }
 
-  factory SettingRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory SettingRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SettingRow(
       key: serializer.fromJson<String>(json['key']),
@@ -1959,19 +1623,11 @@ class SettingRow extends DataClass implements Insertable<SettingRow> {
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'key': serializer.toJson<String>(key),
-      'value': serializer.toJson<String?>(value),
-    };
+    return <String, dynamic>{'key': serializer.toJson<String>(key), 'value': serializer.toJson<String?>(value)};
   }
 
-  SettingRow copyWith({
-    String? key,
-    Value<String?> value = const Value.absent(),
-  }) => SettingRow(
-    key: key ?? this.key,
-    value: value.present ? value.value : this.value,
-  );
+  SettingRow copyWith({String? key, Value<String?> value = const Value.absent()}) =>
+      SettingRow(key: key ?? this.key, value: value.present ? value.value : this.value);
   SettingRow copyWithCompanion(SettingsCompanion data) {
     return SettingRow(
       key: data.key.present ? data.key.value : this.key,
@@ -1992,10 +1648,7 @@ class SettingRow extends DataClass implements Insertable<SettingRow> {
   int get hashCode => Object.hash(key, value);
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is SettingRow &&
-          other.key == this.key &&
-          other.value == this.value);
+      identical(this, other) || (other is SettingRow && other.key == this.key && other.value == this.value);
 }
 
 class SettingsCompanion extends UpdateCompanion<SettingRow> {
@@ -2007,16 +1660,9 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
     this.value = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  SettingsCompanion.insert({
-    required String key,
-    this.value = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : key = Value(key);
-  static Insertable<SettingRow> custom({
-    Expression<String>? key,
-    Expression<String>? value,
-    Expression<int>? rowid,
-  }) {
+  SettingsCompanion.insert({required String key, this.value = const Value.absent(), this.rowid = const Value.absent()})
+    : key = Value(key);
+  static Insertable<SettingRow> custom({Expression<String>? key, Expression<String>? value, Expression<int>? rowid}) {
     return RawValuesInsertable({
       if (key != null) 'key': key,
       if (value != null) 'value': value,
@@ -2024,16 +1670,8 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
     });
   }
 
-  SettingsCompanion copyWith({
-    Value<String>? key,
-    Value<String?>? value,
-    Value<int>? rowid,
-  }) {
-    return SettingsCompanion(
-      key: key ?? this.key,
-      value: value ?? this.value,
-      rowid: rowid ?? this.rowid,
-    );
+  SettingsCompanion copyWith({Value<String>? key, Value<String?>? value, Value<int>? rowid}) {
+    return SettingsCompanion(key: key ?? this.key, value: value ?? this.value, rowid: rowid ?? this.rowid);
   }
 
   @override
@@ -2071,16 +1709,9 @@ abstract class _$KaffeepottDatabase extends GeneratedDatabase {
   late final $ExpensesTable expenses = $ExpensesTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [
-    beverages,
-    members,
-    ledgerEntries,
-    expenses,
-    settings,
-  ];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [beverages, members, ledgerEntries, expenses, settings];
 }
 
 typedef $$BeveragesTableCreateCompanionBuilder = BeveragesCompanion Function({
@@ -2100,34 +1731,24 @@ typedef $$BeveragesTableUpdateCompanionBuilder = BeveragesCompanion Function({
   Value<bool> active,
 });
 
-final class $$BeveragesTableReferences
-    extends BaseReferences<_$KaffeepottDatabase, $BeveragesTable, BeverageRow> {
+final class $$BeveragesTableReferences extends BaseReferences<_$KaffeepottDatabase, $BeveragesTable, BeverageRow> {
   $$BeveragesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$MembersTable, List<MemberRow>> _membersRefsTable(
-    _$KaffeepottDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.members,
-    aliasName: 'beverages__id__members__favorite_beverage_id',
-  );
+  static MultiTypedResultKey<$MembersTable, List<MemberRow>> _membersRefsTable(_$KaffeepottDatabase db) =>
+      MultiTypedResultKey.fromTable(db.members, aliasName: 'beverages__id__members__favorite_beverage_id');
 
   $$MembersTableProcessedTableManager get membersRefs {
-    final manager = $$MembersTableTableManager($_db, $_db.members).filter(
-      (f) => f.favoriteBeverageId.id.sqlEquals($_itemColumn<int>('id')!),
-    );
+    final manager = $$MembersTableTableManager(
+      $_db,
+      $_db.members,
+    ).filter((f) => f.favoriteBeverageId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_membersRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
-  static MultiTypedResultKey<$LedgerEntriesTable, List<LedgerRow>>
-  _ledgerEntriesRefsTable(_$KaffeepottDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.ledgerEntries,
-        aliasName: 'beverages__id__ledger_entries__beverage_id',
-      );
+  static MultiTypedResultKey<$LedgerEntriesTable, List<LedgerRow>> _ledgerEntriesRefsTable(_$KaffeepottDatabase db) =>
+      MultiTypedResultKey.fromTable(db.ledgerEntries, aliasName: 'beverages__id__ledger_entries__beverage_id');
 
   $$LedgerEntriesTableProcessedTableManager get ledgerEntriesRefs {
     final manager = $$LedgerEntriesTableTableManager(
@@ -2136,14 +1757,11 @@ final class $$BeveragesTableReferences
     ).filter((f) => f.beverageId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_ledgerEntriesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
 
-class $$BeveragesTableFilterComposer
-    extends Composer<_$KaffeepottDatabase, $BeveragesTable> {
+class $$BeveragesTableFilterComposer extends Composer<_$KaffeepottDatabase, $BeveragesTable> {
   $$BeveragesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -2151,89 +1769,59 @@ class $$BeveragesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get priceCents => $composableBuilder(
-    column: $table.priceCents,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get priceCents =>
+      $composableBuilder(column: $table.priceCents, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get icon => $composableBuilder(
-    column: $table.icon,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get icon => $composableBuilder(column: $table.icon, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get sortOrder => $composableBuilder(
-    column: $table.sortOrder,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get active => $composableBuilder(
-    column: $table.active,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
 
-  Expression<bool> membersRefs(
-    Expression<bool> Function($$MembersTableFilterComposer f) f,
-  ) {
+  Expression<bool> membersRefs(Expression<bool> Function($$MembersTableFilterComposer f) f) {
     final $$MembersTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.members,
       getReferencedColumn: (t) => t.favoriteBeverageId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$MembersTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MembersTableFilterComposer(
             $db: $db,
             $table: $db.members,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
   }
 
-  Expression<bool> ledgerEntriesRefs(
-    Expression<bool> Function($$LedgerEntriesTableFilterComposer f) f,
-  ) {
+  Expression<bool> ledgerEntriesRefs(Expression<bool> Function($$LedgerEntriesTableFilterComposer f) f) {
     final $$LedgerEntriesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.ledgerEntries,
       getReferencedColumn: (t) => t.beverageId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$LedgerEntriesTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerEntriesTableFilterComposer(
             $db: $db,
             $table: $db.ledgerEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
   }
 }
 
-class $$BeveragesTableOrderingComposer
-    extends Composer<_$KaffeepottDatabase, $BeveragesTable> {
+class $$BeveragesTableOrderingComposer extends Composer<_$KaffeepottDatabase, $BeveragesTable> {
   $$BeveragesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -2241,39 +1829,25 @@ class $$BeveragesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get priceCents => $composableBuilder(
-    column: $table.priceCents,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get priceCents =>
+      $composableBuilder(column: $table.priceCents, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get icon => $composableBuilder(
-    column: $table.icon,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get sortOrder => $composableBuilder(
-    column: $table.sortOrder,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get active => $composableBuilder(
-    column: $table.active,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
 }
 
-class $$BeveragesTableAnnotationComposer
-    extends Composer<_$KaffeepottDatabase, $BeveragesTable> {
+class $$BeveragesTableAnnotationComposer extends Composer<_$KaffeepottDatabase, $BeveragesTable> {
   $$BeveragesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -2281,46 +1855,31 @@ class $$BeveragesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<int> get priceCents => $composableBuilder(
-    column: $table.priceCents,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get priceCents => $composableBuilder(column: $table.priceCents, builder: (column) => column);
 
-  GeneratedColumn<String> get icon =>
-      $composableBuilder(column: $table.icon, builder: (column) => column);
+  GeneratedColumn<String> get icon => $composableBuilder(column: $table.icon, builder: (column) => column);
 
-  GeneratedColumn<int> get sortOrder =>
-      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+  GeneratedColumn<int> get sortOrder => $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
-  GeneratedColumn<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => column);
+  GeneratedColumn<bool> get active => $composableBuilder(column: $table.active, builder: (column) => column);
 
-  Expression<T> membersRefs<T extends Object>(
-    Expression<T> Function($$MembersTableAnnotationComposer a) f,
-  ) {
+  Expression<T> membersRefs<T extends Object>(Expression<T> Function($$MembersTableAnnotationComposer a) f) {
     final $$MembersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.members,
       getReferencedColumn: (t) => t.favoriteBeverageId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$MembersTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MembersTableAnnotationComposer(
             $db: $db,
             $table: $db.members,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -2334,18 +1893,13 @@ class $$BeveragesTableAnnotationComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.ledgerEntries,
       getReferencedColumn: (t) => t.beverageId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$LedgerEntriesTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerEntriesTableAnnotationComposer(
             $db: $db,
             $table: $db.ledgerEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -2372,12 +1926,9 @@ class $$BeveragesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$BeveragesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$BeveragesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$BeveragesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$BeveragesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$BeveragesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$BeveragesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -2411,68 +1962,37 @@ class $$BeveragesTableTableManager
                 active: active,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$BeveragesTable, BeverageRow>(table),
-                  $$BeveragesTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable<$BeveragesTable, BeverageRow>(table), $$BeveragesTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback:
-              ({membersRefs = false, ledgerEntriesRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (membersRefs) db.members,
-                    if (ledgerEntriesRefs) db.ledgerEntries,
-                  ],
-                  addJoins: null,
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (membersRefs)
-                        await $_getPrefetchedDataByColumns<
-                          BeverageRow,
-                          $BeveragesTable,
-                          MemberRow,
-                          $MembersTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$BeveragesTableReferences
-                              ._membersRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$BeveragesTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).membersRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'favorite_beverage_id',
-                          typedResults: items,
-                        ),
-                      if (ledgerEntriesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          BeverageRow,
-                          $BeveragesTable,
-                          LedgerRow,
-                          $LedgerEntriesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$BeveragesTableReferences
-                              ._ledgerEntriesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$BeveragesTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).ledgerEntriesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'beverage_id',
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
+          prefetchHooksCallback: ({membersRefs = false, ledgerEntriesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (membersRefs) db.members, if (ledgerEntriesRefs) db.ledgerEntries],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (membersRefs)
+                    await $_getPrefetchedDataByColumns<BeverageRow, $BeveragesTable, MemberRow, $MembersTable>(
+                      currentTable: table,
+                      referencedTable: $$BeveragesTableReferences._membersRefsTable(db),
+                      managerFromTypedResult: (p0) => $$BeveragesTableReferences(db, table, p0).membersRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'favorite_beverage_id',
+                      typedResults: items,
+                    ),
+                  if (ledgerEntriesRefs)
+                    await $_getPrefetchedDataByColumns<BeverageRow, $BeveragesTable, LedgerRow, $LedgerEntriesTable>(
+                      currentTable: table,
+                      referencedTable: $$BeveragesTableReferences._ledgerEntriesRefsTable(db),
+                      managerFromTypedResult: (p0) => $$BeveragesTableReferences(db, table, p0).ledgerEntriesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'beverage_id',
+                      typedResults: items,
+                    ),
+                ];
               },
+            );
+          },
         ),
       );
 }
@@ -2512,8 +2032,7 @@ typedef $$MembersTableUpdateCompanionBuilder = MembersCompanion Function({
   Value<DateTime> createdAt,
 });
 
-final class $$MembersTableReferences
-    extends BaseReferences<_$KaffeepottDatabase, $MembersTable, MemberRow> {
+final class $$MembersTableReferences extends BaseReferences<_$KaffeepottDatabase, $MembersTable, MemberRow> {
   $$MembersTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $BeveragesTable _favoriteBeverageIdTable(_$KaffeepottDatabase db) =>
@@ -2522,23 +2041,14 @@ final class $$MembersTableReferences
   $$BeveragesTableProcessedTableManager? get favoriteBeverageId {
     final $_column = $_itemColumn<int>('favorite_beverage_id');
     if ($_column == null) return null;
-    final manager = $$BeveragesTableTableManager(
-      $_db,
-      $_db.beverages,
-    ).filter((f) => f.id.sqlEquals($_column));
+    final manager = $$BeveragesTableTableManager($_db, $_db.beverages).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_favoriteBeverageIdTable($_db));
     if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 
-  static MultiTypedResultKey<$LedgerEntriesTable, List<LedgerRow>>
-  _ledgerEntriesRefsTable(_$KaffeepottDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.ledgerEntries,
-        aliasName: 'members__id__ledger_entries__member_id',
-      );
+  static MultiTypedResultKey<$LedgerEntriesTable, List<LedgerRow>> _ledgerEntriesRefsTable(_$KaffeepottDatabase db) =>
+      MultiTypedResultKey.fromTable(db.ledgerEntries, aliasName: 'members__id__ledger_entries__member_id');
 
   $$LedgerEntriesTableProcessedTableManager get ledgerEntriesRefs {
     final manager = $$LedgerEntriesTableTableManager(
@@ -2547,14 +2057,11 @@ final class $$MembersTableReferences
     ).filter((f) => f.memberId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_ledgerEntriesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
 
-class $$MembersTableFilterComposer
-    extends Composer<_$KaffeepottDatabase, $MembersTable> {
+class $$MembersTableFilterComposer extends Composer<_$KaffeepottDatabase, $MembersTable> {
   $$MembersTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -2562,40 +2069,25 @@ class $$MembersTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get firstName => $composableBuilder(
-    column: $table.firstName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get firstName =>
+      $composableBuilder(column: $table.firstName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get lastName => $composableBuilder(
-    column: $table.lastName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get lastName =>
+      $composableBuilder(column: $table.lastName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get shortName => $composableBuilder(
-    column: $table.shortName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get shortName =>
+      $composableBuilder(column: $table.shortName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get active => $composableBuilder(
-    column: $table.active,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get archived => $composableBuilder(
-    column: $table.archived,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
   $$BeveragesTableFilterComposer get favoriteBeverageId {
     final $$BeveragesTableFilterComposer composer = $composerBuilder(
@@ -2603,51 +2095,38 @@ class $$MembersTableFilterComposer
       getCurrentColumn: (t) => t.favoriteBeverageId,
       referencedTable: $db.beverages,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$BeveragesTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BeveragesTableFilterComposer(
             $db: $db,
             $table: $db.beverages,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 
-  Expression<bool> ledgerEntriesRefs(
-    Expression<bool> Function($$LedgerEntriesTableFilterComposer f) f,
-  ) {
+  Expression<bool> ledgerEntriesRefs(Expression<bool> Function($$LedgerEntriesTableFilterComposer f) f) {
     final $$LedgerEntriesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.ledgerEntries,
       getReferencedColumn: (t) => t.memberId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$LedgerEntriesTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerEntriesTableFilterComposer(
             $db: $db,
             $table: $db.ledgerEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
   }
 }
 
-class $$MembersTableOrderingComposer
-    extends Composer<_$KaffeepottDatabase, $MembersTable> {
+class $$MembersTableOrderingComposer extends Composer<_$KaffeepottDatabase, $MembersTable> {
   $$MembersTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -2655,40 +2134,25 @@ class $$MembersTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get firstName => $composableBuilder(
-    column: $table.firstName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get firstName =>
+      $composableBuilder(column: $table.firstName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get lastName => $composableBuilder(
-    column: $table.lastName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get lastName =>
+      $composableBuilder(column: $table.lastName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get shortName => $composableBuilder(
-    column: $table.shortName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get shortName =>
+      $composableBuilder(column: $table.shortName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get active => $composableBuilder(
-    column: $table.active,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get archived => $composableBuilder(
-    column: $table.archived,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
   $$BeveragesTableOrderingComposer get favoriteBeverageId {
     final $$BeveragesTableOrderingComposer composer = $composerBuilder(
@@ -2696,26 +2160,20 @@ class $$MembersTableOrderingComposer
       getCurrentColumn: (t) => t.favoriteBeverageId,
       referencedTable: $db.beverages,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$BeveragesTableOrderingComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BeveragesTableOrderingComposer(
             $db: $db,
             $table: $db.beverages,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$MembersTableAnnotationComposer
-    extends Composer<_$KaffeepottDatabase, $MembersTable> {
+class $$MembersTableAnnotationComposer extends Composer<_$KaffeepottDatabase, $MembersTable> {
   $$MembersTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -2723,26 +2181,19 @@ class $$MembersTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get firstName =>
-      $composableBuilder(column: $table.firstName, builder: (column) => column);
+  GeneratedColumn<String> get firstName => $composableBuilder(column: $table.firstName, builder: (column) => column);
 
-  GeneratedColumn<String> get lastName =>
-      $composableBuilder(column: $table.lastName, builder: (column) => column);
+  GeneratedColumn<String> get lastName => $composableBuilder(column: $table.lastName, builder: (column) => column);
 
-  GeneratedColumn<String> get shortName =>
-      $composableBuilder(column: $table.shortName, builder: (column) => column);
+  GeneratedColumn<String> get shortName => $composableBuilder(column: $table.shortName, builder: (column) => column);
 
-  GeneratedColumn<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => column);
+  GeneratedColumn<bool> get active => $composableBuilder(column: $table.active, builder: (column) => column);
 
-  GeneratedColumn<bool> get archived =>
-      $composableBuilder(column: $table.archived, builder: (column) => column);
+  GeneratedColumn<bool> get archived => $composableBuilder(column: $table.archived, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   $$BeveragesTableAnnotationComposer get favoriteBeverageId {
     final $$BeveragesTableAnnotationComposer composer = $composerBuilder(
@@ -2750,18 +2201,13 @@ class $$MembersTableAnnotationComposer
       getCurrentColumn: (t) => t.favoriteBeverageId,
       referencedTable: $db.beverages,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$BeveragesTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BeveragesTableAnnotationComposer(
             $db: $db,
             $table: $db.beverages,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -2775,18 +2221,13 @@ class $$MembersTableAnnotationComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.ledgerEntries,
       getReferencedColumn: (t) => t.memberId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$LedgerEntriesTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerEntriesTableAnnotationComposer(
             $db: $db,
             $table: $db.ledgerEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -2806,22 +2247,16 @@ class $$MembersTableTableManager
           $$MembersTableUpdateCompanionBuilder,
           (MemberRow, $$MembersTableReferences),
           MemberRow,
-          PrefetchHooks Function({
-            bool favoriteBeverageId,
-            bool ledgerEntriesRefs,
-          })
+          PrefetchHooks Function({bool favoriteBeverageId, bool ledgerEntriesRefs})
         > {
   $$MembersTableTableManager(_$KaffeepottDatabase db, $MembersTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$MembersTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$MembersTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$MembersTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$MembersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$MembersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$MembersTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -2863,76 +2298,54 @@ class $$MembersTableTableManager
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$MembersTable, MemberRow>(table),
-                  $$MembersTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable<$MembersTable, MemberRow>(table), $$MembersTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback:
-              ({favoriteBeverageId = false, ledgerEntriesRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (ledgerEntriesRefs) db.ledgerEntries,
-                  ],
-                  addJoins:
-                      <
-                        T extends TableManagerState<
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic
-                        >
-                      >(state) {
-                        if (favoriteBeverageId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.favoriteBeverageId,
-                            referencedTable: $$MembersTableReferences
-                                ._favoriteBeverageIdTable(db),
-                            referencedColumn: $$MembersTableReferences
-                                ._favoriteBeverageIdTable(db)
-                                .id,
-                          ) as T;
-                        }
+          prefetchHooksCallback: ({favoriteBeverageId = false, ledgerEntriesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (ledgerEntriesRefs) db.ledgerEntries],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (favoriteBeverageId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.favoriteBeverageId,
+                        referencedTable: $$MembersTableReferences._favoriteBeverageIdTable(db),
+                        referencedColumn: $$MembersTableReferences._favoriteBeverageIdTable(db).id,
+                      ) as T;
+                    }
 
-                        return state;
-                      },
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (ledgerEntriesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          MemberRow,
-                          $MembersTable,
-                          LedgerRow,
-                          $LedgerEntriesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$MembersTableReferences
-                              ._ledgerEntriesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$MembersTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).ledgerEntriesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'member_id',
-                          typedResults: items,
-                        ),
-                    ];
+                    return state;
                   },
-                );
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (ledgerEntriesRefs)
+                    await $_getPrefetchedDataByColumns<MemberRow, $MembersTable, LedgerRow, $LedgerEntriesTable>(
+                      currentTable: table,
+                      referencedTable: $$MembersTableReferences._ledgerEntriesRefsTable(db),
+                      managerFromTypedResult: (p0) => $$MembersTableReferences(db, table, p0).ledgerEntriesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'member_id',
+                      typedResults: items,
+                    ),
+                ];
               },
+            );
+          },
         ),
       );
 }
@@ -2951,41 +2364,34 @@ typedef $$MembersTableProcessedTableManager =
       MemberRow,
       PrefetchHooks Function({bool favoriteBeverageId, bool ledgerEntriesRefs})
     >;
-typedef $$LedgerEntriesTableCreateCompanionBuilder =
-    LedgerEntriesCompanion Function({
-      Value<int> id,
-      required int memberId,
-      required int amountCents,
-      required EntryType type,
-      Value<int?> beverageId,
-      Value<String?> beverageName,
-      Value<int?> reversesEntryId,
-      Value<bool> reversed,
-      Value<String?> note,
-      required DateTime createdAt,
-    });
-typedef $$LedgerEntriesTableUpdateCompanionBuilder =
-    LedgerEntriesCompanion Function({
-      Value<int> id,
-      Value<int> memberId,
-      Value<int> amountCents,
-      Value<EntryType> type,
-      Value<int?> beverageId,
-      Value<String?> beverageName,
-      Value<int?> reversesEntryId,
-      Value<bool> reversed,
-      Value<String?> note,
-      Value<DateTime> createdAt,
-    });
+typedef $$LedgerEntriesTableCreateCompanionBuilder = LedgerEntriesCompanion Function({
+  Value<int> id,
+  required int memberId,
+  required int amountCents,
+  required EntryType type,
+  Value<int?> beverageId,
+  Value<String?> beverageName,
+  Value<int?> reversesEntryId,
+  Value<bool> reversed,
+  Value<String?> note,
+  required DateTime createdAt,
+});
+typedef $$LedgerEntriesTableUpdateCompanionBuilder = LedgerEntriesCompanion Function({
+  Value<int> id,
+  Value<int> memberId,
+  Value<int> amountCents,
+  Value<EntryType> type,
+  Value<int?> beverageId,
+  Value<String?> beverageName,
+  Value<int?> reversesEntryId,
+  Value<bool> reversed,
+  Value<String?> note,
+  Value<DateTime> createdAt,
+});
 
 final class $$LedgerEntriesTableReferences
-    extends
-        BaseReferences<_$KaffeepottDatabase, $LedgerEntriesTable, LedgerRow> {
-  $$LedgerEntriesTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
+    extends BaseReferences<_$KaffeepottDatabase, $LedgerEntriesTable, LedgerRow> {
+  $$LedgerEntriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $MembersTable _memberIdTable(_$KaffeepottDatabase db) =>
       db.members.createAlias('ledger_entries__member_id__members__id');
@@ -2993,15 +2399,10 @@ final class $$LedgerEntriesTableReferences
   $$MembersTableProcessedTableManager get memberId {
     final $_column = $_itemColumn<int>('member_id')!;
 
-    final manager = $$MembersTableTableManager(
-      $_db,
-      $_db.members,
-    ).filter((f) => f.id.sqlEquals($_column));
+    final manager = $$MembersTableTableManager($_db, $_db.members).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_memberIdTable($_db));
     if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 
   static $BeveragesTable _beverageIdTable(_$KaffeepottDatabase db) =>
@@ -3010,39 +2411,26 @@ final class $$LedgerEntriesTableReferences
   $$BeveragesTableProcessedTableManager? get beverageId {
     final $_column = $_itemColumn<int>('beverage_id');
     if ($_column == null) return null;
-    final manager = $$BeveragesTableTableManager(
-      $_db,
-      $_db.beverages,
-    ).filter((f) => f.id.sqlEquals($_column));
+    final manager = $$BeveragesTableTableManager($_db, $_db.beverages).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_beverageIdTable($_db));
     if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 
   static $LedgerEntriesTable _reversesEntryIdTable(_$KaffeepottDatabase db) =>
-      db.ledgerEntries.createAlias(
-        'ledger_entries__reverses_entry_id__ledger_entries__id',
-      );
+      db.ledgerEntries.createAlias('ledger_entries__reverses_entry_id__ledger_entries__id');
 
   $$LedgerEntriesTableProcessedTableManager? get reversesEntryId {
     final $_column = $_itemColumn<int>('reverses_entry_id');
     if ($_column == null) return null;
-    final manager = $$LedgerEntriesTableTableManager(
-      $_db,
-      $_db.ledgerEntries,
-    ).filter((f) => f.id.sqlEquals($_column));
+    final manager = $$LedgerEntriesTableTableManager($_db, $_db.ledgerEntries).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_reversesEntryIdTable($_db));
     if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$LedgerEntriesTableFilterComposer
-    extends Composer<_$KaffeepottDatabase, $LedgerEntriesTable> {
+class $$LedgerEntriesTableFilterComposer extends Composer<_$KaffeepottDatabase, $LedgerEntriesTable> {
   $$LedgerEntriesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3050,41 +2438,24 @@ class $$LedgerEntriesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get amountCents =>
+      $composableBuilder(column: $table.amountCents, builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<EntryType, EntryType, String> get type =>
-      $composableBuilder(
-        column: $table.type,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+      $composableBuilder(column: $table.type, builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnFilters<String> get beverageName => $composableBuilder(
-    column: $table.beverageName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get beverageName =>
+      $composableBuilder(column: $table.beverageName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get reversed => $composableBuilder(
-    column: $table.reversed,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get reversed =>
+      $composableBuilder(column: $table.reversed, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get note => $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
   $$MembersTableFilterComposer get memberId {
     final $$MembersTableFilterComposer composer = $composerBuilder(
@@ -3092,18 +2463,13 @@ class $$LedgerEntriesTableFilterComposer
       getCurrentColumn: (t) => t.memberId,
       referencedTable: $db.members,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$MembersTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MembersTableFilterComposer(
             $db: $db,
             $table: $db.members,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -3115,18 +2481,13 @@ class $$LedgerEntriesTableFilterComposer
       getCurrentColumn: (t) => t.beverageId,
       referencedTable: $db.beverages,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$BeveragesTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BeveragesTableFilterComposer(
             $db: $db,
             $table: $db.beverages,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -3138,26 +2499,20 @@ class $$LedgerEntriesTableFilterComposer
       getCurrentColumn: (t) => t.reversesEntryId,
       referencedTable: $db.ledgerEntries,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$LedgerEntriesTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerEntriesTableFilterComposer(
             $db: $db,
             $table: $db.ledgerEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$LedgerEntriesTableOrderingComposer
-    extends Composer<_$KaffeepottDatabase, $LedgerEntriesTable> {
+class $$LedgerEntriesTableOrderingComposer extends Composer<_$KaffeepottDatabase, $LedgerEntriesTable> {
   $$LedgerEntriesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3165,40 +2520,25 @@ class $$LedgerEntriesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get amountCents =>
+      $composableBuilder(column: $table.amountCents, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get type => $composableBuilder(
-    column: $table.type,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get beverageName => $composableBuilder(
-    column: $table.beverageName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get beverageName =>
+      $composableBuilder(column: $table.beverageName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get reversed => $composableBuilder(
-    column: $table.reversed,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get reversed =>
+      $composableBuilder(column: $table.reversed, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
   $$MembersTableOrderingComposer get memberId {
     final $$MembersTableOrderingComposer composer = $composerBuilder(
@@ -3206,18 +2546,13 @@ class $$LedgerEntriesTableOrderingComposer
       getCurrentColumn: (t) => t.memberId,
       referencedTable: $db.members,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$MembersTableOrderingComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MembersTableOrderingComposer(
             $db: $db,
             $table: $db.members,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -3229,18 +2564,13 @@ class $$LedgerEntriesTableOrderingComposer
       getCurrentColumn: (t) => t.beverageId,
       referencedTable: $db.beverages,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$BeveragesTableOrderingComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BeveragesTableOrderingComposer(
             $db: $db,
             $table: $db.beverages,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -3252,26 +2582,20 @@ class $$LedgerEntriesTableOrderingComposer
       getCurrentColumn: (t) => t.reversesEntryId,
       referencedTable: $db.ledgerEntries,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$LedgerEntriesTableOrderingComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerEntriesTableOrderingComposer(
             $db: $db,
             $table: $db.ledgerEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$LedgerEntriesTableAnnotationComposer
-    extends Composer<_$KaffeepottDatabase, $LedgerEntriesTable> {
+class $$LedgerEntriesTableAnnotationComposer extends Composer<_$KaffeepottDatabase, $LedgerEntriesTable> {
   $$LedgerEntriesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3279,30 +2603,21 @@ class $$LedgerEntriesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get amountCents => $composableBuilder(column: $table.amountCents, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<EntryType, String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
 
-  GeneratedColumn<String> get beverageName => $composableBuilder(
-    column: $table.beverageName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get beverageName =>
+      $composableBuilder(column: $table.beverageName, builder: (column) => column);
 
-  GeneratedColumn<bool> get reversed =>
-      $composableBuilder(column: $table.reversed, builder: (column) => column);
+  GeneratedColumn<bool> get reversed => $composableBuilder(column: $table.reversed, builder: (column) => column);
 
-  GeneratedColumn<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => column);
+  GeneratedColumn<String> get note => $composableBuilder(column: $table.note, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   $$MembersTableAnnotationComposer get memberId {
     final $$MembersTableAnnotationComposer composer = $composerBuilder(
@@ -3310,18 +2625,13 @@ class $$LedgerEntriesTableAnnotationComposer
       getCurrentColumn: (t) => t.memberId,
       referencedTable: $db.members,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$MembersTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$MembersTableAnnotationComposer(
             $db: $db,
             $table: $db.members,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -3333,18 +2643,13 @@ class $$LedgerEntriesTableAnnotationComposer
       getCurrentColumn: (t) => t.beverageId,
       referencedTable: $db.beverages,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$BeveragesTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$BeveragesTableAnnotationComposer(
             $db: $db,
             $table: $db.beverages,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -3356,18 +2661,13 @@ class $$LedgerEntriesTableAnnotationComposer
       getCurrentColumn: (t) => t.reversesEntryId,
       referencedTable: $db.ledgerEntries,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$LedgerEntriesTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerEntriesTableAnnotationComposer(
             $db: $db,
             $table: $db.ledgerEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -3387,25 +2687,16 @@ class $$LedgerEntriesTableTableManager
           $$LedgerEntriesTableUpdateCompanionBuilder,
           (LedgerRow, $$LedgerEntriesTableReferences),
           LedgerRow,
-          PrefetchHooks Function({
-            bool memberId,
-            bool beverageId,
-            bool reversesEntryId,
-          })
+          PrefetchHooks Function({bool memberId, bool beverageId, bool reversesEntryId})
         > {
-  $$LedgerEntriesTableTableManager(
-    _$KaffeepottDatabase db,
-    $LedgerEntriesTable table,
-  ) : super(
+  $$LedgerEntriesTableTableManager(_$KaffeepottDatabase db, $LedgerEntriesTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$LedgerEntriesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$LedgerEntriesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$LedgerEntriesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$LedgerEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LedgerEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$LedgerEntriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -3456,78 +2747,62 @@ class $$LedgerEntriesTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<$LedgerEntriesTable, LedgerRow>(table),
-                  $$LedgerEntriesTableReferences(db, table, e),
-                ),
+                (e) =>
+                    (e.readTable<$LedgerEntriesTable, LedgerRow>(table), $$LedgerEntriesTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback:
-              ({
-                memberId = false,
-                beverageId = false,
-                reversesEntryId = false,
-              }) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [],
-                  addJoins:
-                      <
-                        T extends TableManagerState<
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic
-                        >
-                      >(state) {
-                        if (memberId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.memberId,
-                            referencedTable: $$LedgerEntriesTableReferences
-                                ._memberIdTable(db),
-                            referencedColumn: $$LedgerEntriesTableReferences
-                                ._memberIdTable(db)
-                                .id,
-                          ) as T;
-                        }
-                        if (beverageId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.beverageId,
-                            referencedTable: $$LedgerEntriesTableReferences
-                                ._beverageIdTable(db),
-                            referencedColumn: $$LedgerEntriesTableReferences
-                                ._beverageIdTable(db)
-                                .id,
-                          ) as T;
-                        }
-                        if (reversesEntryId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.reversesEntryId,
-                            referencedTable: $$LedgerEntriesTableReferences
-                                ._reversesEntryIdTable(db),
-                            referencedColumn: $$LedgerEntriesTableReferences
-                                ._reversesEntryIdTable(db)
-                                .id,
-                          ) as T;
-                        }
+          prefetchHooksCallback: ({memberId = false, beverageId = false, reversesEntryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (memberId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.memberId,
+                        referencedTable: $$LedgerEntriesTableReferences._memberIdTable(db),
+                        referencedColumn: $$LedgerEntriesTableReferences._memberIdTable(db).id,
+                      ) as T;
+                    }
+                    if (beverageId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.beverageId,
+                        referencedTable: $$LedgerEntriesTableReferences._beverageIdTable(db),
+                        referencedColumn: $$LedgerEntriesTableReferences._beverageIdTable(db).id,
+                      ) as T;
+                    }
+                    if (reversesEntryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.reversesEntryId,
+                        referencedTable: $$LedgerEntriesTableReferences._reversesEntryIdTable(db),
+                        referencedColumn: $$LedgerEntriesTableReferences._reversesEntryIdTable(db).id,
+                      ) as T;
+                    }
 
-                        return state;
-                      },
-                  getPrefetchedDataCallback: (items) async {
-                    return [];
+                    return state;
                   },
-                );
+              getPrefetchedDataCallback: (items) async {
+                return [];
               },
+            );
+          },
         ),
       );
 }
@@ -3544,11 +2819,7 @@ typedef $$LedgerEntriesTableProcessedTableManager =
       $$LedgerEntriesTableUpdateCompanionBuilder,
       (LedgerRow, $$LedgerEntriesTableReferences),
       LedgerRow,
-      PrefetchHooks Function({
-        bool memberId,
-        bool beverageId,
-        bool reversesEntryId,
-      })
+      PrefetchHooks Function({bool memberId, bool beverageId, bool reversesEntryId})
     >;
 typedef $$ExpensesTableCreateCompanionBuilder = ExpensesCompanion Function({
   Value<int> id,
@@ -3563,8 +2834,7 @@ typedef $$ExpensesTableUpdateCompanionBuilder = ExpensesCompanion Function({
   Value<DateTime> createdAt,
 });
 
-class $$ExpensesTableFilterComposer
-    extends Composer<_$KaffeepottDatabase, $ExpensesTable> {
+class $$ExpensesTableFilterComposer extends Composer<_$KaffeepottDatabase, $ExpensesTable> {
   $$ExpensesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3572,29 +2842,19 @@ class $$ExpensesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get purpose => $composableBuilder(
-    column: $table.purpose,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get purpose =>
+      $composableBuilder(column: $table.purpose, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get amountCents =>
+      $composableBuilder(column: $table.amountCents, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$ExpensesTableOrderingComposer
-    extends Composer<_$KaffeepottDatabase, $ExpensesTable> {
+class $$ExpensesTableOrderingComposer extends Composer<_$KaffeepottDatabase, $ExpensesTable> {
   $$ExpensesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3602,29 +2862,19 @@ class $$ExpensesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get purpose => $composableBuilder(
-    column: $table.purpose,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get purpose =>
+      $composableBuilder(column: $table.purpose, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get amountCents =>
+      $composableBuilder(column: $table.amountCents, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$ExpensesTableAnnotationComposer
-    extends Composer<_$KaffeepottDatabase, $ExpensesTable> {
+class $$ExpensesTableAnnotationComposer extends Composer<_$KaffeepottDatabase, $ExpensesTable> {
   $$ExpensesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3632,19 +2882,13 @@ class $$ExpensesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get purpose =>
-      $composableBuilder(column: $table.purpose, builder: (column) => column);
+  GeneratedColumn<String> get purpose => $composableBuilder(column: $table.purpose, builder: (column) => column);
 
-  GeneratedColumn<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get amountCents => $composableBuilder(column: $table.amountCents, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
 class $$ExpensesTableTableManager
@@ -3658,10 +2902,7 @@ class $$ExpensesTableTableManager
           $$ExpensesTableAnnotationComposer,
           $$ExpensesTableCreateCompanionBuilder,
           $$ExpensesTableUpdateCompanionBuilder,
-          (
-            ExpenseRow,
-            BaseReferences<_$KaffeepottDatabase, $ExpensesTable, ExpenseRow>,
-          ),
+          (ExpenseRow, BaseReferences<_$KaffeepottDatabase, $ExpensesTable, ExpenseRow>),
           ExpenseRow,
           PrefetchHooks Function()
         > {
@@ -3670,45 +2911,26 @@ class $$ExpensesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$ExpensesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ExpensesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ExpensesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<String> purpose = const Value.absent(),
-                Value<int> amountCents = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-              }) => ExpensesCompanion(
-                id: id,
-                purpose: purpose,
-                amountCents: amountCents,
-                createdAt: createdAt,
-              ),
-          createCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                required String purpose,
-                required int amountCents,
-                required DateTime createdAt,
-              }) => ExpensesCompanion.insert(
-                id: id,
-                purpose: purpose,
-                amountCents: amountCents,
-                createdAt: createdAt,
-              ),
+          createFilteringComposer: () => $$ExpensesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ExpensesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ExpensesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> purpose = const Value.absent(),
+            Value<int> amountCents = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+          }) => ExpensesCompanion(id: id, purpose: purpose, amountCents: amountCents, createdAt: createdAt),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String purpose,
+            required int amountCents,
+            required DateTime createdAt,
+          }) => ExpensesCompanion.insert(id: id, purpose: purpose, amountCents: amountCents, createdAt: createdAt),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$ExpensesTable, ExpenseRow>(table),
-                  BaseReferences<
-                    _$KaffeepottDatabase,
-                    $ExpensesTable,
-                    ExpenseRow
-                  >(db, table, e),
+                  BaseReferences<_$KaffeepottDatabase, $ExpensesTable, ExpenseRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -3727,10 +2949,7 @@ typedef $$ExpensesTableProcessedTableManager =
       $$ExpensesTableAnnotationComposer,
       $$ExpensesTableCreateCompanionBuilder,
       $$ExpensesTableUpdateCompanionBuilder,
-      (
-        ExpenseRow,
-        BaseReferences<_$KaffeepottDatabase, $ExpensesTable, ExpenseRow>,
-      ),
+      (ExpenseRow, BaseReferences<_$KaffeepottDatabase, $ExpensesTable, ExpenseRow>),
       ExpenseRow,
       PrefetchHooks Function()
     >;
@@ -3745,8 +2964,7 @@ typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
   Value<int> rowid,
 });
 
-class $$SettingsTableFilterComposer
-    extends Composer<_$KaffeepottDatabase, $SettingsTable> {
+class $$SettingsTableFilterComposer extends Composer<_$KaffeepottDatabase, $SettingsTable> {
   $$SettingsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3754,19 +2972,13 @@ class $$SettingsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get key => $composableBuilder(
-    column: $table.key,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get key => $composableBuilder(column: $table.key, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get value => $composableBuilder(
-    column: $table.value,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => ColumnFilters(column));
 }
 
-class $$SettingsTableOrderingComposer
-    extends Composer<_$KaffeepottDatabase, $SettingsTable> {
+class $$SettingsTableOrderingComposer extends Composer<_$KaffeepottDatabase, $SettingsTable> {
   $$SettingsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3774,19 +2986,14 @@ class $$SettingsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get key => $composableBuilder(
-    column: $table.key,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get value => $composableBuilder(
-    column: $table.value,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => ColumnOrderings(column));
 }
 
-class $$SettingsTableAnnotationComposer
-    extends Composer<_$KaffeepottDatabase, $SettingsTable> {
+class $$SettingsTableAnnotationComposer extends Composer<_$KaffeepottDatabase, $SettingsTable> {
   $$SettingsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3794,11 +3001,9 @@ class $$SettingsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get key =>
-      $composableBuilder(column: $table.key, builder: (column) => column);
+  GeneratedColumn<String> get key => $composableBuilder(column: $table.key, builder: (column) => column);
 
-  GeneratedColumn<String> get value =>
-      $composableBuilder(column: $table.value, builder: (column) => column);
+  GeneratedColumn<String> get value => $composableBuilder(column: $table.value, builder: (column) => column);
 }
 
 class $$SettingsTableTableManager
@@ -3812,10 +3017,7 @@ class $$SettingsTableTableManager
           $$SettingsTableAnnotationComposer,
           $$SettingsTableCreateCompanionBuilder,
           $$SettingsTableUpdateCompanionBuilder,
-          (
-            SettingRow,
-            BaseReferences<_$KaffeepottDatabase, $SettingsTable, SettingRow>,
-          ),
+          (SettingRow, BaseReferences<_$KaffeepottDatabase, $SettingsTable, SettingRow>),
           SettingRow,
           PrefetchHooks Function()
         > {
@@ -3824,12 +3026,9 @@ class $$SettingsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$SettingsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$SettingsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$SettingsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$SettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SettingsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> key = const Value.absent(),
             Value<String?> value = const Value.absent(),
@@ -3844,11 +3043,7 @@ class $$SettingsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$SettingsTable, SettingRow>(table),
-                  BaseReferences<
-                    _$KaffeepottDatabase,
-                    $SettingsTable,
-                    SettingRow
-                  >(db, table, e),
+                  BaseReferences<_$KaffeepottDatabase, $SettingsTable, SettingRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -3867,10 +3062,7 @@ typedef $$SettingsTableProcessedTableManager =
       $$SettingsTableAnnotationComposer,
       $$SettingsTableCreateCompanionBuilder,
       $$SettingsTableUpdateCompanionBuilder,
-      (
-        SettingRow,
-        BaseReferences<_$KaffeepottDatabase, $SettingsTable, SettingRow>,
-      ),
+      (SettingRow, BaseReferences<_$KaffeepottDatabase, $SettingsTable, SettingRow>),
       SettingRow,
       PrefetchHooks Function()
     >;
@@ -3878,14 +3070,9 @@ typedef $$SettingsTableProcessedTableManager =
 class $KaffeepottDatabaseManager {
   final _$KaffeepottDatabase _db;
   $KaffeepottDatabaseManager(this._db);
-  $$BeveragesTableTableManager get beverages =>
-      $$BeveragesTableTableManager(_db, _db.beverages);
-  $$MembersTableTableManager get members =>
-      $$MembersTableTableManager(_db, _db.members);
-  $$LedgerEntriesTableTableManager get ledgerEntries =>
-      $$LedgerEntriesTableTableManager(_db, _db.ledgerEntries);
-  $$ExpensesTableTableManager get expenses =>
-      $$ExpensesTableTableManager(_db, _db.expenses);
-  $$SettingsTableTableManager get settings =>
-      $$SettingsTableTableManager(_db, _db.settings);
+  $$BeveragesTableTableManager get beverages => $$BeveragesTableTableManager(_db, _db.beverages);
+  $$MembersTableTableManager get members => $$MembersTableTableManager(_db, _db.members);
+  $$LedgerEntriesTableTableManager get ledgerEntries => $$LedgerEntriesTableTableManager(_db, _db.ledgerEntries);
+  $$ExpensesTableTableManager get expenses => $$ExpensesTableTableManager(_db, _db.expenses);
+  $$SettingsTableTableManager get settings => $$SettingsTableTableManager(_db, _db.settings);
 }

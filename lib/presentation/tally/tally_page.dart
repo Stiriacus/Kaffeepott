@@ -21,28 +21,36 @@ class TallyPage extends ConsumerWidget {
     final summaries = ref.watch(memberSummariesProvider);
     final selected = _selectedBeverage(beverages, ref.watch(selectedBeverageProvider), settings);
 
+    // Nur ein Getränk: keine Auswahl nötig, „+“ bucht einfach dieses.
+    final single = beverages.length == 1;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeader(title: 'Strichliste & Schnellbuchung', subtitle: 'Kiosk-Modus • ${settings.kioskName}'),
-        SizedBox(
-          height: 56,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
+        PageHeader(
+          title: 'Strichliste & Schnellbuchung',
+          subtitle: single
+              ? 'Kiosk-Modus • ${settings.kioskName} • ${beverages.first.name} ${formatCents(beverages.first.priceCents)}'
+              : 'Kiosk-Modus • ${settings.kioskName}',
+        ),
+        if (!single)
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            children: [
-              for (final b in beverages)
-                Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: _BeverageChip(
+            // Wrap statt Scroll-Leiste: alle Getränke sind sichtbar, im
+            // Hochformat brechen sie in mehrere Zeilen um.
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final b in beverages)
+                  _BeverageChip(
                     beverage: b,
                     selected: b.id == selected?.id,
                     onTap: () => ref.read(selectedBeverageProvider.notifier).set(b.id),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
         const SizedBox(height: 8),
         Expanded(
           child: summaries.when(
@@ -50,17 +58,21 @@ class TallyPage extends ConsumerWidget {
             error: (e, _) => Center(child: Text('Fehler: $e')),
             data: (list) {
               final active = list.where((s) => s.member.active).toList();
+              final showFavorites =
+                  !single && active.any((s) => beverages.any((b) => b.id == s.member.favoriteBeverageId));
               if (active.isEmpty) {
                 return const Center(
-                  child: Text('Noch keine aktiven Mitglieder – unter „Mitglieder“ anlegen.',
-                      style: TextStyle(color: KColors.muted)),
+                  child: Text(
+                    'Noch keine aktiven Mitglieder – unter „Mitglieder“ anlegen.',
+                    style: TextStyle(color: KColors.muted),
+                  ),
                 );
               }
               return GridView.builder(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 80),
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 240,
-                  mainAxisExtent: 160,
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 300,
+                  mainAxisExtent: showFavorites ? 250 : 186,
                   crossAxisSpacing: 14,
                   mainAxisSpacing: 14,
                 ),
@@ -70,6 +82,7 @@ class TallyPage extends ConsumerWidget {
                   selected: selected,
                   beverages: beverages,
                   settings: settings,
+                  showFavorite: showFavorites,
                 ),
               );
             },
@@ -110,19 +123,26 @@ class _BeverageChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          child: Row(children: [
-            Icon(beverageIcon(beverage.icon), color: fg, size: 22),
-            const SizedBox(width: 8),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(beverage.name, style: TextStyle(color: fg, fontWeight: FontWeight.w600)),
-                Text(formatCents(beverage.priceCents), style: TextStyle(color: fg, fontSize: 12)),
-              ],
-            ),
-          ]),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(beverageIcon(beverage.icon), color: fg, size: 28),
+              const SizedBox(width: 2),
+              const SizedBox(width: 8),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    beverage.name,
+                    style: TextStyle(color: fg, fontWeight: FontWeight.w600, fontSize: 17),
+                  ),
+                  Text(formatCents(beverage.priceCents), style: TextStyle(color: fg, fontSize: 14)),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -130,11 +150,21 @@ class _BeverageChip extends StatelessWidget {
 }
 
 class _MemberTile extends ConsumerWidget {
-  const _MemberTile({required this.summary, required this.selected, required this.beverages, required this.settings});
+  const _MemberTile({
+    required this.summary,
+    required this.selected,
+    required this.beverages,
+    required this.settings,
+    required this.showFavorite,
+  });
   final MemberSummary summary;
   final Beverage? selected;
   final List<Beverage> beverages;
   final AppSettings settings;
+
+  /// Platz für die Favoriten-Zeile reservieren (sobald irgendein Mitglied
+  /// einen Favoriten hat, damit alle Kacheln gleich hoch sind).
+  final bool showFavorite;
 
   Beverage? get _favorite {
     final id = summary.member.favoriteBeverageId;
@@ -152,16 +182,15 @@ class _MemberTile extends ConsumerWidget {
       final entry = await ref.read(bookBeverageProvider)(memberId: summary.member.id, beverageId: beverage.id);
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          width: 520,
-          duration: Duration(seconds: settings.undoSeconds),
-          persist: false, // Undo-Fenster läuft nach X Sekunden ab
-          content: Text('${summary.member.fullName}: ${formatCents(entry.amountCents)} (${beverage.name})'),
-          action: SnackBarAction(
-            label: 'Rückgängig',
-            onPressed: () => ref.read(reverseEntryProvider)(entry.id),
+        ..showSnackBar(
+          SnackBar(
+            width: 520,
+            duration: Duration(seconds: settings.undoSeconds),
+            persist: false, // Undo-Fenster läuft nach X Sekunden ab
+            content: Text('${summary.member.fullName}: ${formatCents(entry.amountCents)} (${beverage.name})'),
+            action: SnackBarAction(label: 'Rückgängig', onPressed: () => ref.read(reverseEntryProvider)(entry.id)),
           ),
-        ));
+        );
     } on BookingException catch (e) {
       if (context.mounted) showMessage(context, e.message);
     }
@@ -175,7 +204,7 @@ class _MemberTile extends ConsumerWidget {
       reversal == null
           ? 'Keine Buchung zum Stornieren'
           : 'Storniert: ${summary.member.fullName} ${formatCents(reversal.amountCents, signed: true)} '
-              '(${reversal.beverageName ?? 'Getränk'})',
+                '(${reversal.beverageName ?? 'Getränk'})',
     );
   }
 
@@ -183,56 +212,96 @@ class _MemberTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final balance = summary.balanceCents;
     final warn = balance < settings.warnThresholdCents;
-    final fav = _favorite;
+    final fav = showFavorite ? _favorite : null;
     return Material(
       color: warn ? KColors.warning : KColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: warn ? KColors.negative.withValues(alpha: 0.35) : KColors.border),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        // Tipp auf die Kachel bucht das Lieblingsgetränk (falls gesetzt).
-        onTap: () => _book(context, ref, fav ?? selected),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                InitialsAvatar(summary.member.initials),
-                const SizedBox(width: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                InitialsAvatar(summary.member.initials, size: 38),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Text(summary.member.fullName,
-                      overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500)),
+                  child: Text(
+                    summary.member.fullName,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
+                  ),
                 ),
-                if (fav != null) Icon(beverageIcon(fav.icon), size: 16, color: KColors.muted),
-              ]),
-              const SizedBox(height: 6),
-              MoneyText(balance, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
-              Text('Heute: ${summary.todayCount}', style: const TextStyle(fontSize: 12, color: KColors.muted)),
-              const Spacer(),
-              Row(children: [
-                SizedBox(
-                  width: 56,
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                    onPressed: () => _undoLast(context, ref),
-                    child: const Icon(Icons.remove, size: 20),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  // Betrag schrumpft bei Bedarf, statt umzubrechen.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: MoneyText(balance, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700)),
                   ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(padding: EdgeInsets.zero),
-                    onPressed: selected == null ? null : () => _book(context, ref, selected),
-                    icon: const Icon(Icons.add, size: 20),
-                    label: Text(selected == null ? '' : formatCents(selected!.priceCents)),
-                  ),
-                ),
-              ]),
+                Text('Heute: ${summary.todayCount}', style: const TextStyle(fontSize: 15, color: KColors.muted)),
+              ],
+            ),
+            const Spacer(),
+            if (showFavorite) ...[
+              SizedBox(
+                height: KTouch.primary,
+                child: fav == null
+                    ? const SizedBox.shrink()
+                    : FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: KColors.copperLight,
+                          foregroundColor: KColors.copper,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                        ),
+                        onPressed: () => _book(context, ref, fav),
+                        icon: Icon(beverageIcon(fav.icon), size: 24),
+                        label: Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('${fav.name} ${formatCents(fav.priceCents)}'),
+                          ),
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 8),
             ],
-          ),
+            SizedBox(
+              height: KTouch.primary,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 64,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () => _undoLast(context, ref),
+                      child: const Icon(Icons.remove, size: 26),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: selected == null ? null : () => _book(context, ref, selected),
+                      icon: const Icon(Icons.add, size: 26),
+                      label: Text(selected == null ? '' : formatCents(selected!.priceCents)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -62,12 +62,13 @@ class BackupService {
   }
 
   void _prune(Directory dir) {
-    final files = dir
-        .listSync()
-        .whereType<File>()
-        .where((f) => p.basename(f.path).startsWith('kaffeepott-') && f.path.endsWith('.db'))
-        .toList()
-      ..sort((a, b) => b.path.compareTo(a.path));
+    final files =
+        dir
+            .listSync()
+            .whereType<File>()
+            .where((f) => p.basename(f.path).startsWith('kaffeepott-') && f.path.endsWith('.db'))
+            .toList()
+          ..sort((a, b) => b.path.compareTo(a.path));
     for (final f in files.skip(keep)) {
       f.deleteSync();
     }

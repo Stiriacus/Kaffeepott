@@ -11,11 +11,10 @@ Future<void> main() async {
   final paths = await StoragePaths.resolve();
   final db = openDatabaseIn(paths.dataDir);
 
-  runApp(ProviderScope(
-    overrides: [
-      databaseProvider.overrideWithValue(db),
-      storagePathsProvider.overrideWithValue(paths),
-    ],
-    child: const KaffeepottApp(),
-  ));
+  runApp(
+    ProviderScope(
+      overrides: [databaseProvider.overrideWithValue(db), storagePathsProvider.overrideWithValue(paths)],
+      child: const KaffeepottApp(),
+    ),
+  );
 }

@@ -14,5 +14,4 @@ KaffeepottDatabase openDatabaseIn(Directory directory) {
 }
 
 /// In-Memory-Datenbank für Tests.
-KaffeepottDatabase openInMemoryDatabase() =>
-    KaffeepottDatabase(DatabaseConnection(NativeDatabase.memory()));
+KaffeepottDatabase openInMemoryDatabase() => KaffeepottDatabase(DatabaseConnection(NativeDatabase.memory()));

@@ -31,23 +31,27 @@ final backupServiceProvider = Provider<BackupService>((ref) {
 // --- Repositories ---------------------------------------------------------
 
 final memberRepoProvider = Provider<MemberRepository>((ref) => DriftMemberRepository(ref.watch(databaseProvider)));
-final beverageRepoProvider =
-    Provider<BeverageRepository>((ref) => DriftBeverageRepository(ref.watch(databaseProvider)));
+final beverageRepoProvider = Provider<BeverageRepository>(
+  (ref) => DriftBeverageRepository(ref.watch(databaseProvider)),
+);
 final ledgerRepoProvider = Provider<LedgerRepository>((ref) => DriftLedgerRepository(ref.watch(databaseProvider)));
 final expenseRepoProvider = Provider<ExpenseRepository>((ref) => DriftExpenseRepository(ref.watch(databaseProvider)));
-final settingsRepoProvider =
-    Provider<SettingsRepository>((ref) => DriftSettingsRepository(ref.watch(databaseProvider)));
+final settingsRepoProvider = Provider<SettingsRepository>(
+  (ref) => DriftSettingsRepository(ref.watch(databaseProvider)),
+);
 
 // --- Use Cases ------------------------------------------------------------
 
-final bookBeverageProvider = Provider((ref) =>
-    BookBeverage(ref.watch(memberRepoProvider), ref.watch(beverageRepoProvider), ref.watch(ledgerRepoProvider)));
+final bookBeverageProvider = Provider(
+  (ref) => BookBeverage(ref.watch(memberRepoProvider), ref.watch(beverageRepoProvider), ref.watch(ledgerRepoProvider)),
+);
 final reverseEntryProvider = Provider((ref) => ReverseEntry(ref.watch(ledgerRepoProvider)));
 final reverseLastPurchaseProvider = Provider((ref) => ReverseLastPurchase(ref.watch(ledgerRepoProvider)));
 final depositMoneyProvider = Provider((ref) => DepositMoney(ref.watch(ledgerRepoProvider)));
 final correctBalanceProvider = Provider((ref) => CorrectBalance(ref.watch(ledgerRepoProvider)));
-final createMemberProvider =
-    Provider((ref) => CreateMember(ref.watch(memberRepoProvider), ref.watch(ledgerRepoProvider)));
+final createMemberProvider = Provider(
+  (ref) => CreateMember(ref.watch(memberRepoProvider), ref.watch(ledgerRepoProvider)),
+);
 final removeMemberProvider = Provider((ref) => RemoveMember(ref.watch(memberRepoProvider)));
 
 // --- Daten-Streams --------------------------------------------------------
@@ -89,10 +93,12 @@ final settingsProvider = StreamProvider<AppSettings>((ref) => ref.watch(settings
 final totalBalanceProvider = StreamProvider<int>((ref) => ref.watch(ledgerRepoProvider).watchTotalBalance());
 
 final recentEntriesProvider = StreamProvider.family<List<LedgerEntry>, int>(
-    (ref, memberId) => ref.watch(ledgerRepoProvider).watchRecent(memberId, limit: 12));
+  (ref, memberId) => ref.watch(ledgerRepoProvider).watchRecent(memberId, limit: 12),
+);
 
-final recentExpensesProvider =
-    StreamProvider<List<Expense>>((ref) => ref.watch(expenseRepoProvider).watchRecent(limit: 6));
+final recentExpensesProvider = StreamProvider<List<Expense>>(
+  (ref) => ref.watch(expenseRepoProvider).watchRecent(limit: 6),
+);
 
 // --- UI-Zustand -----------------------------------------------------------
 
@@ -108,7 +114,8 @@ enum AppSection { tally, balance, members, settings }
 
 /// Aktuell sichtbarer Bereich.
 final sectionProvider = NotifierProvider<ValueNotifierOf<AppSection>, AppSection>(
-    () => ValueNotifierOf(AppSection.tally));
+  () => ValueNotifierOf(AppSection.tally),
+);
 
 /// Getränke-Chip in der Strichliste (null = Standardgetränk).
 final selectedBeverageProvider = NotifierProvider<ValueNotifierOf<int?>, int?>(() => ValueNotifierOf(null));

@@ -24,10 +24,7 @@ class NumPad extends StatelessWidget {
           for (var row = 0; row < 4; row++)
             Expanded(
               child: Row(
-                children: [
-                  for (var col = 0; col < 3; col++)
-                    Expanded(child: _key(keys[row * 3 + col], row, col)),
-                ],
+                children: [for (var col = 0; col < 3; col++) Expanded(child: _key(keys[row * 3 + col], row, col))],
               ),
             ),
         ],
@@ -36,21 +33,21 @@ class NumPad extends StatelessWidget {
   }
 
   Widget _key(String k, int row, int col) => Container(
-        decoration: BoxDecoration(
-          border: Border(
-            right: col < 2 ? const BorderSide(color: KColors.border) : BorderSide.none,
-            bottom: row < 3 ? const BorderSide(color: KColors.border) : BorderSide.none,
+    decoration: BoxDecoration(
+      border: Border(
+        right: col < 2 ? const BorderSide(color: KColors.border) : BorderSide.none,
+        bottom: row < 3 ? const BorderSide(color: KColors.border) : BorderSide.none,
+      ),
+    ),
+    child: k.isEmpty
+        ? const SizedBox.expand()
+        : InkWell(
+            onTap: () => onKey(k),
+            child: Center(
+              child: k == backspace
+                  ? const Icon(Icons.backspace_outlined, size: 20)
+                  : Text(k, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
+            ),
           ),
-        ),
-        child: k.isEmpty
-            ? const SizedBox.expand()
-            : InkWell(
-                onTap: () => onKey(k),
-                child: Center(
-                  child: k == backspace
-                      ? const Icon(Icons.backspace_outlined, size: 20)
-                      : Text(k, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
-                ),
-              ),
-      );
+  );
 }

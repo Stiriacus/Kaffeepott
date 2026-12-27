@@ -34,28 +34,32 @@ class MonthlyCsvBuilder {
       final spent = own
           .where((e) => e.type == EntryType.purchase || e.type == EntryType.reversal)
           .fold<int>(0, (a, e) => a + e.amountCents);
-      b.writeln([
-        _esc(s.member.fullName),
-        _esc(s.member.initials),
-        s.member.active ? 'ja' : 'nein',
-        s.monthCount,
-        _num(deposits),
-        _num(-spent),
-        _num(s.balanceCents),
-      ].join(';'));
+      b.writeln(
+        [
+          _esc(s.member.fullName),
+          _esc(s.member.initials),
+          s.member.active ? 'ja' : 'nein',
+          s.monthCount,
+          _num(deposits),
+          _num(-spent),
+          _num(s.balanceCents),
+        ].join(';'),
+      );
     }
     b.writeln();
     b.writeln('Buchungen');
     b.writeln('Zeitpunkt;Mitglied;Art;Beschreibung;Betrag;Storniert');
     for (final e in entries) {
-      b.writeln([
-        _ts(e.createdAt),
-        _esc(memberNames[e.memberId] ?? '#${e.memberId}'),
-        e.type.name,
-        _esc(e.label),
-        _num(e.amountCents),
-        e.reversed ? 'ja' : 'nein',
-      ].join(';'));
+      b.writeln(
+        [
+          _ts(e.createdAt),
+          _esc(memberNames[e.memberId] ?? '#${e.memberId}'),
+          e.type.name,
+          _esc(e.label),
+          _num(e.amountCents),
+          e.reversed ? 'ja' : 'nein',
+        ].join(';'),
+      );
     }
     b.writeln();
     b.writeln('Ausgaben');

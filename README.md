@@ -9,11 +9,17 @@ Primäres Ziel ist **IGEL OS** (Linux, schreibgeschützt, lokale SQLite-Datenban
 | **Mitglieder** | **Einstellungen** |
 | ![Mitglieder](docs/screenshots/members.webp) | ![Einstellungen](docs/screenshots/settings.webp) |
 
+Hochformat: Die Navigation liegt unten, und die Getränke brechen in mehrere Zeilen um.
+
+<img src="docs/screenshots/portrait_tally.webp" width="300" alt="Strichliste im Hochformat">
+
 ## Funktionen
 
 ### Strichliste & Schnellbuchung
 - Getränk über die Chips wählen. Das Standardgetränk ist vorausgewählt.
-- **＋** bucht das gewählte Getränk. Ein Tipp auf die Kachel bucht das Lieblingsgetränk der Person (falls hinterlegt).
+- **＋** bucht das gewählte Getränk.
+- Personen mit hinterlegtem **Lieblingsgetränk** haben auf ihrer Kachel einen eigenen Button dafür (z. B. „Cappuccino 0,80 €“).
+- Ist nur ein Getränk angelegt, entfallen Getränkeauswahl und Favoriten-Button. „＋“ bucht dann direkt dieses Getränk.
 - **－** storniert die letzte offene Buchung der Person. Nach jeder Buchung erscheint 5 Sekunden lang ein Banner mit **„Rückgängig“**.
 - Kacheln mit einem Guthaben unter der Warnschwelle sind rot getönt. Negative Beträge stehen in Rostrot.
 
@@ -37,6 +43,15 @@ Primäres Ziel ist **IGEL OS** (Linux, schreibgeschützt, lokale SQLite-Datenban
 - **CSV-Monatsabrechnung** für den aktuellen Monat oder den Vormonat (Semikolon-getrennt, deutsches Zahlenformat, UTF-8 mit BOM für Excel).
 - **Datenbank-Backup** manuell auslösen. Zusätzlich läuft es automatisch, siehe unten.
 - **Kiosk-Optionen**: Bildschirm dauerhaft an, automatische Rückkehr zur Strichliste nach Inaktivität (sperrt dabei auch den Admin-Bereich wieder), Admin-PIN (4-stellig), PayPal-Link und Standortname.
+
+## Bedienung & Darstellung
+
+- **Automatische Skalierung**: Das Layout ist für 1280 × 800 entworfen (im Hochformat 800 × 1280) und wird auf größere Fenster und Bildschirme proportional hochskaliert. Auf einem 11"-Display mit 1920 × 1200 ist alles 1,5-fach so groß. Unter *Einstellungen → Display-Optionen → Anzeigegröße* lässt sich das zusätzlich in 10-%-Schritten anpassen (70–200 %).
+- **Touch-Ziele**: Alle Schaltflächen sind mindestens 48 dp groß (Material Design; Apple empfiehlt 44 pt), die Buchungs-Buttons 56 dp. Die Desktop-Kompaktdichte von Flutter ist bewusst abgeschaltet.
+- **Hoch- und Querformat**: Im Hochformat liegt die Navigation unten, und die Spalten der Seiten stehen untereinander.
+- **Scrollen per Ziehen** klappt mit Finger, Stift *und* Maus. Viele Linux-Touchscreens melden sich als Maus.
+- **Icons**: Die Getränke-Icons stammen aus [Phosphor Icons](https://phosphoricons.com) (MIT), 24 Motive zur Auswahl.
+- **Farben**: Die Palette steht zentral in `KColors` (`lib/presentation/theme.dart`).
 
 ## Architektur
 

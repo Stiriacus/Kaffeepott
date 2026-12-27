@@ -72,13 +72,7 @@ class DepositMoney {
     if (amountCents <= 0) {
       throw BookingException('Einzahlungen müssen größer als 0 sein');
     }
-    return _ledger.append(
-      memberId: memberId,
-      amountCents: amountCents,
-      type: EntryType.deposit,
-      note: note,
-      at: at,
-    );
+    return _ledger.append(memberId: memberId, amountCents: amountCents, type: EntryType.deposit, note: note, at: at);
   }
 }
 
@@ -89,13 +83,7 @@ class CorrectBalance {
 
   Future<LedgerEntry> call({required int memberId, required int amountCents, String? note, DateTime? at}) {
     if (amountCents == 0) throw BookingException('Betrag darf nicht 0 sein');
-    return _ledger.append(
-      memberId: memberId,
-      amountCents: amountCents,
-      type: EntryType.correction,
-      note: note,
-      at: at,
-    );
+    return _ledger.append(memberId: memberId, amountCents: amountCents, type: EntryType.correction, note: note, at: at);
   }
 }
 

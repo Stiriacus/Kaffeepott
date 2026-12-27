@@ -7,6 +7,7 @@ import '../../domain/entities/ledger_entry.dart';
 import '../../domain/entities/member.dart';
 import '../../domain/usecases/booking.dart';
 import '../common/numpad.dart';
+import '../common/ui_scale.dart';
 import '../common/widgets.dart';
 import '../providers.dart';
 import '../theme.dart';
@@ -45,15 +46,13 @@ class _BalancePageState extends ConsumerState<BalancePage> {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: 300,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(children: [
+            child: Builder(
+              builder: (context) {
+                final memberList = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
                         ChoiceChip(
                           label: const Text('Alle'),
                           selected: !_onlyNegative,
@@ -65,55 +64,76 @@ class _BalancePageState extends ConsumerState<BalancePage> {
                           selected: _onlyNegative,
                           onSelected: (_) => setState(() => _onlyNegative = true),
                         ),
-                      ]),
-                      const SizedBox(height: 10),
-                      TextField(
-                        decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Name suchen…'),
-                        onChanged: (v) => setState(() => _query = v),
-                      ),
-                      const SizedBox(height: 10),
-                      Expanded(
-                        child: ListView.separated(
-                          itemCount: list.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 8),
-                          itemBuilder: (context, i) {
-                            final s = list[i];
-                            final isSel = s.member.id == selectedId;
-                            return Material(
-                              color: isSel ? KColors.copperLight : KColors.surface,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                side: BorderSide(color: isSel ? KColors.copper : KColors.border),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Name suchen…'),
+                      onChanged: (v) => setState(() => _query = v),
+                    ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: ListView.separated(
+                        itemCount: list.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
+                        itemBuilder: (context, i) {
+                          final s = list[i];
+                          final isSel = s.member.id == selectedId;
+                          return Material(
+                            color: isSel ? KColors.copperLight : KColors.surface,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: BorderSide(color: isSel ? KColors.copper : KColors.border),
+                            ),
+                            child: ListTile(
+                              leading: InitialsAvatar(s.member.initials),
+                              title: Text(
+                                s.member.fullName,
+                                style: TextStyle(color: s.member.active ? KColors.text : KColors.muted),
                               ),
-                              child: ListTile(
-                                dense: true,
-                                leading: InitialsAvatar(s.member.initials),
-                                title: Text(s.member.fullName,
-                                    style: TextStyle(color: s.member.active ? KColors.text : KColors.muted)),
-                                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                                  MoneyText(s.balanceCents, style: const TextStyle(fontWeight: FontWeight.w600)),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  MoneyText(
+                                    s.balanceCents,
+                                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                                  ),
                                   if (isSel) const Icon(Icons.chevron_right),
-                                ]),
-                                onTap: () => ref.read(balanceMemberProvider.notifier).set(s.member.id),
+                                ],
                               ),
-                            );
-                          },
-                        ),
+                              onTap: () => ref.read(balanceMemberProvider.notifier).set(s.member.id),
+                            ),
+                          );
+                        },
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: selected == null
-                      ? const Card(
-                          child: Center(
-                            child: Text('Person links auswählen', style: TextStyle(color: KColors.muted)),
-                          ),
-                        )
-                      : _DepositPanel(key: ValueKey(selected.member.id), summary: selected),
-                ),
-              ],
+                    ),
+                  ],
+                );
+                final detail = selected == null
+                    ? const Card(
+                        child: Center(
+                          child: Text('Person auswählen', style: TextStyle(color: KColors.muted)),
+                        ),
+                      )
+                    : _DepositPanel(key: ValueKey(selected.member.id), summary: selected);
+                return isPortrait(context)
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(flex: 2, child: memberList),
+                          const SizedBox(height: 16),
+                          Expanded(flex: 3, child: detail),
+                        ],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(width: 320, child: memberList),
+                          const SizedBox(width: 20),
+                          Expanded(child: detail),
+                        ],
+                      );
+              },
             ),
           ),
         ),
@@ -156,9 +176,9 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
   }
 
   void _quick(int euros) => setState(() {
-        _correction = false;
-        _input = '$euros';
-      });
+    _correction = false;
+    _input = '$euros';
+  });
 
   Future<void> _submit() async {
     final cents = _cents;
@@ -171,8 +191,10 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
         await ref.read(depositMoneyProvider)(memberId: memberId, amountCents: cents, note: 'Bar');
       }
       if (!mounted) return;
-      showMessage(context,
-          '${widget.summary.member.fullName}: ${formatCents(cents, signed: true)} ${_correction ? 'korrigiert' : 'eingezahlt'}');
+      showMessage(
+        context,
+        '${widget.summary.member.fullName}: ${formatCents(cents, signed: true)} ${_correction ? 'korrigiert' : 'eingezahlt'}',
+      );
       setState(() => _input = '');
     } on BookingException catch (e) {
       if (mounted) showMessage(context, e.message);
@@ -187,147 +209,173 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
     final cents = _cents;
 
     return Card(
-      child: Padding(
+      child: ListView(
         padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(children: [
+        children: [
+          Row(
+            children: [
               InitialsAvatar(s.member.initials, size: 52),
               const SizedBox(width: 12),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.member.fullName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-                Row(children: [
-                  const Text('Aktueller Kontostand: ', style: TextStyle(color: KColors.muted)),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(color: KColors.avatar, borderRadius: BorderRadius.circular(4)),
-                    child: MoneyText(s.balanceCents, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  ),
-                ]),
-              ]),
-            ]),
-            const Divider(height: 24),
-            const Text('Schnell-Einzahlung', style: TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            Row(children: [
-              for (final e in [5, 10, 20, 50]) ...[
-                Expanded(child: FilledButton(onPressed: () => _quick(e), child: Text('+$e €'))),
-                if (e != 50) const SizedBox(width: 10),
-              ],
-            ]),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 190,
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SegmentedButton<bool>(
-                      segments: const [
-                        ButtonSegment(value: false, label: Text('Einzahlung')),
-                        ButtonSegment(value: true, label: Text('Korrektur')),
-                      ],
-                      selected: {_correction},
-                      showSelectedIcon: false,
-                      onSelectionChanged: (v) => setState(() => _correction = v.first),
-                    ),
-                    const SizedBox(height: 10),
-                    if (_correction)
-                      SegmentedButton<bool>(
-                        segments: const [
-                          ButtonSegment(value: false, label: Text('+ Gutschrift')),
-                          ButtonSegment(value: true, label: Text('− Abzug/Auszahlung')),
-                        ],
-                        selected: {_negative},
-                        showSelectedIcon: false,
-                        onSelectionChanged: (v) => setState(() => _negative = v.first),
-                      ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: KColors.border),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(children: [
-                        const Text('Eingabe:', style: TextStyle(color: KColors.muted)),
-                        const Spacer(),
-                        Text(
-                          cents == null ? '0,00 €' : formatCents(cents, signed: true),
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
-                        ),
-                      ]),
-                    ),
-                  ]),
-                ),
-                const SizedBox(width: 14),
-                SizedBox(width: 200, child: NumPad(onKey: _key)),
-              ]),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: cents == null || cents == 0 ? null : _submit,
-              icon: const Icon(Icons.check),
-              label: const Text('Betrag verbuchen'),
-            ),
-            const Divider(height: 24),
-            Text('Letzte Transaktionen (${s.member.fullName})', style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            Expanded(
-              child: ListView(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final e in entries)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(children: [
-                        SizedBox(width: 150, child: Text(formatDateTime(e.createdAt), style: const TextStyle(fontSize: 13))),
-                        Expanded(
-                          child: Text(
-                            e.label,
-                            style: TextStyle(
-                              fontSize: 13,
-                              decoration: e.reversed ? TextDecoration.lineThrough : null,
-                              color: e.reversed ? KColors.muted : KColors.text,
-                            ),
-                          ),
-                        ),
-                        MoneyText(e.amountCents, colorPositive: true, style: const TextStyle(fontSize: 13)),
-                      ]),
-                    ),
+                  Text(s.member.fullName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                  Row(
+                    children: [
+                      const Text('Aktueller Kontostand: ', style: TextStyle(color: KColors.muted)),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(color: KColors.avatar, borderRadius: BorderRadius.circular(4)),
+                        child: MoneyText(s.balanceCents, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-            ),
-            if (paypal != null && paypal.isNotEmpty)
-              Align(
-                alignment: Alignment.centerRight,
-                child: OutlinedButton.icon(
-                  onPressed: () => _showQr(context, paypal),
-                  icon: const Icon(Icons.qr_code_2),
-                  label: const Text('PayPal-QR anzeigen'),
+            ],
+          ),
+          const Divider(height: 24),
+          const Text('Schnell-Einzahlung', style: TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final e in [5, 10, 20, 50]) ...[
+                Expanded(
+                  child: FilledButton(onPressed: () => _quick(e), child: Text('+$e €')),
                 ),
+                if (e != 50) const SizedBox(width: 10),
+              ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 250,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SegmentedButton<bool>(
+                        segments: const [
+                          ButtonSegment(value: false, label: Text('Einzahlung')),
+                          ButtonSegment(value: true, label: Text('Korrektur')),
+                        ],
+                        selected: {_correction},
+                        showSelectedIcon: false,
+                        onSelectionChanged: (v) => setState(() => _correction = v.first),
+                      ),
+                      const SizedBox(height: 10),
+                      if (_correction)
+                        SegmentedButton<bool>(
+                          segments: const [
+                            ButtonSegment(value: false, label: Text('+ Gutschrift')),
+                            ButtonSegment(value: true, label: Text('− Abzug/Auszahlung')),
+                          ],
+                          selected: {_negative},
+                          showSelectedIcon: false,
+                          onSelectionChanged: (v) => setState(() => _negative = v.first),
+                        ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: KColors.border),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            const Text('Eingabe:', style: TextStyle(color: KColors.muted)),
+                            const Spacer(),
+                            Text(
+                              cents == null ? '0,00 €' : formatCents(cents, signed: true),
+                              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                SizedBox(width: 270, child: NumPad(onKey: _key)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: cents == null || cents == 0 ? null : _submit,
+            icon: const Icon(Icons.check),
+            label: const Text('Betrag verbuchen'),
+          ),
+          const Divider(height: 24),
+          Text('Letzte Transaktionen (${s.member.fullName})', style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Column(
+            children: [
+              for (final e in entries)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 170,
+                        child: Text(formatDateTime(e.createdAt), style: const TextStyle(fontSize: 15)),
+                      ),
+                      Expanded(
+                        child: Text(
+                          e.label,
+                          style: TextStyle(
+                            fontSize: 15,
+                            decoration: e.reversed ? TextDecoration.lineThrough : null,
+                            color: e.reversed ? KColors.muted : KColors.text,
+                          ),
+                        ),
+                      ),
+                      MoneyText(e.amountCents, colorPositive: true, style: const TextStyle(fontSize: 15)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          if (paypal != null && paypal.isNotEmpty)
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: () => _showQr(context, paypal),
+                icon: const Icon(Icons.qr_code_2),
+                label: const Text('PayPal-QR anzeigen'),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
 
   void _showQr(BuildContext context, String link) => showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Bargeldlos einzahlen'),
-          content: SizedBox(
-            width: 300,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              QrImageView(data: link, size: 260, backgroundColor: Colors.white),
-              const SizedBox(height: 8),
-              Text(link, textAlign: TextAlign.center, style: const TextStyle(color: KColors.muted)),
-              const SizedBox(height: 8),
-              const Text('Nach Zahlungseingang bucht der Kassenwart die Einzahlung.', textAlign: TextAlign.center),
-            ]),
-          ),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Schließen'))],
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Bargeldlos einzahlen'),
+      content: SizedBox(
+        width: 300,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            QrImageView(data: link, size: 260, backgroundColor: Colors.white),
+            const SizedBox(height: 8),
+            Text(
+              link,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: KColors.muted),
+            ),
+            const SizedBox(height: 8),
+            const Text('Nach Zahlungseingang bucht der Kassenwart die Einzahlung.', textAlign: TextAlign.center),
+          ],
         ),
-      );
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Schließen'))],
+    ),
+  );
 }

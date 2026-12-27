@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../balance/balance_page.dart';
+import '../common/ui_scale.dart';
 import '../members/members_page.dart';
 import '../providers.dart';
 import '../settings/settings_page.dart';
@@ -51,9 +52,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   Future<void> _go(AppSection target) async {
     final settings = ref.read(settingsProvider).value;
-    if (_protected.contains(target) &&
-        (settings?.pinEnabled ?? false) &&
-        !ref.read(adminUnlockedProvider)) {
+    if (_protected.contains(target) && (settings?.pinEnabled ?? false) && !ref.read(adminUnlockedProvider)) {
       final ok = await showPinDialog(context, expected: settings!.adminPin!);
       if (!ok) return;
       ref.read(adminUnlockedProvider.notifier).set(true);
@@ -86,26 +85,110 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.settings => const SettingsPage(),
     };
 
+    final modeLabel = pinEnabled && unlocked ? 'Admin-Modus' : 'Kiosk-Modus';
+    final portrait = isPortrait(context);
+
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _resetIdle(),
       child: Scaffold(
         body: SafeArea(
-          child: Row(
-            children: [
-              _Sidebar(
-                current: section,
-                onSelect: _go,
-                modeLabel: pinEnabled && unlocked ? 'Admin-Modus' : 'Kiosk-Modus',
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(child: page),
-            ],
-          ),
+          child: portrait
+              ? Column(
+                  children: [
+                    Expanded(child: page),
+                    const Divider(height: 1),
+                    _BottomBar(current: section, onSelect: _go, modeLabel: modeLabel),
+                  ],
+                )
+              : Row(
+                  children: [
+                    _Sidebar(current: section, onSelect: _go, modeLabel: modeLabel),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: page),
+                  ],
+                ),
         ),
       ),
     );
   }
+}
+
+const _navItems = [
+  (AppSection.tally, Icons.format_list_numbered, 'Strichliste'),
+  (AppSection.balance, Icons.account_balance_wallet_outlined, 'Guthaben'),
+  (AppSection.members, Icons.people_outline, 'Mitglieder'),
+  (AppSection.settings, Icons.settings_outlined, 'Einstellungen'),
+];
+
+class _NavButton extends StatelessWidget {
+  const _NavButton({required this.selected, required this.icon, required this.label, required this.onTap});
+  final bool selected;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: selected ? KColors.copper : Colors.transparent,
+    borderRadius: BorderRadius.circular(12),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: SizedBox(
+        height: 72,
+        width: double.infinity,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 28, color: selected ? Colors.white : KColors.text),
+            const SizedBox(height: 4),
+            Text(label, style: TextStyle(fontSize: 13, color: selected ? Colors.white : KColors.text)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _ModeBadge extends StatelessWidget {
+  const _ModeBadge(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: KColors.surface,
+      border: Border.all(color: KColors.border),
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Text(label, style: const TextStyle(fontSize: 13)),
+  );
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.current, required this.onSelect, required this.modeLabel});
+  final AppSection current;
+  final ValueChanged<AppSection> onSelect;
+  final String modeLabel;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    color: KColors.sidebar,
+    padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+    child: Row(
+      children: [
+        for (final (section, icon, label) in _navItems)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: _NavButton(selected: section == current, icon: icon, label: label, onTap: () => onSelect(section)),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 class _Sidebar extends StatelessWidget {
@@ -114,66 +197,25 @@ class _Sidebar extends StatelessWidget {
   final ValueChanged<AppSection> onSelect;
   final String modeLabel;
 
-  static const _items = [
-    (AppSection.tally, Icons.format_list_numbered, 'Strichliste'),
-    (AppSection.balance, Icons.account_balance_wallet_outlined, 'Guthaben'),
-    (AppSection.members, Icons.people_outline, 'Mitglieder'),
-    (AppSection.settings, Icons.settings_outlined, 'Einstellungen'),
-  ];
-
   @override
   Widget build(BuildContext context) => Container(
-        width: 104,
-        color: KColors.sidebar,
-        child: Column(
-          children: [
-            const SizedBox(height: 18),
-            const Icon(Icons.coffee, size: 40, color: KColors.copper),
-            const SizedBox(height: 4),
-            const Text('Kaffeepott', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-            const SizedBox(height: 24),
-            for (final (section, icon, label) in _items)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Material(
-                  color: section == current ? KColors.copper : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => onSelect(section),
-                    child: SizedBox(
-                      height: 64,
-                      width: double.infinity,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(icon, color: section == current ? Colors.white : KColors.text),
-                          const SizedBox(height: 4),
-                          Text(
-                            label,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: section == current ? Colors.white : KColors.text,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            const Spacer(),
-            Container(
-              margin: const EdgeInsets.only(bottom: 14),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-              decoration: BoxDecoration(
-                color: KColors.surface,
-                border: Border.all(color: KColors.border),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(modeLabel, style: const TextStyle(fontSize: 10.5)),
-            ),
-          ],
-        ),
-      );
+    width: 116,
+    color: KColors.sidebar,
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Icon(Icons.coffee, size: 44, color: KColors.copper),
+        const SizedBox(height: 4),
+        const Text('Kaffeepott', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+        const SizedBox(height: 24),
+        for (final (section, icon, label) in _navItems)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: _NavButton(selected: section == current, icon: icon, label: label, onTap: () => onSelect(section)),
+          ),
+        const Spacer(),
+        Padding(padding: const EdgeInsets.only(bottom: 14), child: _ModeBadge(modeLabel)),
+      ],
+    ),
+  );
 }

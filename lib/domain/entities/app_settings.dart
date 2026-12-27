@@ -9,6 +9,7 @@ class AppSettings {
     this.countedCashCents,
     this.undoSeconds = 5,
     this.kioskName = 'Kaffeemaschine',
+    this.uiScalePercent = 100,
   });
 
   /// Kacheln werden ab einem Kontostand unterhalb dieses Werts gewarnt.
@@ -30,5 +31,33 @@ class AppSettings {
   final int undoSeconds;
   final String kioskName;
 
+  /// Manuelle Feinjustierung der automatischen Skalierung (in Prozent).
+  final int uiScalePercent;
+
   bool get pinEnabled => adminPin != null && adminPin!.isNotEmpty;
+
+  AppSettings copyWith({
+    int? warnThresholdCents,
+    bool? keepScreenOn,
+    int? inactivityTimeoutSeconds,
+    String? adminPin,
+    bool clearPin = false,
+    int? defaultBeverageId,
+    String? paypalLink,
+    int? countedCashCents,
+    int? undoSeconds,
+    String? kioskName,
+    int? uiScalePercent,
+  }) => AppSettings(
+    warnThresholdCents: warnThresholdCents ?? this.warnThresholdCents,
+    keepScreenOn: keepScreenOn ?? this.keepScreenOn,
+    inactivityTimeoutSeconds: inactivityTimeoutSeconds ?? this.inactivityTimeoutSeconds,
+    adminPin: clearPin ? null : (adminPin ?? this.adminPin),
+    defaultBeverageId: defaultBeverageId ?? this.defaultBeverageId,
+    paypalLink: paypalLink ?? this.paypalLink,
+    countedCashCents: countedCashCents ?? this.countedCashCents,
+    undoSeconds: undoSeconds ?? this.undoSeconds,
+    kioskName: kioskName ?? this.kioskName,
+    uiScalePercent: uiScalePercent ?? this.uiScalePercent,
+  );
 }

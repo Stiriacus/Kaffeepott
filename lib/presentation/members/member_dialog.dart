@@ -8,8 +8,10 @@ import '../common/widgets.dart';
 import '../providers.dart';
 import '../theme.dart';
 
-Future<void> showMemberDialog(BuildContext context, {Member? existing}) =>
-    showDialog<void>(context: context, builder: (_) => _MemberDialog(existing: existing));
+Future<void> showMemberDialog(BuildContext context, {Member? existing}) => showDialog<void>(
+  context: context,
+  builder: (_) => _MemberDialog(existing: existing),
+);
 
 class _MemberDialog extends ConsumerStatefulWidget {
   const _MemberDialog({this.existing});
@@ -60,16 +62,20 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
         );
       } else {
         final m = widget.existing!;
-        await ref.read(memberRepoProvider).update(Member(
-              id: m.id,
-              firstName: _first.text.trim(),
-              lastName: _last.text.trim(),
-              shortName: _short.text.trim().isEmpty ? null : _short.text.trim(),
-              favoriteBeverageId: _favorite,
-              active: _active,
-              archived: m.archived,
-              createdAt: m.createdAt,
-            ));
+        await ref
+            .read(memberRepoProvider)
+            .update(
+              Member(
+                id: m.id,
+                firstName: _first.text.trim(),
+                lastName: _last.text.trim(),
+                shortName: _short.text.trim().isEmpty ? null : _short.text.trim(),
+                favoriteBeverageId: _favorite,
+                active: _active,
+                archived: m.archived,
+                createdAt: m.createdAt,
+              ),
+            );
       }
       if (mounted) Navigator.of(context).pop();
     } on BookingException catch (e) {
@@ -81,13 +87,13 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
   Widget build(BuildContext context) {
     final beverages = ref.watch(beveragesProvider).value ?? const [];
     Widget field(String label, Widget child) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 4),
-            child,
-          ],
-        );
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+        const SizedBox(height: 4),
+        child,
+      ],
+    );
 
     return AlertDialog(
       title: Text(_isNew ? 'Mitglied anlegen' : 'Mitglied bearbeiten'),
@@ -98,27 +104,39 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(children: [
-                Expanded(child: field('Vorname', TextField(controller: _first, autofocus: true))),
-                const SizedBox(width: 12),
-                Expanded(child: field('Nachname', TextField(controller: _last))),
-              ]),
+              Row(
+                children: [
+                  Expanded(child: field('Vorname', TextField(controller: _first, autofocus: true))),
+                  const SizedBox(width: 12),
+                  Expanded(child: field('Nachname', TextField(controller: _last))),
+                ],
+              ),
               const SizedBox(height: 12),
-              Row(children: [
-                Expanded(child: field('Kürzel (optional)', TextField(controller: _short, maxLength: 3, buildCounter: _noCounter))),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _isNew
-                      ? field('Startguthaben (€)', TextField(controller: _opening, keyboardType: TextInputType.number))
-                      : field(
-                          'Startguthaben (€)',
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Text('Änderungen über „Guthaben“', style: TextStyle(color: KColors.muted)),
+              Row(
+                children: [
+                  Expanded(
+                    child: field(
+                      'Kürzel (optional)',
+                      TextField(controller: _short, maxLength: 3, buildCounter: _noCounter),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _isNew
+                        ? field(
+                            'Startguthaben (€)',
+                            TextField(controller: _opening, keyboardType: TextInputType.number),
+                          )
+                        : field(
+                            'Startguthaben (€)',
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Text('Änderungen über „Guthaben“', style: TextStyle(color: KColors.muted)),
+                            ),
                           ),
-                        ),
-                ),
-              ]),
+                  ),
+                ],
+              ),
               const SizedBox(height: 12),
               field(
                 'Lieblingsgetränk (optional)',
@@ -129,7 +147,9 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
                     for (final b in beverages)
                       DropdownMenuItem(
                         value: b.id,
-                        child: Row(children: [Icon(beverageIcon(b.icon), size: 18), const SizedBox(width: 8), Text(b.name)]),
+                        child: Row(
+                          children: [Icon(beverageIcon(b.icon), size: 18), const SizedBox(width: 8), Text(b.name)],
+                        ),
                       ),
                   ],
                   onChanged: (v) => setState(() => _favorite = v),
@@ -137,15 +157,19 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
               ),
               const Padding(
                 padding: EdgeInsets.only(top: 4),
-                child: Text('Wird beim Tippen auf die Kachel automatisch gebucht',
-                    style: TextStyle(fontSize: 12, color: KColors.muted)),
+                child: Text(
+                  'Wird beim Tippen auf die Kachel automatisch gebucht',
+                  style: TextStyle(fontSize: 14, color: KColors.muted),
+                ),
               ),
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Aktiv / Inaktiv'),
-                subtitle: const Text('Für Urlaub oder ausgeschiedene Kollegen, ohne Historie zu löschen',
-                    style: TextStyle(fontSize: 12)),
+                subtitle: const Text(
+                  'Für Urlaub oder ausgeschiedene Kollegen, ohne Historie zu löschen',
+                  style: TextStyle(fontSize: 14),
+                ),
                 value: _active,
                 onChanged: (v) => setState(() => _active = v),
               ),
@@ -161,7 +185,10 @@ class _MemberDialogState extends ConsumerState<_MemberDialog> {
     );
   }
 
-  static Widget? _noCounter(BuildContext context,
-          {required int currentLength, required bool isFocused, required int? maxLength}) =>
-      null;
+  static Widget? _noCounter(
+    BuildContext context, {
+    required int currentLength,
+    required bool isFocused,
+    required int? maxLength,
+  }) => null;
 }

@@ -78,37 +78,47 @@ class _MembersPageState extends ConsumerState<MembersPage> {
   @override
   Widget build(BuildContext context) {
     final list = _apply(ref.watch(memberSummariesProvider).value ?? const []);
-    const head = TextStyle(fontWeight: FontWeight.w600, fontSize: 13);
+    const head = TextStyle(fontWeight: FontWeight.w600, fontSize: 15);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const PageHeader(title: 'Mitgliederliste & Statistik', subtitle: 'Verwaltung des Teams & Kaffeeverbrauch'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(children: [
-            SizedBox(
-              width: 260,
-              child: TextField(
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Mitglied suchen…'),
-                onChanged: (v) => setState(() => _query = v),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SizedBox(
+                width: 300,
+                child: TextField(
+                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Mitglied suchen…'),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
               ),
-            ),
-            const Spacer(),
-            DropdownMenu<_Sort>(
-              initialSelection: _sort,
-              label: const Text('Sortieren'),
-              onSelected: (v) => setState(() => _sort = v ?? _Sort.alpha),
-              dropdownMenuEntries: [
-                for (final e in _sortLabels.entries) DropdownMenuEntry(value: e.key, label: e.value),
-              ],
-            ),
-            const SizedBox(width: 12),
-            FilledButton.icon(
-              onPressed: () => showMemberDialog(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Mitglied anlegen'),
-            ),
-          ]),
+              Wrap(
+                spacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  DropdownMenu<_Sort>(
+                    initialSelection: _sort,
+                    label: const Text('Sortieren'),
+                    onSelected: (v) => setState(() => _sort = v ?? _Sort.alpha),
+                    dropdownMenuEntries: [
+                      for (final e in _sortLabels.entries) DropdownMenuEntry(value: e.key, label: e.value),
+                    ],
+                  ),
+                  FilledButton.icon(
+                    onPressed: () => showMemberDialog(context),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Mitglied anlegen'),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 14),
         Expanded(
@@ -116,81 +126,108 @@ class _MembersPageState extends ConsumerState<MembersPage> {
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
             child: Card(
               clipBehavior: Clip.antiAlias,
-              child: Column(children: [
-                Container(
-                  color: KColors.sidebar,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: const Row(children: [
-                    Expanded(flex: 4, child: Text('Name', style: head)),
-                    Expanded(flex: 2, child: Text('Guthaben', style: head, textAlign: TextAlign.right)),
-                    Expanded(flex: 2, child: Text('Verbrauch (Monat)', style: head, textAlign: TextAlign.right)),
-                    Expanded(flex: 2, child: Text('Verbrauch (Gesamt)', style: head, textAlign: TextAlign.right)),
-                    SizedBox(width: 160, child: Text('Aktionen', style: head, textAlign: TextAlign.right)),
-                  ]),
-                ),
-                Expanded(
-                  child: list.isEmpty
-                      ? const Center(child: Text('Keine Mitglieder', style: TextStyle(color: KColors.muted)))
-                      : ListView.separated(
-                          itemCount: list.length,
-                          separatorBuilder: (_, _) => const Divider(height: 1),
-                          itemBuilder: (context, i) {
-                            final s = list[i];
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                              child: Row(children: [
-                                Expanded(
-                                  flex: 4,
-                                  child: Row(children: [
-                                    InitialsAvatar(s.member.initials),
-                                    const SizedBox(width: 10),
-                                    Flexible(
-                                      child: Text(s.member.fullName,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(color: s.member.active ? KColors.text : KColors.muted)),
-                                    ),
-                                    if (!s.member.active) ...[
-                                      const SizedBox(width: 8),
-                                      const Chip(
-                                        label: Text('inaktiv', style: TextStyle(fontSize: 11)),
-                                        visualDensity: VisualDensity.compact,
-                                        padding: EdgeInsets.zero,
-                                      ),
-                                    ],
-                                  ]),
-                                ),
-                                Expanded(flex: 2, child: Align(alignment: Alignment.centerRight, child: MoneyText(s.balanceCents))),
-                                Expanded(flex: 2, child: Text('${s.monthCount}', textAlign: TextAlign.right)),
-                                Expanded(flex: 2, child: Text('${s.totalCount}', textAlign: TextAlign.right)),
-                                SizedBox(
-                                  width: 160,
-                                  child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                    IconButton(
-                                      tooltip: 'Bearbeiten',
-                                      color: KColors.copper,
-                                      icon: const Icon(Icons.edit_outlined),
-                                      onPressed: () => showMemberDialog(context, existing: s.member),
-                                    ),
-                                    IconButton(
-                                      tooltip: 'Einzahlung',
-                                      color: KColors.copper,
-                                      icon: const Icon(Icons.savings_outlined),
-                                      onPressed: () => _deposit(s),
-                                    ),
-                                    IconButton(
-                                      tooltip: 'Archivieren / Löschen',
-                                      color: KColors.copper,
-                                      icon: const Icon(Icons.delete_outline),
-                                      onPressed: () => _delete(s),
-                                    ),
-                                  ]),
-                                ),
-                              ]),
-                            );
-                          },
+              child: Column(
+                children: [
+                  Container(
+                    color: KColors.sidebar,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: const Row(
+                      children: [
+                        Expanded(flex: 4, child: Text('Name', style: head)),
+                        Expanded(
+                          flex: 2,
+                          child: Text('Guthaben', style: head, textAlign: TextAlign.right),
                         ),
-                ),
-              ]),
+                        Expanded(
+                          flex: 2,
+                          child: Text('Verbrauch (Monat)', style: head, textAlign: TextAlign.right),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Text('Verbrauch (Gesamt)', style: head, textAlign: TextAlign.right),
+                        ),
+                        SizedBox(
+                          width: 172,
+                          child: Text('Aktionen', style: head, textAlign: TextAlign.right),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: list.isEmpty
+                        ? const Center(
+                            child: Text('Keine Mitglieder', style: TextStyle(color: KColors.muted)),
+                          )
+                        : ListView.separated(
+                            itemCount: list.length,
+                            separatorBuilder: (_, _) => const Divider(height: 1),
+                            itemBuilder: (context, i) {
+                              final s = list[i];
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      flex: 4,
+                                      child: Row(
+                                        children: [
+                                          InitialsAvatar(s.member.initials),
+                                          const SizedBox(width: 10),
+                                          Flexible(
+                                            child: Text(
+                                              s.member.fullName,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(color: s.member.active ? KColors.text : KColors.muted),
+                                            ),
+                                          ),
+                                          if (!s.member.active) ...[
+                                            const SizedBox(width: 8),
+                                            const Chip(
+                                              label: Text('inaktiv', style: TextStyle(fontSize: 13)),
+                                              visualDensity: VisualDensity.compact,
+                                              padding: EdgeInsets.zero,
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Align(alignment: Alignment.centerRight, child: MoneyText(s.balanceCents)),
+                                    ),
+                                    Expanded(flex: 2, child: Text('${s.monthCount}', textAlign: TextAlign.right)),
+                                    Expanded(flex: 2, child: Text('${s.totalCount}', textAlign: TextAlign.right)),
+                                    SizedBox(
+                                      width: 172,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          TonalIconButton(
+                                            tooltip: 'Bearbeiten',
+                                            icon: Icons.edit_outlined,
+                                            onPressed: () => showMemberDialog(context, existing: s.member),
+                                          ),
+                                          TonalIconButton(
+                                            tooltip: 'Einzahlung',
+                                            icon: Icons.savings_outlined,
+                                            onPressed: () => _deposit(s),
+                                          ),
+                                          TonalIconButton(
+                                            tooltip: 'Archivieren / Löschen',
+                                            icon: Icons.delete_outline,
+                                            onPressed: () => _delete(s),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -198,4 +235,3 @@ class _MembersPageState extends ConsumerState<MembersPage> {
     );
   }
 }
-

@@ -69,18 +69,19 @@ class KaffeepottDatabase extends _$KaffeepottDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          await m.createIndex(Index('idx_ledger_member',
-              'CREATE INDEX idx_ledger_member ON ledger_entries (member_id, created_at)'));
-          await _seedBeverages();
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-          // WAL ist robuster bei Stromausfall und erlaubt Backups im Betrieb.
-          await customStatement('PRAGMA journal_mode = WAL');
-        },
+    onCreate: (m) async {
+      await m.createAll();
+      await m.createIndex(
+        Index('idx_ledger_member', 'CREATE INDEX idx_ledger_member ON ledger_entries (member_id, created_at)'),
       );
+      await _seedBeverages();
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      // WAL ist robuster bei Stromausfall und erlaubt Backups im Betrieb.
+      await customStatement('PRAGMA journal_mode = WAL');
+    },
+  );
 
   Future<void> _seedBeverages() async {
     const defaults = [
@@ -93,12 +94,8 @@ class KaffeepottDatabase extends _$KaffeepottDatabase {
     ];
     var i = 0;
     for (final (name, price, icon) in defaults) {
-      await into(beverages).insert(BeveragesCompanion.insert(
-        name: name,
-        priceCents: price,
-        icon: Value(icon),
-        sortOrder: Value(i++),
-      ));
+      await into(beverages)
+          .insert(BeveragesCompanion.insert(name: name, priceCents: price, icon: Value(icon), sortOrder: Value(i++)));
     }
   }
 }
