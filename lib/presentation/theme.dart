@@ -45,6 +45,10 @@ abstract final class KColors {
   /// Status-Punkt „Kiosk-Modus“ in der Navigation.
   static const statusOk = Color(0xFF7FB38A);
 
+  // Diagramme (Farbabstand auch bei Farbfehlsichtigkeit geprüft)
+  static const chartRevenue = Color(0xFFA87B2F);
+  static const chartExpenses = Color(0xFF3A72A8);
+
   // Linien & Tabellen (warmes Braun mit geringer Deckkraft)
   static const hairline = Color(0x1A2D1E14); // 10 % – Rahmen von Kacheln
   static const rowDivider = Color(0x142D1E14); // 8 % – Zeilentrenner

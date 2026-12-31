@@ -542,7 +542,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinDefine => 'Set admin PIN';
 
   @override
-  String get pinProtects => 'Protects members & settings';
+  String get pinProtects => 'Protects members, statistics & settings';
 
   @override
   String get locationName => 'Location name';
@@ -796,4 +796,190 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvArchived => 'archived';
+
+  @override
+  String get navStatistics => 'Statistics';
+
+  @override
+  String get reverseAction => 'Reverse';
+
+  @override
+  String get reverseTitle => 'Reverse this booking?';
+
+  @override
+  String reverseHint(String entry, String amount) {
+    return '$entry, $amount. A counter-booking offsets the amount, the history is kept.';
+  }
+
+  @override
+  String reverseDone(String entry, String amount) {
+    return 'Reversed: $entry, $amount';
+  }
+
+  @override
+  String get alreadyReversed => 'Already reversed';
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get noteExample => 'e.g. reason for the correction';
+
+  @override
+  String get expenseBuyer => 'Bought by (optional)';
+
+  @override
+  String get buyerNone => '– not specified –';
+
+  @override
+  String get expenseCashHint =>
+      'The amount is taken from the till in cash; member balances do not change.';
+
+  @override
+  String get reorderHint => 'Drag the icon to reorder';
+
+  @override
+  String get letterAll => 'All';
+
+  @override
+  String get cashCount => 'Cash count';
+
+  @override
+  String get cashCountNow => 'Count cash';
+
+  @override
+  String get cashCountHistory => 'History';
+
+  @override
+  String get cashCountEmpty => 'No cash count yet';
+
+  @override
+  String get cashCountInvalid => 'Please enter a valid amount';
+
+  @override
+  String get cashSettle => 'Settle the difference';
+
+  @override
+  String get cashSettleHint =>
+      'Books the difference. The expected cash then matches the counted amount.';
+
+  @override
+  String get cashSettled => 'settled';
+
+  @override
+  String get cashAdjustments => 'Cash count adjustments';
+
+  @override
+  String get counted => 'Counted';
+
+  @override
+  String get expected => 'Expected';
+
+  @override
+  String get difference => 'Difference';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String lastBackup(String time) {
+    return 'Last backup: $time';
+  }
+
+  @override
+  String get backupNever => 'No backup yet';
+
+  @override
+  String get backupWarning =>
+      'The last backup failed. Check the USB stick and free space.';
+
+  @override
+  String get restoreBackup => 'Restore a backup';
+
+  @override
+  String restoreEmpty(String path) {
+    return 'No backups found. Searched in: $path';
+  }
+
+  @override
+  String get restoreSafetyCopy => 'State before a restore';
+
+  @override
+  String get restoreConfirmTitle => 'Restore this state?';
+
+  @override
+  String restoreConfirmHint(String time) {
+    return 'All current data is replaced by the state from $time. The present state is backed up first. The current admin PIN is kept.';
+  }
+
+  @override
+  String get restoreDone => 'Backup restored';
+
+  @override
+  String get restoreInvalid => 'The file is not a valid Kaffeepott backup';
+
+  @override
+  String get restoreNewer => 'The backup was made by a newer app version';
+
+  @override
+  String get restoreNoSafety =>
+      'Cancelled: the current state could not be backed up';
+
+  @override
+  String get restoreFailed => 'Restore failed, your data is unchanged';
+
+  @override
+  String get pinProtectBalance => 'Protect balances with the PIN';
+
+  @override
+  String get pinProtectBalanceHint =>
+      'Deposits and corrections require the admin PIN';
+
+  @override
+  String get showRanking => 'Ranking in the statistics';
+
+  @override
+  String get showRankingHint => 'Shows the consumption of individual people';
+
+  @override
+  String get statsTitle => 'Statistics';
+
+  @override
+  String get statsSubtitle => 'Consumption, revenue and purchases';
+
+  @override
+  String get statsDrinks => 'Drinks';
+
+  @override
+  String get statsRevenue => 'Drink revenue';
+
+  @override
+  String get statsExpenses => 'Purchases';
+
+  @override
+  String get statsResult => 'Result';
+
+  @override
+  String get statsByDrink => 'Consumption per drink';
+
+  @override
+  String get statsMonths => 'Revenue and purchases, last 6 months';
+
+  @override
+  String get statsRanking => 'Ranking';
+
+  @override
+  String get statsEmpty => 'No bookings in this month';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get csvBuyer => 'Bought by';
+
+  @override
+  String get csvAdjustment => 'Adjustment';
 }

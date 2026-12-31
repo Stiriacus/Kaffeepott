@@ -170,6 +170,13 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
   bool _correction = false;
   bool _negative = false;
   String _input = '';
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
 
   int? get _cents {
     final v = parseCents(_input, locale: 'de'); // interne Eingabe nutzt immer ','
@@ -200,11 +207,12 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
     final cents = _cents;
     if (cents == null || cents == 0) return;
     final memberId = widget.summary.member.id;
+    final note = _note.text.trim().isEmpty ? null : _note.text.trim();
     try {
       if (_correction) {
-        await ref.read(correctBalanceProvider)(memberId: memberId, amountCents: cents);
+        await ref.read(correctBalanceProvider)(memberId: memberId, amountCents: cents, note: note);
       } else {
-        await ref.read(depositMoneyProvider)(memberId: memberId, amountCents: cents, note: null);
+        await ref.read(depositMoneyProvider)(memberId: memberId, amountCents: cents, note: note);
       }
       if (!mounted) return;
       showMessage(
@@ -213,9 +221,24 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
             ? context.l10n.correctionDone(widget.summary.member.fullName, formatCents(cents, signed: true))
             : context.l10n.depositDone(widget.summary.member.fullName, formatCents(cents, signed: true)),
       );
+      _note.clear();
       setState(() => _input = '');
     } on BookingException catch (e) {
       if (mounted) showMessage(context, bookingErrorText(context.l10n, e));
+    }
+  }
+
+  Future<void> _reverse(LedgerEntry e) async {
+    final l = context.l10n;
+    final label = entryLabel(l, e);
+    final amount = formatCents(e.amountCents, signed: true);
+    final reverse = ref.read(reverseEntryProvider);
+    if (!await confirmReversal(context, label, amount)) return;
+    try {
+      final done = await reverse(e.id);
+      if (mounted) showMessage(context, done == null ? l.alreadyReversed : l.reverseDone(label, amount));
+    } on BookingException catch (e) {
+      if (mounted) showMessage(context, bookingErrorText(l, e));
     }
   }
 
@@ -331,7 +354,17 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _note,
+            maxLength: 80,
+            decoration: InputDecoration(
+              labelText: context.l10n.noteOptional,
+              hintText: context.l10n.noteExample,
+              counterText: '',
+            ),
+          ),
+          const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: cents == null || cents == 0 ? null : _submit,
             icon: const Icon(Icons.check),
@@ -361,6 +394,7 @@ class _DepositPanelState extends ConsumerState<_DepositPanel> {
                         ),
                       ),
                       MoneyText(e.amountCents, colorPositive: true, style: const TextStyle(fontSize: 15)),
+                      ReverseButton(onPressed: e.reversed || e.type == EntryType.reversal ? null : () => _reverse(e)),
                     ],
                   ),
               ],

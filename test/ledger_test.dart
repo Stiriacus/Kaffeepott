@@ -137,11 +137,9 @@ void main() {
       correctionsCents: flow.correctionsCents,
       expensesCents: 1890, // Kaffeebohnen 1 kg, bar bezahlt
       memberBalancesCents: flow.memberBalancesCents,
-      countedCents: 800,
     );
     expect(status.expectedCents, 3000 - 300 - 1890); // 8,10
     expect(status.surplusCents, 810 - 2600); // Getränke 1,00 − Bohnen 18,90
-    expect(status.differenceCents, -10);
   });
 
   test('Storno einer Einzahlung zählt als Einzahlung', () async {
@@ -180,7 +178,7 @@ void main() {
           memberNames: {maxId: 'Max Mustermann'},
         );
     expect(csv, contains('Max Mustermann;MM;ja;1;0,00;0,50;9,50'));
-    expect(csv, contains('"Kaffeebohnen; 1kg";-18,50'));
+    expect(csv, contains('"Kaffeebohnen; 1kg";-18,50;;nein'));
     expect(csv, contains(';Max Mustermann;Getränk;Kaffee;-0,50;nein'));
   });
 

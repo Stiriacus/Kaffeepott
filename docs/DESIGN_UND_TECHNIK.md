@@ -53,7 +53,7 @@ lib/
 - Buchungsarten: `purchase` (negativ), `deposit`, `correction`, `reversal`, `opening` (Startguthaben).
 - **Storno** ist eine Gegenbuchung mit Verweis auf das Original. Doppelte Stornos verhindert ein bedingtes Update in einer Transaktion: `UPDATE … SET reversed = true WHERE id = ? AND reversed = false`. Betrifft es keine Zeile, wird abgebrochen.
 - Mitglieder mit Buchungen werden **archiviert statt gelöscht**, damit die Historie für die Kassenprüfung erhalten bleibt. Archivierte zählen weiter zu Guthaben und Soll-Kasse und lassen sich zurückholen. Beim Entfernen kann der Saldo bar ausgeglichen werden (Korrekturbuchung über −Saldo).
-- **Soll-Kasse = Einzahlungen (inkl. Startguthaben) + Korrekturen − Ausgaben.** Grundlage ist ein einziges SQL-Aggregat über das Journal; ein Storno zählt als Typ seiner Originalbuchung. Kassenüberschuss = Soll-Kasse − Summe der Mitgliedsguthaben.
+- **Soll-Kasse = Einzahlungen (inkl. Startguthaben) + Korrekturen − Ausgaben + Ausgleiche aus Kassenstürzen.** Grundlage ist ein SQL-Aggregat über das Journal; ein Storno zählt als Typ seiner Originalbuchung. Kassenüberschuss = Soll-Kasse − Summe der Mitgliedsguthaben.
 - Getränke werden deaktiviert statt gelöscht. Name und Preis werden in die Buchung kopiert, damit alte Einträge stimmen, auch wenn sich der Preis später ändert.
 
 ### Geld
@@ -73,7 +73,8 @@ lib/
 
 - **Speicherort:** `KAFFEEPOTT_DATA_DIR` als Umgebungsvariable, sonst automatisch `/wfs/kaffeepott`, wenn dieser Ordner beschreibbar ist (IGEL-Partition, die Neustarts übersteht), sonst `path_provider`.
 - **USB-Erkennung:** sucht in `/userhome/media`, `/media` und `/run/media` und gleicht mit `/proc/mounts` ab. `KAFFEEPOTT_EXPORT_DIR` überschreibt das.
-- **Backup:** `VACUUM INTO '<usb>/backup/kaffeepott-YYYY-MM-DD.db'`, die letzten 14 bleiben erhalten. Läuft beim Start und gebündelt 2 Minuten nach Änderungen.
+- **Backup:** `VACUUM INTO '<usb>/backup/kaffeepott-YYYY-MM-DD.db'`, die letzten 14 bleiben erhalten. Läuft beim Start und gebündelt 2 Minuten nach jeder Änderung an der Datenbank (`tableUpdates()`).
+- **Wiederherstellen:** Backup kopieren, prüfen (`user_version`, `integrity_check`), auf das aktuelle Schema heben, jetzigen Stand sichern, dann per `ATTACH` alle Tabellen in einer Transaktion ersetzen. Die Datenbankverbindung bleibt offen, alle Ansichten aktualisieren sich.
 - **CSV:** UTF-8 mit BOM. Auf Deutsch `;` und Dezimalkomma (öffnet direkt in Excel), auf Englisch `,` und Dezimalpunkt.
 - **Kiosk-Modus (Linux-Runner):** `--kiosk` oder `KAFFEEPOTT_KIOSK=1` startet randlos im Vollbild. Die Standardgröße ist 1280×800. Angepasst in `linux/runner/my_application.cc`.
 - **Inaktivität:** Ein `Listener` um die ganze App setzt bei jeder Berührung einen Timer zurück. Läuft er ab (Standard 30 s), springt die App zur Strichliste zurück und sperrt den Admin-Bereich wieder.
@@ -219,6 +220,7 @@ Helle, warmweiße Flächen, gerahmt von dunklem Espresso-Braun, wie eine Siebtr�
 
 ## 9. Tests und Qualität
 - Unit-Tests für Geld (Formatieren und Parsen in beiden Sprachen) und für das Buchungsjournal (Buchung, Storno, doppeltes Storno, Archivieren, Zurückholen, Ausgleichen und Entfernen, Soll-Kasse, CSV in beiden Sprachen) gegen eine In-Memory-SQLite-DB.
+- Tests für Migration, Backup und Wiederherstellung sowie Oberflächentests in beiden Ausrichtungen, die auch Layout-Überläufe melden.
 - `flutter analyze` ohne Hinweise als Ziel.
 - Visuelle Kontrolle: Release-Build unter Xvfb starten, per `xdotool` klicken und tippen, mit `import -window root` Screenshots machen. Geprüft werden 1280×800, 1920×1200 (automatische Skalierung) und 1200×1920 (Hochformat).
 - Installationstest des Tarballs mit einem frischen `HOME`.

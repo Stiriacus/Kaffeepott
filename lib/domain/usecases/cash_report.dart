@@ -1,9 +1,11 @@
+import '../entities/cash_count.dart';
 import '../entities/expense.dart';
 import '../entities/ledger_entry.dart';
 import '../entities/member.dart';
 
 /// Kassenabgleich. Soll-Kasse = was bar hineingeflossen ist (Einzahlungen,
-/// Startguthaben, Korrekturen) minus bar bezahlte Ausgaben. Getränke-
+/// Startguthaben, Korrekturen) minus bar bezahlte Ausgaben, plus gebuchte
+/// Ausgleiche aus Kassenstürzen. Getränke-
 /// buchungen bewegen kein Bargeld – sie verschieben nur Geld vom Guthaben
 /// der Mitglieder zum Kassenüberschuss.
 class CashStatus {
@@ -12,7 +14,7 @@ class CashStatus {
     required this.correctionsCents,
     required this.expensesCents,
     required this.memberBalancesCents,
-    this.countedCents,
+    this.adjustmentsCents = 0,
   });
 
   final int depositsCents;
@@ -23,17 +25,16 @@ class CashStatus {
 
   /// Guthaben aller Mitglieder – gehört den Mitgliedern, nicht der Kasse.
   final int memberBalancesCents;
-  final int? countedCents;
+
+  /// Summe der Ausgleichsbuchungen aus Kassenstürzen.
+  final int adjustmentsCents;
 
   /// Soll-Bargeldbestand.
-  int get expectedCents => depositsCents + correctionsCents - expensesCents;
+  int get expectedCents => depositsCents + correctionsCents - expensesCents + adjustmentsCents;
 
   /// Kassenüberschuss: Bargeld, das nicht als Guthaben verbucht ist
   /// (= verkaufte Getränke minus Einkäufe). Negativ = Kasse im Minus.
   int get surplusCents => expectedCents - memberBalancesCents;
-
-  /// Positiv = Überschuss, negativ = Fehlbetrag.
-  int? get differenceCents => countedCents == null ? null : countedCents! - expectedCents;
 }
 
 /// Spaltenüberschriften und Texte der CSV – kommen aus der Lokalisierung.
@@ -58,10 +59,17 @@ class CsvLabels {
     required this.yes,
     required this.no,
     required this.archived,
+    required this.buyer,
+    required this.cashCounts,
+    required this.counted,
+    required this.expected,
+    required this.difference,
+    required this.adjustment,
   });
 
   final String title, member, initials, active, drinksMonth, depositsMonth, spentMonth, balance;
   final String bookings, time, type, description, amount, reversed, expenses, purpose, yes, no, archived;
+  final String buyer, cashCounts, counted, expected, difference, adjustment;
 }
 
 /// Erzeugt die CSV-Monatsabrechnung. Feld- und Dezimaltrennzeichen richten
@@ -91,6 +99,7 @@ class MonthlyCsvBuilder {
     required List<LedgerEntry> entries,
     required List<Expense> expenses,
     required Map<int, String> memberNames,
+    List<CashCount> cashCounts = const [],
   }) {
     final l = labels;
     final sep = fieldSeparator;
@@ -103,10 +112,8 @@ class MonthlyCsvBuilder {
     );
     for (final s in members) {
       final own = entries.where((e) => e.memberId == s.member.id);
-      final deposits = own.where((e) => e.type == EntryType.deposit).fold<int>(0, (a, e) => a + e.amountCents);
-      final spent = own
-          .where((e) => e.type == EntryType.purchase || e.type == EntryType.reversal)
-          .fold<int>(0, (a, e) => a + e.amountCents);
+      final deposits = own.where((e) => e.effectiveType == EntryType.deposit).fold<int>(0, (a, e) => a + e.amountCents);
+      final spent = own.where((e) => e.effectiveType == EntryType.purchase).fold<int>(0, (a, e) => a + e.amountCents);
       b.writeln(
         [
           _esc(s.member.fullName),
@@ -140,9 +147,33 @@ class MonthlyCsvBuilder {
     }
     b.writeln();
     b.writeln(_esc(l.expenses));
-    b.writeln([l.time, l.purpose, l.amount].map(_esc).join(sep));
+    b.writeln([l.time, l.purpose, l.amount, l.buyer, l.reversed].map(_esc).join(sep));
     for (final x in expenses) {
-      b.writeln([_ts(x.createdAt), _esc(x.purpose), _num(-x.amountCents)].join(sep));
+      b.writeln(
+        [
+          _ts(x.createdAt),
+          _esc(x.purpose),
+          _num(-x.amountCents),
+          _esc(x.buyer ?? ''),
+          x.reversed ? l.yes : l.no,
+        ].join(sep),
+      );
+    }
+    if (cashCounts.isNotEmpty) {
+      b.writeln();
+      b.writeln(_esc(l.cashCounts));
+      b.writeln([l.time, l.counted, l.expected, l.difference, l.adjustment].map(_esc).join(sep));
+      for (final c in cashCounts) {
+        b.writeln(
+          [
+            _ts(c.createdAt),
+            _num(c.countedCents),
+            _num(c.expectedCents),
+            _num(c.differenceCents),
+            _num(c.adjustmentCents),
+          ].join(sep),
+        );
+      }
     }
     return b.toString();
   }

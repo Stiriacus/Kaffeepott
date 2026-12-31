@@ -9,7 +9,10 @@ import 'presentation/shell/app_shell.dart';
 import 'presentation/theme.dart';
 
 class KaffeepottApp extends ConsumerWidget {
-  const KaffeepottApp({super.key});
+  const KaffeepottApp({super.key, this.theme});
+
+  /// Nur für Tests: ersetzt das App-Theme.
+  final ThemeData? theme;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,7 +24,7 @@ class KaffeepottApp extends ConsumerWidget {
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
+      theme: theme ?? buildTheme(),
       scrollBehavior: const KioskScrollBehavior(),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,

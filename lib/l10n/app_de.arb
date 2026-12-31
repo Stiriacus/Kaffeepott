@@ -403,7 +403,7 @@
   "accessKiosk": "Zugang & Kiosk",
   "pinChange": "Admin-PIN ändern",
   "pinDefine": "Admin-PIN festlegen",
-  "pinProtects": "Schützt Mitglieder & Einstellungen",
+  "pinProtects": "Schützt Mitglieder, Statistik & Einstellungen",
   "locationName": "Standortname",
   "language": "Sprache",
   "languageSystem": "Systemsprache",
@@ -524,5 +524,103 @@
   "csvTypeCorrection": "Korrektur",
   "csvTypeReversal": "Storno",
   "csvTypeOpening": "Startguthaben",
-  "csvArchived": "archiviert"
+  "csvArchived": "archiviert",
+  "navStatistics": "Statistik",
+  "reverseAction": "Stornieren",
+  "reverseTitle": "Buchung stornieren?",
+  "reverseHint": "{entry}, {amount}. Eine Gegenbuchung gleicht den Betrag aus, die Historie bleibt erhalten.",
+  "@reverseHint": {
+    "placeholders": {
+      "entry": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reverseDone": "Storniert: {entry}, {amount}",
+  "@reverseDone": {
+    "placeholders": {
+      "entry": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyReversed": "Bereits storniert",
+  "noteOptional": "Notiz (optional)",
+  "noteExample": "z. B. Grund der Korrektur",
+  "expenseBuyer": "Eingekauft von (optional)",
+  "buyerNone": "– keine Angabe –",
+  "expenseCashHint": "Der Betrag wird bar aus der Kasse entnommen, Guthaben ändern sich nicht.",
+  "reorderHint": "Zum Sortieren am Symbol ziehen",
+  "letterAll": "Alle",
+  "cashCount": "Kassensturz",
+  "cashCountNow": "Kasse zählen",
+  "cashCountHistory": "Verlauf",
+  "cashCountEmpty": "Noch kein Kassensturz",
+  "cashCountInvalid": "Bitte einen gültigen Betrag eingeben",
+  "cashSettle": "Differenz ausgleichen",
+  "cashSettleHint": "Bucht die Differenz aus. Danach entspricht die Soll-Kasse dem gezählten Betrag.",
+  "cashSettled": "ausgeglichen",
+  "cashAdjustments": "Ausgleich aus Kassenstürzen",
+  "counted": "Gezählt",
+  "expected": "Soll",
+  "difference": "Differenz",
+  "date": "Datum",
+  "lastBackup": "Letztes Backup: {time}",
+  "@lastBackup": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNever": "Noch kein Backup vorhanden",
+  "backupWarning": "Das letzte Backup ist fehlgeschlagen. USB-Stick und Speicherplatz prüfen.",
+  "restoreBackup": "Backup wiederherstellen",
+  "restoreEmpty": "Keine Backups gefunden. Gesucht wird in: {path}",
+  "@restoreEmpty": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreSafetyCopy": "Stand vor einer Wiederherstellung",
+  "restoreConfirmTitle": "Diesen Stand wiederherstellen?",
+  "restoreConfirmHint": "Alle aktuellen Daten werden durch den Stand vom {time} ersetzt. Vorher wird der jetzige Stand gesichert. Die aktuelle Admin-PIN bleibt bestehen.",
+  "@restoreConfirmHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreDone": "Backup wiederhergestellt",
+  "restoreInvalid": "Die Datei ist kein gültiges Kaffeepott-Backup",
+  "restoreNewer": "Das Backup stammt aus einer neueren App-Version",
+  "restoreNoSafety": "Abgebrochen: Der aktuelle Stand konnte nicht gesichert werden",
+  "restoreFailed": "Wiederherstellung fehlgeschlagen, die Daten sind unverändert",
+  "pinProtectBalance": "Guthaben mit PIN schützen",
+  "pinProtectBalanceHint": "Einzahlungen und Korrekturen nur mit Admin-PIN",
+  "showRanking": "Rangliste in der Statistik",
+  "showRankingHint": "Zeigt den Verbrauch einzelner Personen",
+  "statsTitle": "Statistik",
+  "statsSubtitle": "Verbrauch, Erlös und Einkäufe",
+  "statsDrinks": "Getränke",
+  "statsRevenue": "Getränkeerlös",
+  "statsExpenses": "Einkäufe",
+  "statsResult": "Ergebnis",
+  "statsByDrink": "Verbrauch pro Getränk",
+  "statsMonths": "Erlös und Einkäufe, letzte 6 Monate",
+  "statsRanking": "Rangliste",
+  "statsEmpty": "Keine Buchungen in diesem Monat",
+  "previousMonth": "Vorheriger Monat",
+  "nextMonth": "Nächster Monat",
+  "csvBuyer": "Eingekauft von",
+  "csvAdjustment": "Ausgleich"
 }

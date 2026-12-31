@@ -48,6 +48,25 @@ class Expenses extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get purpose => text()();
   IntColumn get amountCents => integer()();
+
+  /// Wer eingekauft hat (Name zum Buchungszeitpunkt, nur zur Info).
+  TextColumn get buyer => text().nullable()();
+
+  /// Storno: Gegenbuchung mit negativem Betrag und Verweis aufs Original.
+  IntColumn get reversesExpenseId => integer().nullable().references(Expenses, #id)();
+  BoolColumn get reversed => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Kassenstürze: gezählter Bestand und Soll-Kasse zum Zeitpunkt der Zählung.
+@DataClassName('CashCountRow')
+class CashCounts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get countedCents => integer()();
+  IntColumn get expectedCents => integer()();
+
+  /// Ausgleichsbuchung: verändert die Soll-Kasse, aber kein Mitgliedskonto.
+  IntColumn get adjustmentCents => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
 }
 
@@ -60,12 +79,12 @@ class Settings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Members, Beverages, LedgerEntries, Expenses, Settings])
+@DriftDatabase(tables: [Members, Beverages, LedgerEntries, Expenses, CashCounts, Settings])
 class KaffeepottDatabase extends _$KaffeepottDatabase {
   KaffeepottDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -75,6 +94,14 @@ class KaffeepottDatabase extends _$KaffeepottDatabase {
         Index('idx_ledger_member', 'CREATE INDEX idx_ledger_member ON ledger_entries (member_id, created_at)'),
       );
       await _seedBeverages();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(expenses, expenses.buyer);
+        await m.addColumn(expenses, expenses.reversesExpenseId);
+        await m.addColumn(expenses, expenses.reversed);
+        await m.createTable(cashCounts);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

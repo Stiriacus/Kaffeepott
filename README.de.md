@@ -28,12 +28,15 @@ Hochformat: Die Navigation liegt unten, und die Getränke brechen in mehrere Zei
 - Zweistufige Warnung: Liegt das Guthaben unter der Warnschwelle, aber noch im Plus, bekommt die Kachel einen ockerfarbenen Balken links. Bei Schulden ist sie zusätzlich dezent rot getönt, Balken und Betrag sind rot.
 - Jede Person hat einen festen Avatar-Farbton (Sand, Salbei, Terrakotta, Schiefer, Ocker, Pflaume), damit man den eigenen Namen schneller findet. Das Badge ☕ zeigt die Getränke von heute.
 - Die Getränkeleiste bleibt beim Scrollen stehen. Der „+“-Button zeigt das Icon des gewählten Getränks, damit Fehlbuchungen sofort auffallen.
+- Die Auswahl springt wenige Sekunden nach einer Buchung (oder nach 30 Sekunden ohne Buchung) auf das Standardgetränk zurück, damit die nächste Person nicht versehentlich falsch bucht.
+- Ab 13 aktiven Personen erscheint eine **Buchstabenleiste** zum Filtern.
 
 ### Guthaben & Einzahlungen
 - Personen suchen oder auf „Im Minus“ filtern.
 - Betrag über Schnellwahl (+5/+10/+20/+50 €) oder das Ziffernfeld eingeben.
 - Modus **Einzahlung** (immer positiv) oder **Korrektur** (Gutschrift oder Abzug/Auszahlung).
-- Die letzten Transaktionen werden angezeigt, stornierte Buchungen durchgestrichen.
+- Optionale **Notiz** bei Einzahlung und Korrektur, sichtbar in der Historie und in der CSV.
+- Die letzten Transaktionen werden angezeigt. Jede Buchung lässt sich nach Rückfrage **stornieren**, stornierte erscheinen durchgestrichen.
 
 ### Mitglieder & Statistik *(Admin)*
 - Suche und Sortierung nach Name, Guthaben, Verbrauch im Monat oder insgesamt.
@@ -42,22 +45,29 @@ Hochformat: Die Navigation liegt unten, und die Getränke brechen in mehrere Zei
 - **Entfernen mit Ausgleich**: Bei Restguthaben oder Schulden bietet der Dialog „Auszahlen und entfernen“ bzw. „Kassieren und entfernen“ an. Das bucht die Barzahlung als Korrektur, danach steht das Konto auf 0. Alternativ „Ohne Ausgleich archivieren“: Der Betrag bleibt stehen und zählt weiter zu den Guthaben.
 - **Archiv**: Der Chip „Archiv“ zeigt archivierte Mitglieder samt Saldo. „Zurückholen“ macht sie wieder aktiv.
 
+### Statistik *(Admin)*
+- Pro Monat: verkaufte Getränke, Getränkeerlös, Einkäufe und Ergebnis, Verbrauch pro Getränk sowie Erlös und Einkäufe der letzten 6 Monate. Stornierte Buchungen zählen nicht mit.
+- Optionale **Rangliste** der Personen. Aus Datenschutzgründen ist sie standardmäßig aus (*Einstellungen → Display-Optionen*).
+
 ### Preise, Kasse & System *(Admin)*
+- **Getränke sortieren** durch Ziehen am Symbol.
 - Getränke anlegen, umbenennen, Icon wählen, als Standard setzen oder entfernen. Preise lassen sich in 10-Cent-Schritten ändern.
-- **Kassenabgleich**: Die Soll-Kasse wird aus den Bargeldbewegungen berechnet und mit dem gezählten Bargeld verglichen. Die Differenz erscheint als Überschuss oder Fehlbetrag.
+- **Kassenabgleich**: Die Soll-Kasse wird aus den Bargeldbewegungen berechnet. Ein **Kassensturz** hält gezählten Betrag, Soll-Kasse und Differenz mit Datum fest, der Verlauf zeigt alle Zählungen. Auf Wunsch wird die Differenz ausgeglichen: Das ändert die Soll-Kasse, aber kein Mitgliedskonto.
 
   ```
   Soll-Kasse = Einzahlungen (inkl. Startguthaben)
              + Korrekturen (Gutschrift = Geld rein, Abzug = Auszahlung)
              − Ausgaben (bar aus der Kasse bezahlt)
+             + Ausgleiche aus Kassenstürzen
   ```
 
   Ein Storno zählt wie die stornierte Buchung. Archivierte Mitglieder zählen weiter mit, Archivieren ändert die Soll-Kasse also nicht. Zusätzlich angezeigt: **Guthaben der Mitglieder** (Summe aller Konten) und **Kassenüberschuss** = Soll-Kasse − Guthaben (positiv: Getränkeerlöse übersteigen die Einkäufe).
-- **Kassenbuch**: Ausgaben wie Bohnen oder Milch mit Zweck und Betrag erfassen. Sie gelten als bar aus der Kasse bezahlt.
+- **Kassenbuch**: Ausgaben wie Bohnen oder Milch mit Zweck und Betrag erfassen. Der Betrag wird bar aus der Kasse entnommen, Guthaben ändern sich nie. Optional lässt sich festhalten, wer eingekauft hat. Ausgaben sind stornierbar.
 - **Warnschwelle** für Guthaben einstellen (Standard < 2,00 €).
-- **CSV-Monatsabrechnung** für den aktuellen Monat oder den Vormonat (Semikolon-getrennt, deutsches Zahlenformat, UTF-8 mit BOM für Excel).
-- **Datenbank-Backup** manuell auslösen. Zusätzlich läuft es automatisch, siehe unten.
-- **Kiosk-Optionen**: Bildschirm dauerhaft an, automatische Rückkehr zur Strichliste nach Inaktivität (sperrt dabei auch den Admin-Bereich wieder), Admin-PIN (4-stellig) und Standortname. Als Aktivität zählen Antippen, Wischen, Mausrad und Tastatureingaben.
+- **CSV-Monatsabrechnung** für den aktuellen Monat oder den Vormonat (Semikolon-getrennt, deutsches Zahlenformat, UTF-8 mit BOM für Excel). Kontostände und Getränkezahlen gelten zum Ende des jeweiligen Monats, Kassenstürze sind enthalten.
+- **Datenbank-Backup** manuell auslösen. Zusätzlich läuft es automatisch, siehe unten. Der Zeitpunkt des letzten Backups wird angezeigt; schlägt eines fehl, erscheint eine Warnung und ein Punkt an „Einstellungen“.
+- **Backup wiederherstellen** direkt in der App.
+- **Kiosk-Optionen**: Bildschirm dauerhaft an, automatische Rückkehr zur Strichliste nach Inaktivität (sperrt dabei auch den Admin-Bereich wieder), Admin-PIN (4-stellig, wahlweise auch für „Guthaben“) und Standortname. Als Aktivität zählen Antippen, Wischen, Mausrad und Tastatureingaben.
 
 ## Bedienung & Darstellung
 
@@ -84,7 +94,7 @@ lib/
 │   └── usecases/                BookBeverage, ReverseEntry, DepositMoney, CorrectBalance,
 │                                CreateMember, RemoveMember, MonthlyCsvBuilder, CashStatus
 ├── data/                        ← Persistenz
-│   ├── db/database.dart         drift-Schema (members, beverages, ledger_entries, expenses, settings)
+│   ├── db/database.dart         drift-Schema (members, beverages, ledger_entries, expenses, cash_counts, settings)
 │   └── repositories/            drift-Implementierungen der Interfaces
 ├── platform/                    ← Plattform-Adapter
 │   ├── storage_paths.dart       DB-Pfad (/wfs auf IGEL), USB-Erkennung
@@ -92,7 +102,7 @@ lib/
 │   └── file_services.dart       CSV-Export, Backup (VACUUM INTO)
 └── presentation/                ← Flutter-UI + Riverpod
     ├── shell/                   Navigation, Inaktivitäts-Timer, PIN-Dialog
-    ├── tally/ balance/ members/ settings/
+    ├── tally/ balance/ members/ statistics/ settings/
     └── providers.dart           Verdrahtung aller Schichten
 ```
 
@@ -150,7 +160,7 @@ KAFFEEPOTT_KIOSK=1 /custom/kaffeepott/bundle/kaffeepott
 
 **Backups**: Beim Start und etwa 2 Minuten nach jeder Änderung schreibt die App eine konsistente Kopie (`VACUUM INTO`) nach `<Export-Ziel>/backup/kaffeepott-JJJJ-MM-TT.db`. Die letzten 14 Tage bleiben erhalten. Das Export-Ziel ist ein eingesteckter USB-Stick (gesucht unter `/userhome/media`, `/media`, `/run/media`), sonst `<Datenordner>/export`. Dafür muss USB-Massenspeicher im IGEL-Profil freigegeben sein.
 
-**Wiederherstellen**: App beenden, die Backup-Datei als `kaffeepott.db` in den Datenordner kopieren, alte `-wal`/`-shm`-Dateien löschen und die App neu starten.
+**Wiederherstellen**: *Einstellungen → Backup wiederherstellen* listet die Dateien aus `<Export-Ziel>/backup` und `<Datenordner>/export/backup`. Die App sichert zuerst den jetzigen Stand (`vor-wiederherstellung-….db`, die letzten 5 bleiben) und ersetzt dann alle Daten in einer Transaktion. Die aktuelle Admin-PIN bleibt bestehen. Backups älterer Versionen werden angehoben, solche aus neueren Versionen abgelehnt.
 
 **Bildschirmschoner**: Ohne D-Bus-Screensaver-Dienst (typisch für IGEL) blendet die App den Wakelock-Schalter aus. Energiesparen dann im IGEL-Profil abschalten.
 
@@ -159,7 +169,7 @@ KAFFEEPOTT_KIOSK=1 /custom/kaffeepott/bundle/kaffeepott
 ## Sicherheit & Grenzen
 
 - Die Admin-PIN schützt nur vor versehentlichen Eingriffen. Sie liegt unverschlüsselt in der lokalen Datenbank.
-- „Guthaben“ (Einzahlung/Korrektur) ist bewusst ohne PIN erreichbar. Wer das einschränken will, nimmt `AppSection.balance` in `_protected` in `app_shell.dart` auf.
+- „Guthaben“ (Einzahlung, Korrektur, Storno) ist standardmäßig ohne PIN erreichbar. Einschränken lässt es sich unter *Einstellungen → Zugang & Kiosk → Guthaben mit PIN schützen*.
 - Web-Build: Für SQLite im Browser bräuchte es die WASM-Variante von drift. Er ist derzeit nicht eingerichtet.
 
 ## CI/CD
