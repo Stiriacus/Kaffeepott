@@ -1010,7 +1010,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinProtects.
   ///
   /// In de, this message translates to:
-  /// **'Schützt Mitglieder & Einstellungen'**
+  /// **'Schützt Mitglieder, Statistik & Einstellungen'**
   String get pinProtects;
 
   /// No description provided for @locationName.
@@ -1492,6 +1492,348 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'archiviert'**
   String get csvArchived;
+
+  /// No description provided for @navStatistics.
+  ///
+  /// In de, this message translates to:
+  /// **'Statistik'**
+  String get navStatistics;
+
+  /// No description provided for @reverseAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Stornieren'**
+  String get reverseAction;
+
+  /// No description provided for @reverseTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchung stornieren?'**
+  String get reverseTitle;
+
+  /// No description provided for @reverseHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{entry}, {amount}. Eine Gegenbuchung gleicht den Betrag aus, die Historie bleibt erhalten.'**
+  String reverseHint(String entry, String amount);
+
+  /// No description provided for @reverseDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Storniert: {entry}, {amount}'**
+  String reverseDone(String entry, String amount);
+
+  /// No description provided for @alreadyReversed.
+  ///
+  /// In de, this message translates to:
+  /// **'Bereits storniert'**
+  String get alreadyReversed;
+
+  /// No description provided for @noteOptional.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz (optional)'**
+  String get noteOptional;
+
+  /// No description provided for @noteExample.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Grund der Korrektur'**
+  String get noteExample;
+
+  /// No description provided for @expenseBuyer.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingekauft von (optional)'**
+  String get expenseBuyer;
+
+  /// No description provided for @buyerNone.
+  ///
+  /// In de, this message translates to:
+  /// **'– keine Angabe –'**
+  String get buyerNone;
+
+  /// No description provided for @expenseCashHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Betrag wird bar aus der Kasse entnommen, Guthaben ändern sich nicht.'**
+  String get expenseCashHint;
+
+  /// No description provided for @reorderHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Sortieren am Symbol ziehen'**
+  String get reorderHint;
+
+  /// No description provided for @letterAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get letterAll;
+
+  /// No description provided for @cashCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Kassensturz'**
+  String get cashCount;
+
+  /// No description provided for @cashCountNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Kasse zählen'**
+  String get cashCountNow;
+
+  /// No description provided for @cashCountHistory.
+  ///
+  /// In de, this message translates to:
+  /// **'Verlauf'**
+  String get cashCountHistory;
+
+  /// No description provided for @cashCountEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Kassensturz'**
+  String get cashCountEmpty;
+
+  /// No description provided for @cashCountInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen gültigen Betrag eingeben'**
+  String get cashCountInvalid;
+
+  /// No description provided for @cashSettle.
+  ///
+  /// In de, this message translates to:
+  /// **'Differenz ausgleichen'**
+  String get cashSettle;
+
+  /// No description provided for @cashSettleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Bucht die Differenz aus. Danach entspricht die Soll-Kasse dem gezählten Betrag.'**
+  String get cashSettleHint;
+
+  /// No description provided for @cashSettled.
+  ///
+  /// In de, this message translates to:
+  /// **'ausgeglichen'**
+  String get cashSettled;
+
+  /// No description provided for @cashAdjustments.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgleich aus Kassenstürzen'**
+  String get cashAdjustments;
+
+  /// No description provided for @counted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gezählt'**
+  String get counted;
+
+  /// No description provided for @expected.
+  ///
+  /// In de, this message translates to:
+  /// **'Soll'**
+  String get expected;
+
+  /// No description provided for @difference.
+  ///
+  /// In de, this message translates to:
+  /// **'Differenz'**
+  String get difference;
+
+  /// No description provided for @date.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum'**
+  String get date;
+
+  /// No description provided for @lastBackup.
+  ///
+  /// In de, this message translates to:
+  /// **'Letztes Backup: {time}'**
+  String lastBackup(String time);
+
+  /// No description provided for @backupNever.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Backup vorhanden'**
+  String get backupNever;
+
+  /// No description provided for @backupWarning.
+  ///
+  /// In de, this message translates to:
+  /// **'Das letzte Backup ist fehlgeschlagen. USB-Stick und Speicherplatz prüfen.'**
+  String get backupWarning;
+
+  /// No description provided for @restoreBackup.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup wiederherstellen'**
+  String get restoreBackup;
+
+  /// No description provided for @restoreEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Backups gefunden. Gesucht wird in: {path}'**
+  String restoreEmpty(String path);
+
+  /// No description provided for @restoreSafetyCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Stand vor einer Wiederherstellung'**
+  String get restoreSafetyCopy;
+
+  /// No description provided for @restoreConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Stand wiederherstellen?'**
+  String get restoreConfirmTitle;
+
+  /// No description provided for @restoreConfirmHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle aktuellen Daten werden durch den Stand vom {time} ersetzt. Vorher wird der jetzige Stand gesichert. Die aktuelle Admin-PIN bleibt bestehen.'**
+  String restoreConfirmHint(String time);
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Backup wiederhergestellt'**
+  String get restoreDone;
+
+  /// No description provided for @restoreInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist kein gültiges Kaffeepott-Backup'**
+  String get restoreInvalid;
+
+  /// No description provided for @restoreNewer.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Backup stammt aus einer neueren App-Version'**
+  String get restoreNewer;
+
+  /// No description provided for @restoreNoSafety.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgebrochen: Der aktuelle Stand konnte nicht gesichert werden'**
+  String get restoreNoSafety;
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellung fehlgeschlagen, die Daten sind unverändert'**
+  String get restoreFailed;
+
+  /// No description provided for @pinProtectBalance.
+  ///
+  /// In de, this message translates to:
+  /// **'Guthaben mit PIN schützen'**
+  String get pinProtectBalance;
+
+  /// No description provided for @pinProtectBalanceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Einzahlungen und Korrekturen nur mit Admin-PIN'**
+  String get pinProtectBalanceHint;
+
+  /// No description provided for @showRanking.
+  ///
+  /// In de, this message translates to:
+  /// **'Rangliste in der Statistik'**
+  String get showRanking;
+
+  /// No description provided for @showRankingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeigt den Verbrauch einzelner Personen'**
+  String get showRankingHint;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Statistik'**
+  String get statsTitle;
+
+  /// No description provided for @statsSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbrauch, Erlös und Einkäufe'**
+  String get statsSubtitle;
+
+  /// No description provided for @statsDrinks.
+  ///
+  /// In de, this message translates to:
+  /// **'Getränke'**
+  String get statsDrinks;
+
+  /// No description provided for @statsRevenue.
+  ///
+  /// In de, this message translates to:
+  /// **'Getränkeerlös'**
+  String get statsRevenue;
+
+  /// No description provided for @statsExpenses.
+  ///
+  /// In de, this message translates to:
+  /// **'Einkäufe'**
+  String get statsExpenses;
+
+  /// No description provided for @statsResult.
+  ///
+  /// In de, this message translates to:
+  /// **'Ergebnis'**
+  String get statsResult;
+
+  /// No description provided for @statsByDrink.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbrauch pro Getränk'**
+  String get statsByDrink;
+
+  /// No description provided for @statsMonths.
+  ///
+  /// In de, this message translates to:
+  /// **'Erlös und Einkäufe, letzte 6 Monate'**
+  String get statsMonths;
+
+  /// No description provided for @statsRanking.
+  ///
+  /// In de, this message translates to:
+  /// **'Rangliste'**
+  String get statsRanking;
+
+  /// No description provided for @statsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Buchungen in diesem Monat'**
+  String get statsEmpty;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorheriger Monat'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Monat'**
+  String get nextMonth;
+
+  /// No description provided for @csvBuyer.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingekauft von'**
+  String get csvBuyer;
+
+  /// No description provided for @csvAdjustment.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgleich'**
+  String get csvAdjustment;
 }
 
 class _AppLocalizationsDelegate

@@ -545,7 +545,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pinDefine => 'Admin-PIN festlegen';
 
   @override
-  String get pinProtects => 'Schützt Mitglieder & Einstellungen';
+  String get pinProtects => 'Schützt Mitglieder, Statistik & Einstellungen';
 
   @override
   String get locationName => 'Standortname';
@@ -801,4 +801,191 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get csvArchived => 'archiviert';
+
+  @override
+  String get navStatistics => 'Statistik';
+
+  @override
+  String get reverseAction => 'Stornieren';
+
+  @override
+  String get reverseTitle => 'Buchung stornieren?';
+
+  @override
+  String reverseHint(String entry, String amount) {
+    return '$entry, $amount. Eine Gegenbuchung gleicht den Betrag aus, die Historie bleibt erhalten.';
+  }
+
+  @override
+  String reverseDone(String entry, String amount) {
+    return 'Storniert: $entry, $amount';
+  }
+
+  @override
+  String get alreadyReversed => 'Bereits storniert';
+
+  @override
+  String get noteOptional => 'Notiz (optional)';
+
+  @override
+  String get noteExample => 'z. B. Grund der Korrektur';
+
+  @override
+  String get expenseBuyer => 'Eingekauft von (optional)';
+
+  @override
+  String get buyerNone => '– keine Angabe –';
+
+  @override
+  String get expenseCashHint =>
+      'Der Betrag wird bar aus der Kasse entnommen, Guthaben ändern sich nicht.';
+
+  @override
+  String get reorderHint => 'Zum Sortieren am Symbol ziehen';
+
+  @override
+  String get letterAll => 'Alle';
+
+  @override
+  String get cashCount => 'Kassensturz';
+
+  @override
+  String get cashCountNow => 'Kasse zählen';
+
+  @override
+  String get cashCountHistory => 'Verlauf';
+
+  @override
+  String get cashCountEmpty => 'Noch kein Kassensturz';
+
+  @override
+  String get cashCountInvalid => 'Bitte einen gültigen Betrag eingeben';
+
+  @override
+  String get cashSettle => 'Differenz ausgleichen';
+
+  @override
+  String get cashSettleHint =>
+      'Bucht die Differenz aus. Danach entspricht die Soll-Kasse dem gezählten Betrag.';
+
+  @override
+  String get cashSettled => 'ausgeglichen';
+
+  @override
+  String get cashAdjustments => 'Ausgleich aus Kassenstürzen';
+
+  @override
+  String get counted => 'Gezählt';
+
+  @override
+  String get expected => 'Soll';
+
+  @override
+  String get difference => 'Differenz';
+
+  @override
+  String get date => 'Datum';
+
+  @override
+  String lastBackup(String time) {
+    return 'Letztes Backup: $time';
+  }
+
+  @override
+  String get backupNever => 'Noch kein Backup vorhanden';
+
+  @override
+  String get backupWarning =>
+      'Das letzte Backup ist fehlgeschlagen. USB-Stick und Speicherplatz prüfen.';
+
+  @override
+  String get restoreBackup => 'Backup wiederherstellen';
+
+  @override
+  String restoreEmpty(String path) {
+    return 'Keine Backups gefunden. Gesucht wird in: $path';
+  }
+
+  @override
+  String get restoreSafetyCopy => 'Stand vor einer Wiederherstellung';
+
+  @override
+  String get restoreConfirmTitle => 'Diesen Stand wiederherstellen?';
+
+  @override
+  String restoreConfirmHint(String time) {
+    return 'Alle aktuellen Daten werden durch den Stand vom $time ersetzt. Vorher wird der jetzige Stand gesichert. Die aktuelle Admin-PIN bleibt bestehen.';
+  }
+
+  @override
+  String get restoreDone => 'Backup wiederhergestellt';
+
+  @override
+  String get restoreInvalid => 'Die Datei ist kein gültiges Kaffeepott-Backup';
+
+  @override
+  String get restoreNewer => 'Das Backup stammt aus einer neueren App-Version';
+
+  @override
+  String get restoreNoSafety =>
+      'Abgebrochen: Der aktuelle Stand konnte nicht gesichert werden';
+
+  @override
+  String get restoreFailed =>
+      'Wiederherstellung fehlgeschlagen, die Daten sind unverändert';
+
+  @override
+  String get pinProtectBalance => 'Guthaben mit PIN schützen';
+
+  @override
+  String get pinProtectBalanceHint =>
+      'Einzahlungen und Korrekturen nur mit Admin-PIN';
+
+  @override
+  String get showRanking => 'Rangliste in der Statistik';
+
+  @override
+  String get showRankingHint => 'Zeigt den Verbrauch einzelner Personen';
+
+  @override
+  String get statsTitle => 'Statistik';
+
+  @override
+  String get statsSubtitle => 'Verbrauch, Erlös und Einkäufe';
+
+  @override
+  String get statsDrinks => 'Getränke';
+
+  @override
+  String get statsRevenue => 'Getränkeerlös';
+
+  @override
+  String get statsExpenses => 'Einkäufe';
+
+  @override
+  String get statsResult => 'Ergebnis';
+
+  @override
+  String get statsByDrink => 'Verbrauch pro Getränk';
+
+  @override
+  String get statsMonths => 'Erlös und Einkäufe, letzte 6 Monate';
+
+  @override
+  String get statsRanking => 'Rangliste';
+
+  @override
+  String get statsEmpty => 'Keine Buchungen in diesem Monat';
+
+  @override
+  String get previousMonth => 'Vorheriger Monat';
+
+  @override
+  String get nextMonth => 'Nächster Monat';
+
+  @override
+  String get csvBuyer => 'Eingekauft von';
+
+  @override
+  String get csvAdjustment => 'Ausgleich';
 }

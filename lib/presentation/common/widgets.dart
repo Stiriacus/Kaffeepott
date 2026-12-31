@@ -281,6 +281,34 @@ class SectionCard extends StatelessWidget {
   );
 }
 
+/// Storno-Schaltfläche am Zeilenende. Ohne [onPressed] bleibt der Platz frei,
+/// damit die Beträge untereinander stehen.
+class ReverseButton extends StatelessWidget {
+  const ReverseButton({super.key, required this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => onPressed == null
+      ? const SizedBox(width: 54, height: 54)
+      : TonalIconButton(icon: Icons.undo, tooltip: context.l10n.reverseAction, onPressed: onPressed);
+}
+
+Future<bool> confirmReversal(BuildContext context, String label, String amount) async {
+  final l = context.l10n;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l.reverseTitle),
+      content: SizedBox(width: 400, child: Text(l.reverseHint(label, amount))),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l.reverseAction)),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
+
 void showMessage(BuildContext context, String text) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()

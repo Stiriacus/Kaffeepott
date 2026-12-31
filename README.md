@@ -44,13 +44,16 @@ All files are attached to each [release](https://github.com/Stiriacus/Kaffeepott
 - Two-stage warning: below the warning threshold but still positive, the tile gets an ochre bar on the left. In debt, it is also tinted red and the bar and amount turn red.
 - Every person has a fixed avatar tone so you find your own name faster. The ☕ badge shows today's drinks.
 - The drink bar stays visible while scrolling. The "+" button shows the icon of the selected drink, so wrong bookings stand out immediately.
+- The drink selection returns to the default drink a few seconds after a booking, or after 30 seconds without one, so the next person does not book the wrong drink by accident.
+- With more than 12 active people, a **letter bar** filters by first letter.
 - Without any drinks, the tally shows a hint instead of an empty grid.
 
 ### Balances & deposits
 - Search people or filter to "In debt".
 - Enter amounts with quick buttons (+5/+10/+20/+50) or the number pad.
 - Mode **Deposit** (always positive) or **Correction** (credit or deduction/payout).
-- Recent transactions are listed; reversed bookings are struck through.
+- Optional **note** for deposits and corrections, shown in the history and the CSV.
+- Recent transactions are listed. Every booking can be **reversed** after a confirmation; reversed bookings are struck through.
 
 ### Members & statistics *(admin)*
 - Search and sort by name, balance, consumption this month or in total (ties are sorted by name).
@@ -59,22 +62,29 @@ All files are attached to each [release](https://github.com/Stiriacus/Kaffeepott
 - **Remove with settlement**: with a remaining balance or debt, the dialog offers "Pay out and remove" or "Collect and remove". This books the cash payment as a correction and leaves the account at zero. Alternatively "Archive without settling" keeps the amount, and it still counts towards member balances.
 - **Archive**: the "Archive" chip lists archived members with their balance. "Restore" makes them active again.
 
+### Statistics *(admin)*
+- Per month: drinks sold, drink revenue, purchases and result, consumption per drink, and revenue vs. purchases for the last 6 months. Reversed bookings are left out.
+- Optional **ranking** of people. It is off by default for privacy (*Settings → Display options*).
+
 ### Prices, cash & system *(admin)*
+- **Reorder drinks** by dragging the icon.
 - Add, rename, pick an icon, set as default or remove drinks (with confirmation). Change prices in 10-cent steps.
-- **Cash reconciliation**: the expected cash is calculated from cash movements and compared with the counted cash. The difference shows as surplus or shortfall.
+- **Cash reconciliation**: the expected cash is calculated from cash movements. A **cash count** records the counted cash, the expected cash and the difference with a date; a history lists all counts. Optionally, the difference is settled by an adjustment that changes the expected cash but no member account.
 
   ```
   Expected cash = deposits (incl. opening balances)
                 + corrections (credit = cash in, deduction = payout)
                 − expenses (paid in cash from the till)
+                + adjustments from cash counts
   ```
 
   A reversal counts like the booking it reverses. Archived members still count, so archiving never changes the expected cash. Also shown: **member balances** (sum of all accounts) and the **fund surplus** = expected cash − member balances (positive: drink revenue exceeds purchases).
-- **Cash book**: record expenses such as beans or milk with purpose and amount. They are treated as paid in cash from the till.
+- **Cash book**: record expenses such as beans or milk with purpose and amount. They are paid in cash from the till and never change a member's balance. You can note who did the shopping, and reverse an expense.
 - **Warning threshold** for balances (default < €2.00).
-- **Monthly CSV statement** for the current or previous month (UTF-8 with BOM for Excel). Archived members appear when they have a balance or bookings in that month.
-- **Database backup** on demand, plus automatic backups (see below).
-- **Kiosk options**: keep the screen on, return to the tally after inactivity (also locks the admin area again), 4-digit admin PIN, location name. Taps, drags, mouse wheel and keyboard input all count as activity.
+- **Monthly CSV statement** for the current or previous month (UTF-8 with BOM for Excel). Balances and drink counts are as of the end of that month. Archived members appear when they have a balance or bookings in that month. Cash counts are included.
+- **Database backup** on demand, plus automatic backups (see below). The time of the last backup is shown; if a backup fails, a warning appears and *Settings* gets a dot.
+- **Restore** a backup directly in the app.
+- **Kiosk options**: keep the screen on, return to the tally after inactivity (also locks the admin area again), 4-digit admin PIN (optionally also for "Balance"), location name. Taps, drags, mouse wheel and keyboard input all count as activity.
 
 ## Look & feel
 
@@ -104,7 +114,7 @@ lib/
 │                                CreateMember, RemoveMember, SettleAndRemoveMember,
 │                                RestoreMember, MonthlyCsvBuilder, CashStatus
 ├── data/                        ← persistence
-│   ├── db/database.dart         drift schema (members, beverages, ledger_entries, expenses, settings)
+│   ├── db/database.dart         drift schema (members, beverages, ledger_entries, expenses, cash_counts, settings)
 │   └── repositories/            drift implementations of the interfaces
 ├── platform/                    ← platform adapters
 │   ├── storage_paths.dart       DB path (/wfs on IGEL), USB detection
@@ -112,7 +122,7 @@ lib/
 │   └── file_services.dart       CSV export, backup (VACUUM INTO)
 └── presentation/                ← Flutter UI + Riverpod
     ├── shell/                   Navigation, inactivity timer, PIN dialog
-    ├── tally/ balance/ members/ settings/
+    ├── tally/ balance/ members/ statistics/ settings/
     └── providers.dart           Wiring of all layers
 ```
 
@@ -170,7 +180,7 @@ KAFFEEPOTT_KIOSK=1 /custom/kaffeepott/bundle/kaffeepott
 
 **Backups**: at start-up and about 2 minutes after every change, the app writes a consistent copy (`VACUUM INTO`) to `<export target>/backup/kaffeepott-YYYY-MM-DD.db` and keeps the last 14 days. The export target is a plugged-in USB stick (searched in `/userhome/media`, `/media`, `/run/media`), otherwise `<data folder>/export`. USB mass storage must be allowed in the IGEL profile.
 
-**Restore**: quit the app, copy the backup file to the data folder as `kaffeepott.db`, delete old `-wal`/`-shm` files and start the app again.
+**Restore**: *Settings → Restore a backup* lists the files in `<export target>/backup` and `<data folder>/export/backup`. The app first saves the present state (`vor-wiederherstellung-….db`, the last 5 are kept), then replaces all data in one transaction. The current admin PIN is kept. Backups from older versions are upgraded, those from newer versions are rejected.
 
 **Screen saver**: without a D-Bus screen saver service (typical for IGEL) the app hides the wakelock switch. Disable power saving in the IGEL profile instead.
 
@@ -179,7 +189,7 @@ KAFFEEPOTT_KIOSK=1 /custom/kaffeepott/bundle/kaffeepott
 ## Security & limits
 
 - The admin PIN only guards against accidental changes. It is stored unencrypted in the local database.
-- "Balance" (deposit/correction) is reachable without PIN on purpose. To restrict it, add `AppSection.balance` to `_protected` in `app_shell.dart`.
+- "Balance" (deposit, correction, reversal) is reachable without PIN by default. To restrict it, turn on *Settings → Access & kiosk → Protect balances with the PIN*.
 - Web build: SQLite in the browser would need drift's WASM variant. It is not set up.
 
 ## CI/CD

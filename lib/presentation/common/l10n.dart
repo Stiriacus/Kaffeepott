@@ -4,6 +4,7 @@ import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/ledger_entry.dart';
 import '../../domain/usecases/booking.dart';
 import '../../domain/usecases/cash_report.dart';
+import '../../platform/file_services.dart';
 import '../../l10n/app_localizations.dart';
 
 export '../../l10n/app_localizations.dart';
@@ -30,7 +31,11 @@ String entryLabel(AppLocalizations l, LedgerEntry e) {
     EntryType.purchase => e.beverageName ?? l.entryBeverage,
     EntryType.deposit => hasNote ? l.entryDepositNote(note) : l.entryDeposit,
     EntryType.correction => hasNote ? l.entryCorrectionNote(note) : l.entryCorrection,
-    EntryType.reversal => e.beverageName == null ? l.entryReversal : l.entryReversalOf(e.beverageName!),
+    EntryType.reversal => switch ((e.beverageName, e.reversesType)) {
+      (final String name, _) => l.entryReversalOf(name),
+      (null, final EntryType type) => l.entryReversalOf(entryTypeLabel(l, type)),
+      _ => l.entryReversal,
+    },
     EntryType.opening => l.entryOpening,
   };
 }
@@ -52,6 +57,13 @@ String bookingErrorText(AppLocalizations l, BookingException e) => switch (e.err
   BookingError.depositMustBePositive => l.errDepositPositive,
   BookingError.amountZero => l.errAmountZero,
   BookingError.nameRequired => l.errNameRequired,
+};
+
+String restoreErrorText(AppLocalizations l, RestoreError e) => switch (e) {
+  RestoreError.invalidFile => l.restoreInvalid,
+  RestoreError.newerVersion => l.restoreNewer,
+  RestoreError.safetyCopyFailed => l.restoreNoSafety,
+  RestoreError.failed => l.restoreFailed,
 };
 
 String kioskNameOf(AppLocalizations l, AppSettings s) => s.kioskName.isEmpty ? l.defaultKioskName : s.kioskName;
@@ -76,6 +88,12 @@ CsvLabels csvLabels(AppLocalizations l) => CsvLabels(
   yes: l.csvYes,
   no: l.csvNo,
   archived: l.csvArchived,
+  buyer: l.csvBuyer,
+  cashCounts: l.cashCount,
+  counted: l.counted,
+  expected: l.expected,
+  difference: l.difference,
+  adjustment: l.csvAdjustment,
 );
 
 String iconLabel(AppLocalizations l, String key) => switch (key) {

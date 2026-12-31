@@ -29,7 +29,8 @@ class _TallyPageState extends ConsumerState<TallyPage> {
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
     final beverages = ref.watch(beveragesProvider).value ?? const <Beverage>[];
     final summaries = ref.watch(memberSummariesProvider);
-    final selected = _selectedBeverage(beverages, ref.watch(selectedBeverageProvider), settings);
+    final selection = ref.watch(tallySelectionProvider);
+    final selected = _selectedBeverage(beverages, selection.beverageId, settings);
 
     // Nur ein Getränk: keine Auswahl nötig, „+“ bucht einfach dieses.
     final single = beverages.length == 1;
@@ -61,7 +62,7 @@ class _TallyPageState extends ConsumerState<TallyPage> {
                   child: _BeverageGrid(
                     beverages: beverages,
                     selectedId: selected?.id,
-                    onSelect: (b) => ref.read(selectedBeverageProvider.notifier).set(b.id),
+                    onSelect: (b) => ref.read(tallySelectionProvider.notifier).selectBeverage(b.id),
                   ),
                 ),
             ],
@@ -72,9 +73,15 @@ class _TallyPageState extends ConsumerState<TallyPage> {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text(context.l10n.errorGeneric('$e'))),
             data: (list) {
-              final active = list.where((s) => s.member.active).toList();
+              final everyone = list.where((s) => s.member.active).toList();
+              // Große Teams: Buchstabenleiste statt langem Scrollen.
+              final letters = everyone.length > _letterThreshold
+                  ? ({for (final s in everyone) nameLetter(s.member)}.toList()..sort())
+                  : const <String>[];
+              final letter = letters.contains(selection.letter) ? selection.letter : null;
+              final active = letter == null ? everyone : everyone.where((s) => nameLetter(s.member) == letter).toList();
               final showFavorites =
-                  !single && active.any((s) => beverages.any((b) => b.id == s.member.favoriteBeverageId));
+                  !single && everyone.any((s) => beverages.any((b) => b.id == s.member.favoriteBeverageId));
               if (ref.watch(beveragesProvider).hasValue && beverages.isEmpty) {
                 return Center(
                   child: Text(context.l10n.tallyNoBeverages, style: const TextStyle(color: KColors.muted)),
@@ -85,7 +92,7 @@ class _TallyPageState extends ConsumerState<TallyPage> {
                   child: Text(context.l10n.tallyEmpty, style: const TextStyle(color: KColors.muted)),
                 );
               }
-              return NotificationListener<ScrollUpdateNotification>(
+              final grid = NotificationListener<ScrollUpdateNotification>(
                 onNotification: (n) {
                   final scrolled = n.metrics.pixels > 4;
                   if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
@@ -109,12 +116,26 @@ class _TallyPageState extends ConsumerState<TallyPage> {
                   ),
                 ),
               );
+              if (letters.isEmpty) return grid;
+              return Column(
+                children: [
+                  _LetterBar(
+                    letters: letters,
+                    selected: letter,
+                    onSelect: ref.read(tallySelectionProvider.notifier).selectLetter,
+                  ),
+                  Expanded(child: grid),
+                ],
+              );
             },
           ),
         ),
       ],
     );
   }
+
+  /// Ab so vielen aktiven Mitgliedern erscheint die Buchstabenleiste.
+  static const _letterThreshold = 12;
 
   static Beverage? _selectedBeverage(List<Beverage> list, int? chosen, AppSettings settings) {
     if (list.isEmpty) return null;
@@ -126,6 +147,58 @@ class _TallyPageState extends ConsumerState<TallyPage> {
     }
     return list.first;
   }
+}
+
+/// Anfangsbuchstabe für die Buchstabenleiste (Umlaute wie im Telefonbuch).
+String nameLetter(Member m) {
+  if (m.fullName.isEmpty) return '#';
+  final c = m.fullName.characters.first.toUpperCase();
+  return const {'Ä': 'A', 'Ö': 'O', 'Ü': 'U'}[c] ?? c;
+}
+
+/// Filter nach Anfangsbuchstabe; nur vorhandene Buchstaben, waagerecht
+/// scrollbar.
+class _LetterBar extends StatelessWidget {
+  const _LetterBar({required this.letters, required this.selected, required this.onSelect});
+  final List<String> letters;
+  final String? selected;
+  final ValueChanged<String?> onSelect;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: KTouch.min + 8,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+      children: [
+        for (final l in [null, ...letters])
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Material(
+              color: l == selected ? KColors.espressoDark : KColors.surfaceAlt,
+              borderRadius: KRadius.controlBorder,
+              child: InkWell(
+                borderRadius: KRadius.controlBorder,
+                onTap: () => onSelect(l),
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: KTouch.min),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  alignment: Alignment.center,
+                  child: Text(
+                    l ?? context.l10n.letterAll,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: l == selected ? Colors.white : KColors.text,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// Getränkeauswahl als gleichmäßiges Raster: alle Felder gleich breit,
@@ -260,8 +333,12 @@ class _MemberTile extends ConsumerWidget {
     if (beverage == null) return;
     final messenger = ScaffoldMessenger.of(context);
     final l = context.l10n;
+    // Vorab lesen: Die Kachel kann verschwinden, solange das Banner steht.
+    final reverse = ref.read(reverseEntryProvider);
+    final selection = ref.read(tallySelectionProvider.notifier);
     try {
       final entry = await ref.read(bookBeverageProvider)(memberId: summary.member.id, beverageId: beverage.id);
+      selection.booked(Duration(seconds: settings.undoSeconds));
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -270,7 +347,7 @@ class _MemberTile extends ConsumerWidget {
             duration: Duration(seconds: settings.undoSeconds),
             persist: false, // Undo-Fenster läuft nach X Sekunden ab
             content: Text(l.tallyBooked(summary.member.fullName, formatCents(entry.amountCents), beverage.name)),
-            action: SnackBarAction(label: l.undo, onPressed: () => ref.read(reverseEntryProvider)(entry.id)),
+            action: SnackBarAction(label: l.undo, onPressed: () => reverse(entry.id)),
           ),
         );
     } on BookingException catch (e) {

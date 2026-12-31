@@ -11,6 +11,7 @@ import '../common/ui_scale.dart';
 import '../members/members_page.dart';
 import '../providers.dart';
 import '../settings/settings_page.dart';
+import '../statistics/statistics_page.dart';
 import '../tally/tally_page.dart';
 import '../theme.dart';
 import 'pin_dialog.dart';
@@ -26,7 +27,8 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   Timer? _idle;
 
-  static const _protected = {AppSection.members, AppSection.settings};
+  static const _protected = {AppSection.members, AppSection.statistics, AppSection.settings};
+  StreamSubscription<void>? _changes;
 
   /// Jede Taste zählt als Aktivität (z. B. Tippen in einem Dialog).
   bool _onKey(KeyEvent event) {
@@ -38,14 +40,18 @@ class _AppShellState extends ConsumerState<AppShell> {
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onKey);
-    // Sicherung beim Start.
-    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(backupServiceProvider).backupNow());
+    final backup = ref.read(backupServiceProvider);
+    // Sicherung beim Start, danach gebündelt nach jeder Datenänderung –
+    // auch bei Ausgaben, Kassenstürzen, Preisen und Einstellungen.
+    WidgetsBinding.instance.addPostFrameCallback((_) => backup.backupNow());
+    _changes = ref.read(databaseProvider).tableUpdates().listen((_) => backup.scheduleBackup());
   }
 
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
     _idle?.cancel();
+    _changes?.cancel();
     super.dispose();
   }
 
@@ -57,13 +63,16 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (!mounted) return;
       ref.read(adminUnlockedProvider.notifier).set(false);
       ref.read(sectionProvider.notifier).set(AppSection.tally);
+      ref.read(tallySelectionProvider.notifier).reset();
       Navigator.of(context).popUntil((r) => r.isFirst);
     });
   }
 
   Future<void> _go(AppSection target) async {
     final settings = ref.read(settingsProvider).value;
-    if (_protected.contains(target) && (settings?.pinEnabled ?? false) && !ref.read(adminUnlockedProvider)) {
+    final protected =
+        _protected.contains(target) || (target == AppSection.balance && (settings?.protectBalance ?? false));
+    if (protected && (settings?.pinEnabled ?? false) && !ref.read(adminUnlockedProvider)) {
       final ok = await showPinDialog(context, expected: settings!.adminPin!);
       if (!ok) return;
       ref.read(adminUnlockedProvider.notifier).set(true);
@@ -80,10 +89,6 @@ class _AppShellState extends ConsumerState<AppShell> {
       }
       _resetIdle();
     });
-    // Jede Änderung an Mitgliedern/Buchungen löst ein gebündeltes Backup aus.
-    ref.listen(memberSummariesProvider, (prev, next) {
-      if (prev?.hasValue ?? false) ref.read(backupServiceProvider).scheduleBackup();
-    });
 
     final section = ref.watch(sectionProvider);
     final unlocked = ref.watch(adminUnlockedProvider);
@@ -93,11 +98,14 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.tally => const TallyPage(),
       AppSection.balance => const BalancePage(),
       AppSection.members => const MembersPage(),
+      AppSection.statistics => const StatisticsPage(),
       AppSection.settings => const SettingsPage(),
     };
 
     final modeLabel = pinEnabled && unlocked ? context.l10n.modeAdmin : context.l10n.modeKiosk;
     final portrait = isPortrait(context);
+    // Fehlgeschlagenes Backup: Warnpunkt an „Einstellungen“.
+    final warn = {if (ref.watch(backupStatusProvider).value?.failed ?? false) AppSection.settings};
 
     return Listener(
       behavior: HitTestBehavior.translucent,
@@ -113,12 +121,12 @@ class _AppShellState extends ConsumerState<AppShell> {
                   children: [
                     Expanded(child: page),
                     const Divider(height: 1),
-                    _BottomBar(current: section, onSelect: _go, modeLabel: modeLabel),
+                    _BottomBar(current: section, onSelect: _go, modeLabel: modeLabel, warn: warn),
                   ],
                 )
               : Row(
                   children: [
-                    _Sidebar(current: section, onSelect: _go, modeLabel: modeLabel),
+                    _Sidebar(current: section, onSelect: _go, modeLabel: modeLabel, warn: warn),
                     Expanded(child: page),
                   ],
                 ),
@@ -132,11 +140,19 @@ List<(AppSection, IconData, String)> _navItems(AppLocalizations l) => [
   (AppSection.tally, Icons.format_list_numbered, l.navTally),
   (AppSection.balance, Icons.account_balance_wallet_outlined, l.navBalance),
   (AppSection.members, Icons.people_outline, l.navMembers),
+  (AppSection.statistics, Icons.bar_chart, l.navStatistics),
   (AppSection.settings, Icons.settings_outlined, l.navSettings),
 ];
 
 class _NavButton extends StatelessWidget {
-  const _NavButton({required this.selected, required this.icon, required this.label, required this.onTap});
+  const _NavButton({
+    required this.selected,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    required this.warn,
+  });
+  final bool warn;
   final bool selected;
   final IconData icon;
   final String label;
@@ -155,7 +171,12 @@ class _NavButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 28, color: selected ? Colors.white : KColors.onDark),
+            Badge(
+              isLabelVisible: warn,
+              backgroundColor: KColors.amber,
+              smallSize: 10,
+              child: Icon(icon, size: 28, color: selected ? Colors.white : KColors.onDark),
+            ),
             const SizedBox(height: 4),
             Text(label, style: TextStyle(fontSize: 13, color: selected ? Colors.white : KColors.onDark)),
           ],
@@ -191,7 +212,14 @@ class _ModeBadge extends StatelessWidget {
 /// Tab der unteren Leiste: aktiv = schlanke Kupferlinie oben, Icon und Text
 /// eingefärbt – leichter als ein voller Farbblock.
 class _BottomTab extends StatelessWidget {
-  const _BottomTab({required this.selected, required this.icon, required this.label, required this.onTap});
+  const _BottomTab({
+    required this.selected,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    required this.warn,
+  });
+  final bool warn;
   final bool selected;
   final IconData icon;
   final String label;
@@ -210,7 +238,12 @@ class _BottomTab extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 28, color: color),
+            Badge(
+              isLabelVisible: warn,
+              backgroundColor: KColors.amber,
+              smallSize: 10,
+              child: Icon(icon, size: 28, color: color),
+            ),
             const SizedBox(height: 4),
             Text(
               label,
@@ -224,7 +257,8 @@ class _BottomTab extends StatelessWidget {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.current, required this.onSelect, required this.modeLabel});
+  const _BottomBar({required this.current, required this.onSelect, required this.modeLabel, required this.warn});
+  final Set<AppSection> warn;
   final AppSection current;
   final ValueChanged<AppSection> onSelect;
   final String modeLabel;
@@ -236,7 +270,13 @@ class _BottomBar extends StatelessWidget {
       children: [
         for (final (section, icon, label) in _navItems(context.l10n))
           Expanded(
-            child: _BottomTab(selected: section == current, icon: icon, label: label, onTap: () => onSelect(section)),
+            child: _BottomTab(
+              selected: section == current,
+              icon: icon,
+              label: label,
+              warn: warn.contains(section),
+              onTap: () => onSelect(section),
+            ),
           ),
       ],
     ),
@@ -244,7 +284,8 @@ class _BottomBar extends StatelessWidget {
 }
 
 class _Sidebar extends StatelessWidget {
-  const _Sidebar({required this.current, required this.onSelect, required this.modeLabel});
+  const _Sidebar({required this.current, required this.onSelect, required this.modeLabel, required this.warn});
+  final Set<AppSection> warn;
   final AppSection current;
   final ValueChanged<AppSection> onSelect;
   final String modeLabel;
@@ -267,7 +308,13 @@ class _Sidebar extends StatelessWidget {
         for (final (section, icon, label) in _navItems(context.l10n))
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: _NavButton(selected: section == current, icon: icon, label: label, onTap: () => onSelect(section)),
+            child: _NavButton(
+              selected: section == current,
+              icon: icon,
+              label: label,
+              warn: warn.contains(section),
+              onTap: () => onSelect(section),
+            ),
           ),
         const Spacer(),
         Padding(

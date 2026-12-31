@@ -5,11 +5,12 @@ class AppSettings {
     this.inactivityTimeoutSeconds = 30,
     this.adminPin,
     this.defaultBeverageId,
-    this.countedCashCents,
     this.undoSeconds = 5,
     this.kioskName = '',
     this.uiScalePercent = 100,
     this.localeCode = 'de',
+    this.protectBalance = false,
+    this.showRanking = false,
   });
 
   /// Kacheln werden ab einem Kontostand unterhalb dieses Werts gewarnt.
@@ -23,8 +24,6 @@ class AppSettings {
   final String? adminPin;
   final int? defaultBeverageId;
 
-  /// Zuletzt gezählter realer Bargeldbestand in Cent.
-  final int? countedCashCents;
   final int undoSeconds;
   final String kioskName;
 
@@ -33,6 +32,12 @@ class AppSettings {
 
   /// Sprache der Oberfläche: 'de' (Standard), 'en' oder '' = Systemsprache.
   final String localeCode;
+
+  /// Auch „Guthaben“ mit der Admin-PIN schützen.
+  final bool protectBalance;
+
+  /// Rangliste der Personen in der Statistik zeigen (Datenschutz: aus).
+  final bool showRanking;
 
   bool get pinEnabled => adminPin != null && adminPin!.isNotEmpty;
 
@@ -43,21 +48,23 @@ class AppSettings {
     String? adminPin,
     bool clearPin = false,
     int? defaultBeverageId,
-    int? countedCashCents,
     int? undoSeconds,
     String? kioskName,
     int? uiScalePercent,
     String? localeCode,
+    bool? protectBalance,
+    bool? showRanking,
   }) => AppSettings(
     warnThresholdCents: warnThresholdCents ?? this.warnThresholdCents,
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
     inactivityTimeoutSeconds: inactivityTimeoutSeconds ?? this.inactivityTimeoutSeconds,
     adminPin: clearPin ? null : (adminPin ?? this.adminPin),
     defaultBeverageId: defaultBeverageId ?? this.defaultBeverageId,
-    countedCashCents: countedCashCents ?? this.countedCashCents,
     undoSeconds: undoSeconds ?? this.undoSeconds,
     kioskName: kioskName ?? this.kioskName,
     uiScalePercent: uiScalePercent ?? this.uiScalePercent,
     localeCode: localeCode ?? this.localeCode,
+    protectBalance: protectBalance ?? this.protectBalance,
+    showRanking: showRanking ?? this.showRanking,
   );
 }

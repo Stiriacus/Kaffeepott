@@ -8,6 +8,7 @@ import '../../core/money.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/beverage.dart';
 import '../../domain/entities/expense.dart';
+import '../../domain/entities/member.dart';
 import '../../domain/usecases/cash_report.dart';
 import '../common/ui_scale.dart';
 import '../common/widgets.dart';
@@ -15,6 +16,8 @@ import '../providers.dart';
 import '../shell/pin_dialog.dart';
 import '../theme.dart';
 import 'beverage_dialog.dart';
+import 'cash_count_dialog.dart';
+import 'restore_dialog.dart';
 
 /// Bild 4: Preise, Getränke & Kassen-Einstellungen.
 class SettingsPage extends ConsumerWidget {
@@ -102,19 +105,45 @@ class _BeveragesCard extends ConsumerWidget {
         children: [
           Flexible(
             fit: portrait ? FlexFit.loose : FlexFit.tight,
-            child: ListView.separated(
+            child: ReorderableListView.builder(
               shrinkWrap: portrait,
               physics: portrait ? const NeverScrollableScrollPhysics() : null,
+              buildDefaultDragHandles: false,
               itemCount: beverages.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
+              onReorderItem: (from, to) {
+                final ids = [for (final b in beverages) b.id];
+                ids.insert(to, ids.removeAt(from));
+                ref.read(beverageRepoProvider).reorder(ids);
+              },
               itemBuilder: (context, i) {
                 final b = beverages[i];
-                return Padding(
+                return Container(
+                  key: ValueKey(b.id),
                   padding: const EdgeInsets.symmetric(vertical: 6),
+                  decoration: i == beverages.length - 1
+                      ? null
+                      : const BoxDecoration(
+                          border: Border(bottom: BorderSide(color: KColors.rowDivider)),
+                        ),
                   child: Row(
                     children: [
-                      Icon(beverageIcon(b.icon), color: KColors.brass, size: 28),
-                      const SizedBox(width: 10),
+                      // Symbol samt Griff ist die Anfassfläche zum Sortieren.
+                      ReorderableDragStartListener(
+                        index: i,
+                        child: Tooltip(
+                          message: context.l10n.reorderHint,
+                          child: SizedBox(
+                            height: KTouch.min,
+                            child: Row(
+                              children: [
+                                const Icon(Icons.drag_indicator, color: KColors.muted, size: 20),
+                                Icon(beverageIcon(b.icon), color: KColors.brass, size: 28),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,6 +208,7 @@ class _CashCard extends ConsumerStatefulWidget {
 class _CashCardState extends ConsumerState<_CashCard> {
   final _purpose = TextEditingController();
   final _amount = TextEditingController();
+  String? _buyer;
 
   @override
   void dispose() {
@@ -187,28 +217,13 @@ class _CashCardState extends ConsumerState<_CashCard> {
     super.dispose();
   }
 
-  Future<void> _countCash() async {
-    final ctrl = TextEditingController(
-      text: widget.settings.countedCashCents == null ? '' : formatCentsPlain(widget.settings.countedCashCents!),
-    );
-    final value = await showDialog<int>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.cashCounted),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          decoration: InputDecoration(suffixText: currencySymbol, hintText: context.l10n.cashExample),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, parseCents(ctrl.text)), child: Text(context.l10n.apply)),
-        ],
-      ),
-    );
-    ctrl.dispose();
-    if (value == null) return;
-    await _saveSettings(ref, widget.settings, countedCashCents: value);
+  Future<void> _reverseExpense(Expense x) async {
+    final l = context.l10n;
+    final amount = formatCents(-x.amountCents);
+    if (!await confirmReversal(context, x.purpose, amount)) return;
+    if (!mounted) return;
+    final done = await ref.read(expenseRepoProvider).reverse(x);
+    if (mounted) showMessage(context, done == null ? l.alreadyReversed : l.reverseDone(x.purpose, amount));
   }
 
   Future<void> _bookExpense() async {
@@ -218,9 +233,10 @@ class _CashCardState extends ConsumerState<_CashCard> {
       showMessage(context, context.l10n.expenseMissing);
       return;
     }
-    await ref.read(expenseRepoProvider).insert(purpose: purpose, amountCents: cents.abs());
+    await ref.read(expenseRepoProvider).insert(purpose: purpose, amountCents: cents.abs(), buyer: _buyer);
     _purpose.clear();
     _amount.clear();
+    if (mounted) setState(() => _buyer = null);
     if (mounted) showMessage(context, context.l10n.expenseBooked(purpose, formatCents(-cents.abs())));
   }
 
@@ -232,9 +248,13 @@ class _CashCardState extends ConsumerState<_CashCard> {
       correctionsCents: flow?.correctionsCents ?? 0,
       expensesCents: ref.watch(expensesTotalProvider).value ?? 0,
       memberBalancesCents: flow?.memberBalancesCents ?? 0,
-      countedCents: widget.settings.countedCashCents,
+      adjustmentsCents: ref.watch(cashAdjustmentsProvider).value ?? 0,
     );
     final expenses = ref.watch(recentExpensesProvider).value ?? const <Expense>[];
+    final counts = ref.watch(cashCountsProvider).value ?? const [];
+    final last = counts.isEmpty ? null : counts.first;
+    final members = ref.watch(memberSummariesProvider).value ?? const <MemberSummary>[];
+    final names = {for (final s in members) s.member.fullName}.toList();
     const big = TextStyle(fontSize: 26, fontWeight: FontWeight.w700);
     final portrait = isPortrait(context);
     return SectionCard(
@@ -255,46 +275,41 @@ class _CashCardState extends ConsumerState<_CashCard> {
               _CashLine(context.l10n.cashDeposits, status.depositsCents),
               _CashLine(context.l10n.cashCorrections, status.correctionsCents),
               _CashLine(context.l10n.cashExpenses, -status.expensesCents),
+              if (status.adjustmentsCents != 0) _CashLine(context.l10n.cashAdjustments, status.adjustmentsCents),
             ],
           ),
           const SizedBox(height: 8),
           _CashLine(context.l10n.memberBalances, status.memberBalancesCents, muted: true),
           _CashLine(context.l10n.cashSurplus, status.surplusCents, muted: true),
           const SizedBox(height: 10),
-          Text(context.l10n.realCash, style: TextStyle(color: KColors.muted)),
+          Text(context.l10n.realCash, style: const TextStyle(color: KColors.muted)),
+          if (last == null)
+            Text(context.l10n.notCounted, style: const TextStyle(color: KColors.muted, fontSize: 18))
+          else ...[
+            // Vergleich mit der Soll-Kasse zum Zeitpunkt der Zählung.
+            Text(formatCents(last.countedCents), style: big),
+            Text(formatDateTime(context, last.createdAt), style: const TextStyle(color: KColors.muted, fontSize: 15)),
+            const SizedBox(height: 4),
+            CashDifference(last),
+          ],
+          const SizedBox(height: 8),
           Row(
             children: [
-              Text(
-                status.countedCents == null ? context.l10n.notCounted : formatCents(status.countedCents!),
-                style: status.countedCents == null ? const TextStyle(color: KColors.muted, fontSize: 18) : big,
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => showCashCountDialog(context, status.expectedCents),
+                  child: FittedBox(child: Text(context.l10n.cashCountNow)),
+                ),
               ),
               const SizedBox(width: 8),
-              // Volle Touch-Fläche statt kleinem Stift-Icon.
-              TonalIconButton(
-                icon: Icons.edit_outlined,
-                color: KColors.brass,
-                tooltip: context.l10n.cashCounted,
-                onPressed: _countCash,
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => showCashCountHistory(context),
+                  child: FittedBox(child: Text(context.l10n.cashCountHistory)),
+                ),
               ),
             ],
           ),
-          if (status.differenceCents != null) ...[
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(color: KColors.surfaceAlt, borderRadius: KRadius.controlBorder),
-                  child: MoneyText(status.differenceCents!, style: const TextStyle(fontWeight: FontWeight.w600)),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  status.differenceCents! >= 0 ? context.l10n.differenceSurplus : context.l10n.differenceShortfall,
-                  style: const TextStyle(color: KColors.muted),
-                ),
-              ],
-            ),
-          ],
           const Divider(height: 28),
           Text(context.l10n.bookExpense, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
           Text(context.l10n.bookExpenseHint, style: TextStyle(color: KColors.muted, fontSize: 15)),
@@ -306,12 +321,31 @@ class _CashCardState extends ConsumerState<_CashCard> {
             decoration: InputDecoration(hintText: context.l10n.expensePurposeExample),
           ),
           const SizedBox(height: 8),
+          Text(context.l10n.expenseBuyer, style: const TextStyle(fontSize: 15)),
+          const SizedBox(height: 4),
+          DropdownButtonFormField<String?>(
+            key: ValueKey(_buyer),
+            isExpanded: true,
+            initialValue: names.contains(_buyer) ? _buyer : null,
+            items: [
+              DropdownMenuItem(value: null, child: Text(context.l10n.buyerNone)),
+              for (final n in names)
+                DropdownMenuItem(
+                  value: n,
+                  child: Text(n, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (v) => setState(() => _buyer = v),
+          ),
+          const SizedBox(height: 8),
           Text(context.l10n.expenseAmount(currencySymbol), style: TextStyle(fontSize: 15)),
           const SizedBox(height: 4),
           TextField(
             controller: _amount,
             decoration: InputDecoration(hintText: context.l10n.expenseAmountExample),
           ),
+          const SizedBox(height: 6),
+          Text(context.l10n.expenseCashHint, style: const TextStyle(color: KColors.muted, fontSize: 14)),
           const SizedBox(height: 10),
           FilledButton.icon(
             onPressed: _bookExpense,
@@ -331,8 +365,25 @@ class _CashCardState extends ConsumerState<_CashCard> {
                         width: 56,
                         child: Text(formatShortDate(context, x.createdAt), style: const TextStyle(fontSize: 15)),
                       ),
-                      Expanded(child: Text(x.purpose, style: const TextStyle(fontSize: 15))),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              x.isReversal ? context.l10n.entryReversalOf(x.purpose) : x.purpose,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: x.reversed ? KColors.muted : KColors.text,
+                                decoration: x.reversed ? TextDecoration.lineThrough : null,
+                              ),
+                            ),
+                            if (x.buyer != null)
+                              Text(x.buyer!, style: const TextStyle(fontSize: 13, color: KColors.muted)),
+                          ],
+                        ),
+                      ),
                       MoneyText(-x.amountCents, style: const TextStyle(fontSize: 15)),
+                      ReverseButton(onPressed: x.reversed || x.isReversal ? null : () => _reverseExpense(x)),
                     ],
                   ),
               ],
@@ -360,9 +411,8 @@ class _SystemCard extends ConsumerWidget {
     final from = DateTime(month.year, month.month);
     final to = DateTime(month.year, month.month + 1);
     final repo = ref.read(memberRepoProvider);
-    final at = to.subtract(const Duration(seconds: 1));
-    final current = await repo.watchSummaries(now: at).first;
-    final archived = await repo.watchSummaries(now: at, archived: true).first;
+    final current = await repo.summariesForMonth(from);
+    final archived = await repo.summariesForMonth(from, archived: true);
     final entries = await ref.read(ledgerRepoProvider).entriesBetween(from, to);
     // Archivierte erscheinen, wenn sie im Monat gebucht haben oder noch
     // ein Restguthaben bzw. Schulden haben.
@@ -371,6 +421,7 @@ class _SystemCard extends ConsumerWidget {
       ...archived.where((s) => s.balanceCents != 0 || entries.any((e) => e.memberId == s.member.id)),
     ];
     final expenses = await ref.read(expenseRepoProvider).between(from, to);
+    final cashCounts = await ref.read(cashCountRepoProvider).between(from, to);
     final csv =
         MonthlyCsvBuilder(
           labels: csvLabels(l10n),
@@ -383,6 +434,7 @@ class _SystemCard extends ConsumerWidget {
           members: summaries,
           entries: entries,
           expenses: expenses,
+          cashCounts: cashCounts,
           memberNames: {
             for (final s in [...current, ...archived]) s.member.id: s.member.fullName,
           },
@@ -501,6 +553,14 @@ class _SystemCard extends ConsumerWidget {
             icon: const Icon(Icons.backup_outlined),
             label: Text(context.l10n.backupNow),
           ),
+          const SizedBox(height: 6),
+          OutlinedButton.icon(
+            onPressed: () => showRestoreDialog(context),
+            icon: const Icon(Icons.settings_backup_restore),
+            label: Text(context.l10n.restoreBackup),
+          ),
+          const SizedBox(height: 8),
+          const _BackupStatusLine(),
           const Divider(height: 28),
           Text(context.l10n.displayOptions, style: h),
           Text(context.l10n.displaySize, style: sub),
@@ -565,6 +625,14 @@ class _SystemCard extends ConsumerWidget {
             onChanged: (v) => _saveSettings(ref, settings, localeCode: v),
           ),
           const Divider(height: 28),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.l10n.showRanking),
+            subtitle: Text(context.l10n.showRankingHint),
+            value: settings.showRanking,
+            onChanged: (v) => _saveSettings(ref, settings, showRanking: v),
+          ),
+          const Divider(height: 28),
           Text(context.l10n.accessKiosk, style: h),
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -578,6 +646,13 @@ class _SystemCard extends ConsumerWidget {
                     child: Text(context.l10n.remove),
                   )
                 : null,
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.l10n.pinProtectBalance),
+            subtitle: Text(context.l10n.pinProtectBalanceHint),
+            value: settings.pinEnabled && settings.protectBalance,
+            onChanged: settings.pinEnabled ? (v) => _saveSettings(ref, settings, protectBalance: v) : null,
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -598,6 +673,42 @@ class _SystemCard extends ConsumerWidget {
   }
 }
 
+/// „Letztes Backup: …“, bei einem Fehler mit deutlicher Warnung.
+class _BackupStatusLine extends ConsumerWidget {
+  const _BackupStatusLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(backupStatusProvider).value;
+    if (status == null) return const SizedBox.shrink();
+    final last = status.lastSuccess;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          status.failed || last == null ? Icons.warning_amber : Icons.check_circle_outline,
+          size: 20,
+          color: status.failed
+              ? KColors.negative
+              : last == null
+              ? KColors.amber
+              : KColors.positive,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            [
+              if (status.failed) context.l10n.backupWarning,
+              last == null ? context.l10n.backupNever : context.l10n.lastBackup(formatDateTime(context, last)),
+            ].join('\n'),
+            style: TextStyle(fontSize: 15, color: status.failed ? KColors.negative : KColors.muted),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 Future<void> _saveSettings(
   WidgetRef ref,
   AppSettings s, {
@@ -606,10 +717,11 @@ Future<void> _saveSettings(
   int? inactivityTimeoutSeconds,
   String? adminPin,
   bool clearPin = false,
-  int? countedCashCents,
   String? kioskName,
   int? uiScalePercent,
   String? localeCode,
+  bool? protectBalance,
+  bool? showRanking,
 }) => ref
     .read(settingsRepoProvider)
     .save(
@@ -619,10 +731,11 @@ Future<void> _saveSettings(
         inactivityTimeoutSeconds: inactivityTimeoutSeconds,
         adminPin: adminPin,
         clearPin: clearPin,
-        countedCashCents: countedCashCents,
         kioskName: kioskName,
         uiScalePercent: uiScalePercent,
         localeCode: localeCode,
+        protectBalance: protectBalance,
+        showRanking: showRanking,
       ),
     );
 

@@ -28,6 +28,7 @@ class LedgerEntry {
     this.beverageId,
     this.beverageName,
     this.reversesEntryId,
+    this.reversesType,
     this.reversed = false,
     this.note,
   });
@@ -46,6 +47,12 @@ class LedgerEntry {
 
   /// Bei [EntryType.reversal]: die stornierte Buchung.
   final int? reversesEntryId;
+
+  /// Bei [EntryType.reversal]: Art der stornierten Buchung.
+  final EntryType? reversesType;
+
+  /// Art, zu der die Buchung zählt – ein Storno zählt wie sein Original.
+  EntryType get effectiveType => reversesType ?? type;
 
   /// `true`, wenn diese Buchung bereits storniert wurde.
   final bool reversed;
