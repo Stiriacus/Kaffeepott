@@ -18,8 +18,8 @@ class WakelockKioskDisplay implements KioskDisplay {
     try {
       await WakelockPlus.toggle(enable: on);
     } catch (_) {
-      // z. B. Linux ohne D-Bus-ScreenSaver (IGEL): Bildschirmschoner dort
-      // über das IGEL-Profil deaktivieren.
+      // z. B. Linux ohne D-Bus-ScreenSaver (ThinClient): Bildschirmschoner dort
+      // über die Verwaltung des ThinClients deaktivieren.
       _supported = false;
     }
   }

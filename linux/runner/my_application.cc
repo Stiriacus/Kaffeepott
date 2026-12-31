@@ -24,7 +24,7 @@ static void my_application_activate(GApplication* application) {
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   gtk_window_set_default_size(window, 1280, 800);
 
-  // Kiosk-Betrieb (IGEL OS): Vollbild per Umgebungsvariable oder --kiosk.
+  // Kiosk-Betrieb (ThinClient): Vollbild per Umgebungsvariable oder --kiosk.
   gboolean kiosk = g_getenv("KAFFEEPOTT_KIOSK") != nullptr;
   for (gchar** arg = self->dart_entrypoint_arguments;
        arg != nullptr && *arg != nullptr; arg++) {

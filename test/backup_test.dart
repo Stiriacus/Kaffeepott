@@ -157,7 +157,7 @@ void main() {
 }
 
 class _TestPaths extends StoragePaths {
-  _TestPaths(Directory dir) : super(dataDir: dir, isIgel: false);
+  _TestPaths(Directory dir) : super(dataDir: dir, isThinClient: false);
   @override
   Future<Directory> exportDir() async => Directory(p.join(dataDir.path, 'export'));
 }

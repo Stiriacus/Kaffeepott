@@ -54,7 +54,7 @@ class UiScale extends StatelessWidget {
 }
 
 /// Erlaubt Scrollen per Ziehen mit Finger, Stift UND Maus. Viele
-/// Linux-Touchscreens (auch unter IGEL) melden sich als Maus.
+/// Linux-Touchscreens (auch unter ThinClient) melden sich als Maus.
 class KioskScrollBehavior extends MaterialScrollBehavior {
   const KioskScrollBehavior();
 
