@@ -7,25 +7,25 @@ import 'package:path_provider/path_provider.dart';
 ///
 /// Reihenfolge für das Datenverzeichnis:
 /// 1. Umgebungsvariable `KAFFEEPOTT_DATA_DIR`
-/// 2. Linux: `/wfs/kaffeepott` (IGEL OS – persistent, überlebt Neustarts),
+/// 2. Linux: `/wfs/kaffeepott` (ThinClient – persistent, überlebt Neustarts),
 ///    sofern `/wfs` beschreibbar ist
 /// 3. Standard-App-Ordner der Plattform (Android, Windows, macOS, Linux)
 class StoragePaths {
-  StoragePaths({required this.dataDir, required this.isIgel});
+  StoragePaths({required this.dataDir, required this.isThinClient});
 
   final Directory dataDir;
-  final bool isIgel;
+  final bool isThinClient;
 
   static Future<StoragePaths> resolve() async {
     final env = Platform.environment['KAFFEEPOTT_DATA_DIR'];
     if (env != null && env.isNotEmpty) {
-      return StoragePaths(dataDir: Directory(env), isIgel: false);
+      return StoragePaths(dataDir: Directory(env), isThinClient: false);
     }
     if (Platform.isLinux && _writable('/wfs')) {
-      return StoragePaths(dataDir: Directory('/wfs/kaffeepott'), isIgel: true);
+      return StoragePaths(dataDir: Directory('/wfs/kaffeepott'), isThinClient: true);
     }
     final support = await getApplicationSupportDirectory();
-    return StoragePaths(dataDir: Directory(support.path), isIgel: false);
+    return StoragePaths(dataDir: Directory(support.path), isThinClient: false);
   }
 
   /// Ziel für Backups und CSV-Exporte: bevorzugt ein eingesteckter
@@ -42,7 +42,7 @@ class StoragePaths {
     return Directory(p.join(docs.path, 'Kaffeepott'));
   }
 
-  /// Sucht einen gemounteten Wechseldatenträger (IGEL: /userhome/media,
+  /// Sucht einen gemounteten Wechseldatenträger (ThinClient: /userhome/media,
   /// Standard-Linux: `/media/<user>`, `/run/media/<user>`).
   Directory? removableMediaDir() {
     if (!Platform.isLinux) return null;

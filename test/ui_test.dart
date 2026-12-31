@@ -123,7 +123,7 @@ void main() {
     await DriftExpenseRepository(db).insert(purpose: 'Kaffeebohnen', amountCents: 1850, buyer: 'Anna Musterfrau-0');
     await DriftCashCountRepository(db).insert(countedCents: 13000, settle: true);
     await DriftSettingsRepository(db).save(settings);
-    final paths = StoragePaths(dataDir: Directory.systemTemp, isIgel: false);
+    final paths = StoragePaths(dataDir: Directory.systemTemp, isThinClient: false);
     container = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(db),

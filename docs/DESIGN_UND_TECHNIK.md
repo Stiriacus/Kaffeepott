@@ -2,7 +2,7 @@
 
 Dieses Dokument fasst alle Entscheidungen zusammen, die in Kaffeepott stecken. Es ist als Übergabe gedacht: Eine neue Session oder ein neues Team kann daraus eine ähnliche Kiosk- oder Touch-App aufbauen, ohne den Code lesen zu müssen. Die Werte sind erprobt, die Fallstricke selbst erlebt.
 
-**Kurzprofil:** Offline-Kiosk-App für eine Büro-Kaffeekasse. Sie ersetzt die Strichliste auf Papier. Zielgerät ist ein 11″-Touchscreen im Querformat (IGEL OS, Linux, schreibgeschützt), dazu Builds für Windows, macOS, Android und optional Web.
+**Kurzprofil:** Offline-Kiosk-App für eine Büro-Kaffeekasse. Sie ersetzt die Strichliste auf Papier. Zielgerät ist ein 11″-Touchscreen im Querformat (ThinClient, Linux, schreibgeschützt), dazu Builds für Windows, macOS, Android und optional Web.
 
 ---
 
@@ -71,7 +71,7 @@ lib/
 
 ## 4. Plattform und Kiosk
 
-- **Speicherort:** `KAFFEEPOTT_DATA_DIR` als Umgebungsvariable, sonst automatisch `/wfs/kaffeepott`, wenn dieser Ordner beschreibbar ist (IGEL-Partition, die Neustarts übersteht), sonst `path_provider`.
+- **Speicherort:** `KAFFEEPOTT_DATA_DIR` als Umgebungsvariable, sonst automatisch `/wfs/kaffeepott`, wenn dieser Ordner beschreibbar ist (ThinClient-Partition, die Neustarts übersteht), sonst `path_provider`.
 - **USB-Erkennung:** sucht in `/userhome/media`, `/media` und `/run/media` und gleicht mit `/proc/mounts` ab. `KAFFEEPOTT_EXPORT_DIR` überschreibt das.
 - **Backup:** `VACUUM INTO '<usb>/backup/kaffeepott-YYYY-MM-DD.db'`, die letzten 14 bleiben erhalten. Läuft beim Start und gebündelt 2 Minuten nach jeder Änderung an der Datenbank (`tableUpdates()`).
 - **Wiederherstellen:** Backup kopieren, prüfen (`user_version`, `integrity_check`), auf das aktuelle Schema heben, jetzigen Stand sichern, dann per `ATTACH` alle Tabellen in einer Transaktion ersetzen. Die Datenbankverbindung bleibt offen, alle Ansichten aktualisieren sich.

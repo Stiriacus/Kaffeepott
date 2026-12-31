@@ -5,7 +5,7 @@
 *[English version](README.md)*
 
 Offline-Kiosk-App für die Büro-Kaffeekasse. Sie ersetzt die Strichliste auf Papier durch eine Touch-Oberfläche für 11"-Displays im Querformat.
-Primäres Ziel ist **IGEL OS** (Linux, schreibgeschützt, lokale SQLite-Datenbank). Aus derselben Flutter-Codebasis entstehen auch Builds für Linux, Windows, macOS und Android.
+Primäres Ziel ist ein **ThinClient** (Linux, schreibgeschützt, lokale SQLite-Datenbank). Aus derselben Flutter-Codebasis entstehen auch Builds für Linux, Windows, macOS und Android.
 
 | Strichliste | Guthaben |
 |---|---|
@@ -97,7 +97,7 @@ lib/
 │   ├── db/database.dart         drift-Schema (members, beverages, ledger_entries, expenses, cash_counts, settings)
 │   └── repositories/            drift-Implementierungen der Interfaces
 ├── platform/                    ← Plattform-Adapter
-│   ├── storage_paths.dart       DB-Pfad (/wfs auf IGEL), USB-Erkennung
+│   ├── storage_paths.dart       DB-Pfad (/wfs auf ThinClients), USB-Erkennung
 │   ├── kiosk_display.dart       Wakelock hinter Interface
 │   └── file_services.dart       CSV-Export, Backup (VACUUM INTO)
 └── presentation/                ← Flutter-UI + Riverpod
@@ -145,24 +145,23 @@ Nach Änderungen am Schema (`lib/data/db/database.dart`) muss `build_runner` neu
 | `KAFFEEPOTT_EXPORT_DIR` | Ziel für CSV-Exporte und Backups (überschreibt die USB-Erkennung) |
 | `KAFFEEPOTT_KIOSK=1` | Linux: Vollbild ohne Fensterrahmen (alternativ Startargument `--kiosk`) |
 
-## Betrieb auf IGEL OS
+## Betrieb auf einem ThinClient
 
-**Datenbank-Speicherort**: Ist `/wfs` beschreibbar, nutzt die App automatisch `/wfs/kaffeepott/kaffeepott.db`. Diese Partition überlebt Neustarts. Bei IGEL OS 12 mit anderem persistenten Pfad (z. B. `/userhome` mit aktivierter Persistenz) `KAFFEEPOTT_DATA_DIR` setzen.
+**Datenbank-Speicherort**: Ist `/wfs` beschreibbar, nutzt die App automatisch `/wfs/kaffeepott/kaffeepott.db`. Diese Partition überlebt Neustarts. Auf ThinClients mit anderem persistenten Pfad (z. B. `/userhome` mit aktivierter Persistenz) `KAFFEEPOTT_DATA_DIR` setzen.
 
 **Paketieren**
 - `flutter build linux --release` erzeugt `build/linux/x64/release/bundle/`. Das Bundle ist eigenständig, SQLite wird mitgeliefert.
-- *IGEL OS 12*: das Bundle mit dem IGEL App SDK als App paketieren.
-- *IGEL OS 11*: das Bundle als Custom Partition ablegen und per Autostart starten:
+- Das Bundle so paketieren, wie es das System des ThinClients vorsieht (z. B. als App oder eigene Partition), und per Autostart starten:
 
 ```bash
 KAFFEEPOTT_KIOSK=1 /custom/kaffeepott/bundle/kaffeepott
 ```
 
-**Backups**: Beim Start und etwa 2 Minuten nach jeder Änderung schreibt die App eine konsistente Kopie (`VACUUM INTO`) nach `<Export-Ziel>/backup/kaffeepott-JJJJ-MM-TT.db`. Die letzten 14 Tage bleiben erhalten. Das Export-Ziel ist ein eingesteckter USB-Stick (gesucht unter `/userhome/media`, `/media`, `/run/media`), sonst `<Datenordner>/export`. Dafür muss USB-Massenspeicher im IGEL-Profil freigegeben sein.
+**Backups**: Beim Start und etwa 2 Minuten nach jeder Änderung schreibt die App eine konsistente Kopie (`VACUUM INTO`) nach `<Export-Ziel>/backup/kaffeepott-JJJJ-MM-TT.db`. Die letzten 14 Tage bleiben erhalten. Das Export-Ziel ist ein eingesteckter USB-Stick (gesucht unter `/userhome/media`, `/media`, `/run/media`), sonst `<Datenordner>/export`. Dafür muss USB-Massenspeicher in der Verwaltung des ThinClients freigegeben sein.
 
 **Wiederherstellen**: *Einstellungen → Backup wiederherstellen* listet die Dateien aus `<Export-Ziel>/backup` und `<Datenordner>/export/backup`. Die App sichert zuerst den jetzigen Stand (`vor-wiederherstellung-….db`, die letzten 5 bleiben) und ersetzt dann alle Daten in einer Transaktion. Die aktuelle Admin-PIN bleibt bestehen. Backups älterer Versionen werden angehoben, solche aus neueren Versionen abgelehnt.
 
-**Bildschirmschoner**: Ohne D-Bus-Screensaver-Dienst (typisch für IGEL) blendet die App den Wakelock-Schalter aus. Energiesparen dann im IGEL-Profil abschalten.
+**Bildschirmschoner**: Ohne D-Bus-Screensaver-Dienst (typisch für ThinClients) blendet die App den Wakelock-Schalter aus. Energiesparen dann in der Verwaltung des ThinClients abschalten.
 
 **Uhrzeit**: Ohne NTP läuft die Systemuhr langsam auseinander. Für korrekte Zeitstempel die BIOS-Batterie prüfen und die Uhr gelegentlich stellen.
 

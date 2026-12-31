@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kaffeepott – the offline kiosk app for your office coffee fund</title>
-  <meta name="description" content="Kaffeepott replaces the paper tally sheet next to the coffee machine with a touch kiosk app. Offline, open source (MIT), for Linux/IGEL OS, Windows, macOS and Android.">
+  <meta name="description" content="Kaffeepott replaces the paper tally sheet next to the coffee machine with a touch kiosk app. Offline, open source (MIT), for Linux/ThinClient, Windows, macOS and Android.">
   <meta property="og:title" content="Kaffeepott – office coffee fund kiosk">
   <meta property="og:description" content="Replace the paper tally sheet with a touch kiosk app. Offline, open source, free.">
   <meta property="og:image" content="https://stiriacus.github.io/Kaffeepott/social-preview.png">
@@ -107,7 +107,7 @@
     .formula li { margin-bottom: 8px; }
     .formula li b { color: var(--text); }
 
-    /* Kiosk / IGEL */
+    /* Kiosk / ThinClient */
     .dark { background: var(--espresso); color: var(--on-dark); }
     .dark h2 { color: #fff; }
     .dark p.sub { color: var(--on-dark); }
@@ -163,7 +163,7 @@
       <div class="cta">
         <a class="btn btn-primary" href="#download">⬇ Download</a>
         <a class="btn btn-ghost" href="https://github.com/Stiriacus/Kaffeepott">View on GitHub</a>
-        <span class="meta">Linux / IGEL OS · Windows · macOS · Android · MIT license</span>
+        <span class="meta">Linux / ThinClient · Windows · macOS · Android · MIT license</span>
       </div>
     </div>
     <div class="hero-shot"><img src="screenshots/tally.webp" alt="Kaffeepott tally screen with member tiles, balances and booking buttons" width="1600" height="1000"></div>
@@ -176,7 +176,7 @@
     <p class="sub">Pick your platform. The links always point to the <a href="https://github.com/Stiriacus/Kaffeepott/releases/latest">latest release</a>. Older versions are on the <a href="https://github.com/Stiriacus/Kaffeepott/releases">releases page</a>.</p>
     <div class="downloads">
       <div class="dl panel">
-        <h3><span class="ic">🐧</span>Linux &amp; IGEL OS</h3>
+        <h3><span class="ic">🐧</span>Linux &amp; ThinClient</h3>
         <p>x64, Ubuntu 22.04+ or any distribution with GTK 3. Unpack, then run <code>./kaffeepott.sh</code> or <code>./install.sh</code> for a start menu entry.</p>
         <a class="get" href="https://github.com/Stiriacus/Kaffeepott/releases/latest/download/kaffeepott-linux-x64.tar.gz">.tar.gz</a>
       </div>
@@ -262,11 +262,11 @@
 
 <section class="dark" id="kiosk">
   <div class="wrap">
-    <h2>Built for thin clients</h2>
-    <p class="sub">The primary target is IGEL OS: a read-only Linux on a small touch PC. Kaffeepott brings everything it needs and keeps its data where it survives reboots.</p>
+    <h2>Built for ThinClients</h2>
+    <p class="sub">The primary target is a ThinClient: a read-only Linux on a small touch PC. Kaffeepott brings everything it needs and keeps its data where it survives reboots.</p>
     <div class="specs">
       <div class="spec"><h3>Self-contained</h3><p>One folder, SQLite included, no runtime to install. Start full screen with <code>--kiosk</code>.</p></div>
-      <div class="spec"><h3>Persistent data</h3><p>Uses <code>/wfs</code> on IGEL automatically, or any folder via <code>KAFFEEPOTT_DATA_DIR</code>.</p></div>
+      <div class="spec"><h3>Persistent data</h3><p>Uses <code>/wfs</code> on ThinClients automatically, or any folder via <code>KAFFEEPOTT_DATA_DIR</code>.</p></div>
       <div class="spec"><h3>Automatic backups</h3><p>Consistent copies at start-up and after changes, 14 days kept, on USB if available.</p></div>
       <div class="spec"><h3>Fully offline</h3><p>No network, no tracking, no cloud. Your coffee fund stays on the device.</p></div>
     </div>

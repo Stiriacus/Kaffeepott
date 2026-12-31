@@ -9,7 +9,9 @@ name: Publish releases
 #   Release notes in Markdown …
 #
 # On push, missing releases (and their tags) are created; the highest version
-# is marked as latest. Releases without files are then built for all platforms
+# is marked as latest. On the default branch, title and notes of existing
+# releases are updated from the files (edits made on GitHub are overwritten).
+# Releases without files are then built for all platforms
 # by release.yml.
 on:
   push:
@@ -31,6 +33,7 @@ jobs:
       tags: ${{ steps.plan.outputs.tags }}
     env:
       GH_TOKEN: ${{ github.token }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v4
       - id: plan
@@ -47,7 +50,17 @@ jobs:
             [ "$commit" = current ] && commit="$GITHUB_SHA"
             awk 'BEGIN{n=0} /^---$/ && n<2 {n++; next} n>=2' "$f" > notes.md
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              echo "$tag exists"
+              # Title and notes follow the file, but only from the default
+              # branch, so unmerged changes never reach published releases.
+              current=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json name,body --jq '.name + "\n" + .body' | tr -d '\r')
+              if [ "$GITHUB_REF_NAME" != "$DEFAULT_BRANCH" ]; then
+                echo "$tag exists"
+              elif [ "$current" = "$(printf '%s\n' "$title"; cat notes.md)" ]; then
+                echo "$tag up to date"
+              else
+                gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file notes.md
+                echo "$tag updated"
+              fi
             else
               latest=false; [ "$f" = "$newest" ] && latest=true
               gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$commit" \
